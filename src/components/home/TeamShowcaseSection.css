@@ -177,9 +177,9 @@
 /* Original Transparent Organization & University Logos (No White Box) */
 .sv-founder-org-logos {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.55rem;
   margin-bottom: 1.05rem;
 }
 
@@ -188,18 +188,21 @@
 }
 
 .sv-org-logo-chip {
-  height: 34px;
-  padding: 2px 4px;
+  height: 30px;
+  padding: 2px;
   border-radius: 8px;
   background: transparent;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex: 0 1 auto;
+  min-width: 0;
 }
 
 .sv-org-logo-chip img {
   height: 100%;
-  max-width: 96px;
+  width: auto;
+  max-width: 78px;
   object-fit: contain;
   filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.22));
 }

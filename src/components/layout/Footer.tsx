@@ -91,6 +91,7 @@ const Footer = () => {
             <div className="footer-section">
               <h3 className="footer-title">{translations.footer.support}</h3>
               <ul className="footer-links">
+                <li><Link to="/user-guide" className="footer-link hover-underline">Hướng dẫn sử dụng</Link></li>
                 <li><Link to="/help-center" className="footer-link hover-underline">{translations.footer.links.helpCenter}</Link></li>
                 <li><Link to="/terms-of-service" className="footer-link hover-underline">{translations.footer.links.termsOfService}</Link></li>
                 <li><Link to="/privacy-policy" className="footer-link hover-underline">{translations.footer.links.privacyPolicy}</Link></li>
@@ -127,24 +128,24 @@ const Footer = () => {
             <h3 className="footer-title">{translations.footer.contact}</h3>
             <div className="contact-info-list">
               {/* Support Email */}
-              <a href="mailto:support@skillverse.vn" className="contact-row hover-float">
+              <a href="mailto:tranxuantin1234@gmail.com" className="contact-row hover-float">
                 <div className="contact-icon-box">
                   <Mail size={20} />
                 </div>
                 <div className="contact-details">
                   <span className="contact-label">Support</span>
-                  <span className="contact-value">support@skillverse.vn</span>
+                  <span className="contact-value">tranxuantin1234@gmail.com</span>
                 </div>
               </a>
 
               {/* Contact Email */}
-              <a href="mailto:contact@skillverse.vn" className="contact-row hover-float">
+              <a href="mailto:skillverse.contact@gmail.com" className="contact-row hover-float">
                 <div className="contact-icon-box">
                   <Mail size={20} />
                 </div>
                 <div className="contact-details">
                   <span className="contact-label">Contact</span>
-                  <span className="contact-value">contact@skillverse.vn</span>
+                  <span className="contact-value">skillverse.contact@gmail.com</span>
                 </div>
               </a>
 
