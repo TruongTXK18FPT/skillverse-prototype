@@ -177,7 +177,7 @@ const PremiumVaultSection = () => {
       <div className="section-container premium-vault-outer-intro">
         <SectionHeaderHUD
           id="premium-vault-heading"
-          indexLabel="05"
+          indexLabel="06"
           eyebrow="ĐẶC QUYỀN HỘI VIÊN AI"
           titlePrefix="Mở Khóa Sức Mạnh"
           titleHighlight="SkillVerse Premium"

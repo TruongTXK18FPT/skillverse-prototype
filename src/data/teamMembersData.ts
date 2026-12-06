@@ -4,12 +4,15 @@ import nguyenHoangPhungPortrait from "../assets/member/nguyen-hoang-phung.png";
 import nguyenHoangPhungNoBg from "../assets/member/nguyen-hoang-phung-no-bg.png";
 import nguyenNgocMinhKhoaPortrait from "../assets/member/nguyen-ngoc-minh-khoa.png";
 import nguyenNgocMinhKhoaNoBg from "../assets/member/nguyen-ngoc-minh-khoa-no-bg.png";
+import phamKhanhLinhPortrait from "../assets/member/pham-khanh-linh.png";
+import phamKhanhLinhNoBg from "../assets/member/pham-khanh-linh-no-bg.png";
 
 import skillverseLogo from "../assets/brand/skillverse.png";
 import fptUniversityLogo from "../assets/member/logo/fpt-university.webp";
 import fptSoftwareLogo from "../assets/member/logo/fpt-software.png";
 import gaiaLogo from "../assets/member/logo/gaia.png";
 import huflitLogo from "../assets/member/logo/huflit.png";
+import tdtuLogo from "../assets/member/logo/tdtu.png";
 
 export interface AffiliationLogo {
   name: string;
@@ -375,24 +378,32 @@ export const TEAM_MEMBERS: TeamMemberProfile[] = [
     badge: "THÀNH VIÊN MỚI • BACKEND DEV & COMMUNICATIONS",
     roleTitle: "Kỹ Sư Backend & Đại Diện Truyền Thông",
     shortRole: "Thành viên mới • Kỹ sư Backend & Đại diện Truyền thông",
-    education: "Cử nhân Trường Đại học Tôn Đức Thắng (TDTU)",
+    education: "Cử nhân Khoa học Máy tính – Đại học Tôn Đức Thắng (TDTU)",
+    educationLogo: tdtuLogo,
+    affiliationLogos: [
+      { name: "SkillVerse", src: skillverseLogo, darkBg: true },
+      { name: "Đại học Tôn Đức Thắng (TDTU)", src: tdtuLogo },
+    ],
     location: "TP. Hồ Chí Minh, Việt Nam",
     statement:
-      "Gia nhập đội ngũ SkillVerse để đồng hành phát triển các module nghiệp vụ Backend vững chắc và mở rộng sức lan tỏa truyền thông đến cộng đồng, đối tác.",
+      "Nền tảng vững về Java, Spring Boot và kiểm thử API cùng tư duy sâu về luồng dữ liệu, bảo mật và hiệu năng — đồng hành phát triển Backend và lan tỏa truyền thông cho SkillVerse.",
     cardSummary:
-      "Thành viên mới đảm nhiệm phát triển các module nghiệp vụ Backend, kiểm thử tính năng; đại diện nhóm tham gia các sự kiện truyền thông, kết nối đối tác và quảng bá sản phẩm.",
-    hasFullPortfolio: false,
+      "Cử nhân Khoa học Máy tính (TDTU), có kinh nghiệm xây dựng Backend với Java Spring Boot, bảo mật OAuth2/JWT và kiểm thử API bằng Postman. Đảm nhiệm phát triển Backend, kiểm thử & đại diện truyền thông SkillVerse.",
+    hasFullPortfolio: true,
     accentColor: "#22d3ee",
+    portraitImage: phamKhanhLinhPortrait,
+    cutoutImage: phamKhanhLinhNoBg,
     metrics: [
-      { value: "New Member", label: "Gia nhập SkillVerse" },
-      { value: "Backend Dev", label: "Module nghiệp vụ" },
-      { value: "PR & Media", label: "Đại diện truyền thông" },
-      { value: "TDTU", label: "Đại học Tôn Đức Thắng" },
+      { value: "CS • TDTU", label: "Khoa học Máy tính" },
+      { value: "Spring Boot", label: "Backend, OAuth2 & ACID" },
+      { value: "API Testing", label: "Postman & Bug Reporting" },
+      { value: "+3.79% F1", label: "GA-AutoML vượt GridSearch" },
     ],
-    storyTitle: "Nhân Tố Mới Kết Hợp Kỹ Thuật Backend & Sức Mạnh Truyền Thông",
+    storyTitle:
+      "Nền Tảng Khoa Học Máy Tính Vững Chắc Kết Hợp Backend & Kiểm Thử Hệ Thống",
     storyParagraphs: [
-      "Tốt nghiệp Cử nhân Trường Đại học Tôn Đức Thắng (TDTU), Phạm Khánh Linh là thành viên mới gia nhập đội ngũ SkillVerse ở vai trò Kỹ sư Backend & Đại diện Truyền thông (Backend Dev & Communications).",
-      "Cô trực tiếp tham gia phát triển các module nghiệp vụ Backend, kiểm thử chất lượng tính năng đồng thời đại diện nhóm tham gia các sự kiện truyền thông, kết nối đối tác và quảng bá sản phẩm trong giai đoạn phát triển mới.",
+      "Tốt nghiệp ngành Khoa học Máy tính tại Trường Đại học Tôn Đức Thắng (2021–2026), Phạm Khánh Linh có nền tảng vững về Java, tư duy logic sắc bén và hiểu sâu quy trình hệ thống, luồng dữ liệu, bảo mật cũng như hiệu năng. Gia nhập SkillVerse với vai trò Kỹ sư Backend & Đại diện Truyền thông, anh trực tiếp phát triển các module nghiệp vụ Backend, kiểm thử tính năng và đại diện kết nối đối tác, quảng bá sản phẩm.",
+      "Anh có kinh nghiệm xây dựng hệ thống Backend bằng Spring Boot — tiêu biểu là dự án độc lập JPay Core Banking (RESTful API, Spring Security 6, OAuth2/JWT, ACID, Pessimistic Row Locking và kiểm thử API bằng Postman) cùng dự án GA-AutoML Pipeline ứng dụng Genetic Algorithm tối ưu dữ liệu bán dẫn SECOM vượt baseline GridSearch 3,79% (F1-macro TB 0,6188).",
     ],
     experiences: [
       {
@@ -403,28 +414,91 @@ export const TEAM_MEMBERS: TeamMemberProfile[] = [
         orgLogo: skillverseLogo,
         orgLogoDarkBg: true,
         highlights: [
-          "Phát triển các module nghiệp vụ Backend và tối ưu luồng xử lý hệ thống.",
-          "Kiểm thử tính năng (Feature Testing) đảm bảo chất lượng trước khi phát hành.",
+          "Phát triển các module nghiệp vụ Backend bằng Java Spring Boot, tối ưu luồng dữ liệu và hiệu năng.",
+          "Kiểm thử API & tính năng bằng Postman và quản lý báo cáo lỗi (Bug Reporting).",
           "Đại diện nhóm tham gia sự kiện truyền thông, kết nối đối tác và quảng bá sản phẩm.",
         ],
-        tags: ["Backend Dev", "Feature Testing", "Communications", "Partnership"],
+        tags: [
+          "Java Spring Boot",
+          "API Testing (Postman)",
+          "Bug Reporting",
+          "Communications",
+        ],
+      },
+      {
+        period: "01/2026 – 03/2026",
+        role: "Backend Developer (Độc Lập) – JPay Core Banking",
+        organization: "Hệ Thống Ví Điện Tử Mô Phỏng Core Banking",
+        location: "TP. HCM",
+        highlights: [
+          "Xây dựng RESTful API quản lý người dùng, xác thực và giao dịch nạp/rút/chuyển tiền.",
+          "Bảo mật bằng Spring Security 6, OAuth2 và JWT; đảm bảo toàn vẹn dữ liệu với ACID & Pessimistic Row Locking.",
+          "Kiểm thử API toàn diện bằng Postman (request/response, HTTP status và xử lý lỗi).",
+        ],
+        tags: [
+          "Java",
+          "Spring Boot",
+          "Spring Security 6",
+          "OAuth2 & JWT",
+          "ACID",
+          "MySQL",
+          "Postman",
+        ],
+      },
+      {
+        period: "11/2025 – 01/2026",
+        role: "ML Engineer (Nhóm 2 Người) – GA-AutoML Pipeline",
+        organization: "Framework AutoML Cho Dữ Liệu Bán Dẫn SECOM",
+        location: "Đại học Tôn Đức Thắng",
+        orgLogo: tdtuLogo,
+        highlights: [
+          "Ứng dụng Genetic Algorithm tối ưu pipeline học máy cho dữ liệu SECOM, xử lý mất cân bằng 14:1 bằng SMOTE.",
+          "Đánh giá bằng 5-fold Stratified Cross-Validation, vượt baseline GridSearch 3,79% (F1-macro TB 0,6188, cao nhất 0,6307).",
+        ],
+        tags: [
+          "Python",
+          "Genetic Algorithm",
+          "AutoML",
+          "SMOTE",
+          "Stratified K-Fold",
+        ],
       },
     ],
     techGroups: [
       {
-        category: "Kỹ Thuật & Kiểm Thử",
-        items: ["Backend Modules", "REST API", "Feature Testing", "Quality Assurance"],
+        category: "Backend & Database",
+        items: [
+          "Java",
+          "Spring Boot",
+          "Spring Security 6",
+          "Hibernate",
+          "MySQL",
+          "OAuth2 & JWT",
+        ],
       },
       {
-        category: "Truyền Thông & Đối Ngoại",
-        items: ["Event PR", "Partner Networking", "Product Communications"],
+        category: "QA & DevOps",
+        items: [
+          "API Testing (Postman)",
+          "Bug Reporting",
+          "Docker",
+          "Git / GitHub",
+        ],
+      },
+      {
+        category: "Python & AI",
+        items: ["Python", "Genetic Algorithm (AutoML)", "SMOTE"],
       },
     ],
     achievements: [
-      "Gia nhập đội ngũ kỹ thuật phát triển & kiểm thử các module nghiệp vụ Backend cho SkillVerse",
-      "Đại diện truyền thông và kết nối đối tác trong các hoạt động quảng bá sản phẩm giai đoạn mới",
+      "Tốt nghiệp Cử nhân Khoa học Máy tính – Đại học Tôn Đức Thắng (2021–2026)",
+      "Xây dựng độc lập JPay Core Banking với Spring Security 6, OAuth2/JWT, ACID & Pessimistic Row Locking",
+      "GA-AutoML Pipeline vượt baseline GridSearch 3,79% (F1-macro TB 0,6188 • cao nhất 0,6307)",
+      "Gia nhập đội ngũ SkillVerse phát triển Backend, kiểm thử API & đại diện truyền thông",
     ],
-    links: {},
+    links: {
+      github: "https://github.com/Pham-khanh-linh-dev",
+    },
   },
 ];
 

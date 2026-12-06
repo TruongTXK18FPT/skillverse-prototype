@@ -46,7 +46,7 @@ const SocialTvBroadcastSection: React.FC = () => {
       <div className="section-container">
         <SectionHeaderHUD
           id="social-tv-heading"
-          indexLabel="04"
+          indexLabel="05"
           eyebrow="KÊNH PHÁT SÓNG CHÍNH THỨC"
           titlePrefix="Kênh Truyền Hình Số"
           titleHighlight="SkillVerse"

@@ -120,6 +120,7 @@ import FateDetailPage from "./components/jobs-odyssey/FateDetailPage";
 import GigDetailPage from "./components/jobs-odyssey/GigDetailPage";
 import MeowlSkinShopPage from "./pages/shop/MeowlSkinShopPage";
 import UserGuidePage from "./pages/user-guide/UserGuidePage";
+import PlatformReviewsPage from "./pages/reviews/PlatformReviewsPage";
 import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import Certificate from "./components/certificate/Certificate";
 import MentorIdentityGuard from "./components/elevator/MentorIdentityGuard";
@@ -168,6 +169,7 @@ const AppContents = () => {
             <Route path="/about" element={<Navigate to="/" replace />} />
             <Route path="/team/:slug" element={<TeamMemberPortfolioPage />} />
             <Route path="/user-guide" element={<UserGuidePage />} />
+            <Route path="/reviews" element={<PlatformReviewsPage />} />
             <Route
               path="/notifications"
               element={

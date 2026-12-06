@@ -29,6 +29,14 @@ const ElevatorLoginPage: React.FC = () => {
   const [showLoggedElsewhereModal, setShowLoggedElsewhereModal] = useState(false);
   const googleRememberMeRef = useRef(false);
 
+  const getSafeRedirectPath = (): string | null => {
+    const requested = new URLSearchParams(location.search).get('redirect');
+    if (requested && requested.startsWith('/') && !requested.startsWith('//')) {
+      return requested;
+    }
+    return null;
+  };
+
   const markPostLoginPrompt = (path: string) => {
     if (path.startsWith('/dashboard')) {
       sessionStorage.setItem(POST_LOGIN_JOURNEY_PROMPT_KEY, '1');
@@ -98,7 +106,8 @@ const ElevatorLoginPage: React.FC = () => {
         if (result.needsProfileCompletion) {
           setPendingRedirect('/profile');
         } else {
-          const urlPath = new URL(result.redirectUrl).pathname;
+          const customRedirect = getSafeRedirectPath();
+          const urlPath = customRedirect || new URL(result.redirectUrl).pathname;
           markPostLoginPrompt(urlPath);
           setPendingRedirect(urlPath);
         }
@@ -163,7 +172,8 @@ const ElevatorLoginPage: React.FC = () => {
       const redirectUrl = await login({ email, password }, rememberUser);
 
       // Store redirect for after animation
-      const urlPath = new URL(redirectUrl).pathname;
+      const customRedirect = getSafeRedirectPath();
+      const urlPath = customRedirect || new URL(redirectUrl).pathname;
       markPostLoginPrompt(urlPath);
       setPendingRedirect(urlPath);
 

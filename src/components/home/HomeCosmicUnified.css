@@ -29,7 +29,8 @@
 .homepage-container .sv-awards-press-section,
 .homepage-container .social-media-section,
 .homepage-container .sv-tv-broadcast-section,
-.homepage-container .premium-vault-section {
+.homepage-container .premium-vault-section,
+.homepage-container .sv-platform-reviews-section {
   background: transparent !important;
   background-image: none !important;
 }

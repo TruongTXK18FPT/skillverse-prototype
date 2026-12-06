@@ -21,7 +21,7 @@ const TeamShowcaseSection: React.FC = () => {
         {/* Clean, Crisp Section Header HUD */}
         <SectionHeaderHUD
           id="sv-team-heading"
-          indexLabel="06"
+          indexLabel="07"
           eyebrow="BAN SÁNG LẬP & ĐIỀU HÀNH"
           titlePrefix="Đội Ngũ Kiến Tạo"
           titleHighlight="SkillVerse"

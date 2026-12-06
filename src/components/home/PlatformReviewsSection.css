@@ -1,0 +1,810 @@
+/* =====================================================
+   PLATFORM REVIEWS SECTION - COSMIC NEON TECH HUD
+   Unified zero-purple electric cyan neon styling &
+   slow, readable vertical randomized dwell-flow stage
+   ===================================================== */
+
+.sv-platform-reviews-section {
+  position: relative;
+  padding: 5.5rem 1.5rem 6.5rem;
+  background: transparent;
+  overflow: hidden;
+}
+
+.sv-pr-container {
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+/* Inline Neon Highlight Text */
+.sv-pr-neon-inline {
+  color: #00e5ff;
+  text-shadow:
+    0 0 14px rgba(0, 229, 255, 0.58),
+    0 0 28px rgba(14, 165, 233, 0.28);
+}
+
+/* ==================== Telemetry + CTA Header Card ==================== */
+.sv-pr-telemetry-panel {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(220px, 0.95fr) minmax(240px, 1.05fr) minmax(280px, 1.25fr);
+  gap: 2rem;
+  align-items: center;
+  padding: 2rem 2.25rem;
+  border-radius: 24px;
+  background: linear-gradient(
+    155deg,
+    rgba(10, 19, 40, 0.94) 0%,
+    rgba(4, 9, 22, 0.97) 100%
+  );
+  border: 1.5px solid rgba(0, 229, 255, 0.32);
+  box-shadow:
+    0 24px 56px rgba(0, 0, 0, 0.65),
+    0 0 36px rgba(0, 229, 255, 0.08),
+    inset 0 0 32px rgba(0, 229, 255, 0.04);
+  margin-bottom: 2.5rem;
+  overflow: hidden;
+}
+
+.sv-pr-holo-corner {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border: 2px solid #00e5ff;
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.sv-pr-holo-corner.tl {
+  top: 12px;
+  left: 12px;
+  border-right: none;
+  border-bottom: none;
+  border-top-left-radius: 6px;
+}
+
+.sv-pr-holo-corner.br {
+  bottom: 12px;
+  right: 12px;
+  border-left: none;
+  border-top: none;
+  border-bottom-right-radius: 6px;
+}
+
+.sv-pr-score-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding-right: 1.5rem;
+  border-right: 1px solid rgba(56, 189, 248, 0.18);
+}
+
+.sv-pr-score-badge {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.28rem 0.72rem;
+  border-radius: 999px;
+  background: rgba(0, 229, 255, 0.1);
+  border: 1px solid rgba(0, 229, 255, 0.36);
+  color: #38bdf8;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.sv-pr-score-value-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  line-height: 1;
+  margin-top: 0.15rem;
+}
+
+.sv-pr-neon-score {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: clamp(2.6rem, 4vw, 3.4rem);
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow:
+    0 0 18px rgba(0, 229, 255, 0.78),
+    0 0 38px rgba(14, 165, 233, 0.45);
+}
+
+.sv-pr-score-max {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #7dd3fc;
+}
+
+.sv-pr-score-caption {
+  margin: 0.2rem 0 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: #94a3b8;
+}
+
+/* Star Row */
+.sv-pr-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22rem;
+}
+
+.sv-pr-star.is-filled {
+  color: #fbbf24;
+  filter: drop-shadow(0 0 7px rgba(251, 191, 36, 0.62));
+}
+
+.sv-pr-star.is-empty {
+  color: rgba(148, 163, 184, 0.32);
+}
+
+/* Star Distribution Bars */
+.sv-pr-distribution-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.48rem;
+  padding-right: 1.5rem;
+  border-right: 1px solid rgba(56, 189, 248, 0.18);
+}
+
+.sv-pr-dist-row {
+  display: grid;
+  grid-template-columns: 38px 1fr 36px;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.sv-pr-dist-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.2rem;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #e0f2fe;
+}
+
+.sv-pr-dist-label svg {
+  color: #fbbf24;
+}
+
+.sv-pr-dist-track {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.95);
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  overflow: hidden;
+}
+
+.sv-pr-dist-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0284c7 0%, #38bdf8 55%, #00e5ff 100%);
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.55);
+  transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sv-pr-dist-count {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 0.78rem;
+  color: #94a3b8;
+  text-align: right;
+}
+
+/* CTA Block */
+.sv-pr-cta-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.sv-pr-cta-eyebrow {
+  margin: 0;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #00e5ff;
+  text-shadow: 0 0 10px rgba(0, 229, 255, 0.45);
+}
+
+.sv-pr-cta-title {
+  margin: 0;
+  font-size: 1.38rem;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.3;
+}
+
+.sv-pr-cta-note {
+  margin: 0;
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: #cbd5e1;
+}
+
+.sv-pr-cta-note svg {
+  color: #00e5ff;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.sv-pr-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.45rem;
+}
+
+.sv-pr-cta-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.82rem 1.45rem;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #00e5ff 0%, #0ea5e9 52%, #0284c7 100%);
+  border: 1.5px solid rgba(186, 230, 253, 0.65);
+  color: #ffffff;
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  box-shadow:
+    0 0 24px rgba(0, 229, 255, 0.4),
+    0 10px 28px rgba(2, 6, 23, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s ease,
+    border-color 0.25s ease;
+}
+
+.sv-pr-cta-primary:hover {
+  transform: translateY(-2px) scale(1.02);
+  border-color: #e0f2fe;
+  box-shadow:
+    0 0 36px rgba(0, 229, 255, 0.66),
+    0 14px 36px rgba(2, 6, 23, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.sv-pr-cta-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.8rem 1.2rem;
+  border-radius: 12px;
+  background: rgba(8, 18, 38, 0.85);
+  border: 1px solid rgba(0, 229, 255, 0.34);
+  color: #bae6fd;
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    background 0.22s ease,
+    border-color 0.22s ease,
+    color 0.22s ease,
+    box-shadow 0.22s ease;
+}
+
+.sv-pr-cta-secondary:hover {
+  background: rgba(0, 229, 255, 0.14);
+  border-color: #00e5ff;
+  color: #ffffff;
+  box-shadow: 0 0 18px rgba(0, 229, 255, 0.28);
+}
+
+/* ==================== Vertical Stream Toolbar ==================== */
+.sv-pr-stream-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.sv-pr-stream-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+}
+
+.sv-pr-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.42rem 0.95rem;
+  border-radius: 999px;
+  background: rgba(8, 16, 36, 0.86);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  color: #bae6fd;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.sv-pr-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #00e5ff;
+  box-shadow: 0 0 10px #00e5ff, 0 0 18px rgba(0, 229, 255, 0.7);
+  animation: svPrPulse 2.4s ease-in-out infinite;
+}
+
+.sv-pr-live-dot.is-paused {
+  background: #fbbf24;
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.7);
+  animation: none;
+}
+
+@keyframes svPrPulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.8);
+  }
+}
+
+.sv-pr-stream-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.sv-pr-control-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.44rem 0.9rem;
+  border-radius: 10px;
+  background: rgba(8, 18, 38, 0.88);
+  border: 1px solid rgba(0, 229, 255, 0.3);
+  color: #bae6fd;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.sv-pr-control-btn:hover {
+  background: rgba(0, 229, 255, 0.14);
+  border-color: #00e5ff;
+  color: #ffffff;
+  box-shadow: 0 0 16px rgba(0, 229, 255, 0.25);
+}
+
+/* ==================== Vertical Multi-Lane Stage ==================== */
+.sv-pr-lanes-stage {
+  position: relative;
+  display: grid;
+  gap: 1.45rem;
+  padding: 1.5rem 0.25rem;
+  overflow: hidden;
+  border-radius: 26px;
+}
+
+.sv-pr-lanes-1 {
+  grid-template-columns: minmax(0, 680px);
+  justify-content: center;
+}
+
+.sv-pr-lanes-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.sv-pr-lanes-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.sv-pr-edge-fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 36px;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.sv-pr-edge-fade.top {
+  top: 0;
+  background: linear-gradient(180deg, rgba(3, 4, 8, 0.88) 0%, transparent 100%);
+}
+
+.sv-pr-edge-fade.bottom {
+  bottom: 0;
+  background: linear-gradient(0deg, rgba(3, 4, 8, 0.88) 0%, transparent 100%);
+}
+
+.sv-pr-lane {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+  min-height: 290px;
+  padding: 0.25rem;
+  border-radius: 22px;
+  transition: background 0.3s ease;
+}
+
+.sv-pr-lane.is-hovered {
+  background: rgba(0, 229, 255, 0.03);
+}
+
+/* ==================== Review Card (Neon Cosmic Glass) ==================== */
+.sv-pr-review-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1.5rem 1.55rem;
+  border-radius: 20px;
+  background: linear-gradient(
+    155deg,
+    rgba(11, 20, 42, 0.94) 0%,
+    rgba(5, 10, 24, 0.98) 100%
+  );
+  border: 1px solid rgba(0, 229, 255, 0.28);
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.58),
+    inset 0 0 24px rgba(0, 229, 255, 0.04);
+  overflow: hidden;
+  transition:
+    border-color 0.28s ease,
+    box-shadow 0.28s ease,
+    transform 0.28s ease;
+}
+
+.sv-pr-review-card:hover {
+  border-color: rgba(0, 229, 255, 0.72);
+  box-shadow:
+    0 22px 48px rgba(0, 0, 0, 0.72),
+    0 0 28px rgba(0, 229, 255, 0.22),
+    inset 0 0 28px rgba(0, 229, 255, 0.07);
+}
+
+.sv-pr-card-glow-line {
+  position: absolute;
+  top: 0;
+  left: 14%;
+  right: 14%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #00e5ff, #38bdf8, transparent);
+  opacity: 0.65;
+}
+
+.sv-pr-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.85rem;
+}
+
+.sv-pr-card-author {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.sv-pr-avatar-ring {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  padding: 2px;
+  background: linear-gradient(135deg, #00e5ff, #0ea5e9, #0284c7);
+  box-shadow: 0 0 16px rgba(0, 229, 255, 0.42);
+  flex-shrink: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sv-pr-avatar-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  background: #060d1f;
+}
+
+.sv-pr-avatar-fallback {
+  background: linear-gradient(145deg, rgba(0, 229, 255, 0.25), rgba(2, 132, 199, 0.48));
+  border: 1.5px solid rgba(0, 229, 255, 0.7);
+  color: #ffffff;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 0.95rem;
+  font-weight: 800;
+  text-shadow: 0 0 10px rgba(0, 229, 255, 0.6);
+}
+
+.sv-pr-author-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.24rem;
+}
+
+.sv-pr-author-name {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #f8fafc;
+  text-shadow: 0 0 12px rgba(125, 211, 252, 0.25);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sv-pr-author-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.sv-pr-role-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(0, 229, 255, 0.12);
+  border: 1px solid rgba(0, 229, 255, 0.34);
+  color: #7dd3fc;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.sv-pr-date {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 0.72rem;
+  color: #64748b;
+}
+
+.sv-pr-card-rating-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.28rem 0.62rem;
+  border-radius: 999px;
+  background: rgba(251, 191, 36, 0.12);
+  border: 1px solid rgba(251, 191, 36, 0.42);
+  color: #fde68a;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 0.76rem;
+  font-weight: 800;
+  flex-shrink: 0;
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.18);
+}
+
+.sv-pr-card-rating-pill svg {
+  color: #fbbf24;
+}
+
+.sv-pr-card-rating-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.sv-pr-tag-chip {
+  padding: 0.2rem 0.6rem;
+  border-radius: 7px;
+  background: rgba(14, 165, 233, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  color: #bae6fd;
+  font-size: 0.71rem;
+  font-weight: 700;
+}
+
+.sv-pr-card-title {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: #7dd3fc;
+  text-shadow: 0 0 14px rgba(0, 229, 255, 0.32);
+  line-height: 1.4;
+}
+
+.sv-pr-card-body {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+}
+
+.sv-pr-quote-icon {
+  color: rgba(0, 229, 255, 0.48);
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+.sv-pr-card-comment {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.68;
+  color: #e2e8f0;
+  word-break: break-word;
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ==================== Empty & Loading States ==================== */
+.sv-pr-empty-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1rem;
+  padding: 3.5rem 2rem;
+  border-radius: 24px;
+  background: linear-gradient(
+    155deg,
+    rgba(10, 19, 40, 0.88) 0%,
+    rgba(4, 9, 22, 0.94) 100%
+  );
+  border: 1.5px dashed rgba(0, 229, 255, 0.34);
+}
+
+.sv-pr-empty-icon {
+  width: 68px;
+  height: 68px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 229, 255, 0.12);
+  border: 1.5px solid rgba(0, 229, 255, 0.42);
+  color: #00e5ff;
+  box-shadow: 0 0 24px rgba(0, 229, 255, 0.25);
+}
+
+.sv-pr-empty-title {
+  margin: 0;
+  font-size: 1.32rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.sv-pr-empty-desc {
+  margin: 0;
+  max-width: 560px;
+  font-size: 0.94rem;
+  line-height: 1.6;
+  color: #94a3b8;
+}
+
+.sv-pr-loading-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.45rem;
+}
+
+.sv-pr-skeleton-card {
+  padding: 1.5rem;
+  border-radius: 20px;
+  background: rgba(10, 19, 40, 0.72);
+  border: 1px solid rgba(56, 189, 248, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.sv-pr-skeleton-head {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.sv-pr-skeleton-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(56, 189, 248, 0.14);
+}
+
+.sv-pr-skeleton-meta {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.sv-pr-skeleton-line {
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    rgba(56, 189, 248, 0.08) 25%,
+    rgba(0, 229, 255, 0.18) 50%,
+    rgba(56, 189, 248, 0.08) 75%
+  );
+  background-size: 200% 100%;
+  animation: svPrShimmer 1.8s linear infinite;
+}
+
+.sv-pr-skeleton-line.short { width: 62%; }
+.sv-pr-skeleton-line.tiny { width: 38%; height: 10px; }
+.sv-pr-skeleton-line.medium { width: 78%; }
+
+@keyframes svPrShimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+/* ==================== Responsive ==================== */
+@media (max-width: 1120px) {
+  .sv-pr-telemetry-panel {
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+
+  .sv-pr-cta-block {
+    grid-column: 1 / -1;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(56, 189, 248, 0.18);
+  }
+
+  .sv-pr-distribution-block {
+    border-right: none;
+    padding-right: 0;
+  }
+
+  .sv-pr-loading-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .sv-platform-reviews-section {
+    padding: 4rem 1rem 5rem;
+  }
+
+  .sv-pr-telemetry-panel {
+    grid-template-columns: 1fr;
+    padding: 1.5rem 1.25rem;
+  }
+
+  .sv-pr-score-block {
+    border-right: none;
+    padding-right: 0;
+    padding-bottom: 1.2rem;
+    border-bottom: 1px solid rgba(56, 189, 248, 0.18);
+  }
+
+  .sv-pr-loading-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sv-pr-cta-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sv-pr-live-dot,
+  .sv-pr-skeleton-line {
+    animation: none;
+  }
+}

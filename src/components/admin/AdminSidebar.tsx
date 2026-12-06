@@ -22,6 +22,7 @@ import {
   Shield,
   Cpu,
   Shirt,
+  Star,
   Ticket,
   UserCheck,
   Users,
@@ -122,6 +123,12 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({
           label: "Cộng Đồng",
           icon: MessageSquare,
           allowedRoles: ["COMMUNITY_ADMIN", "ADMIN"],
+        },
+        {
+          id: "platform-reviews",
+          label: "Đánh Giá Trang",
+          icon: Star,
+          allowedRoles: ["COMMUNITY_ADMIN", "CONTENT_ADMIN", "SYSTEM_ADMIN", "ADMIN"],
         },
         {
           id: "reports",

@@ -19,6 +19,7 @@ import CommunityManagementTab from "../../components/admin/CommunityManagementTa
 import { JobManagementTab } from "../../components/admin/JobManagementTab";
 import MeowlSkinUploadTab from "../../components/admin/MeowlSkinUploadTab";
 import SliderManagementTab from "../../components/admin/SliderManagementTab";
+import PlatformReviewManagementTab from "../../components/admin/PlatformReviewManagementTab";
 import AdminAiGradingDashboard from "../admin/AdminAiGradingDashboard";
 import AdminAiKnowledgeDashboard from "../admin/AdminAiKnowledgeDashboard";
 import AdminAiTokenUsageDashboard from "../admin/AdminAiTokenUsageDashboard";
@@ -142,6 +143,8 @@ const AdminPage: React.FC = () => {
         return <ReportsTabCosmic />;
       case "community":
         return <CommunityManagementTab />;
+      case "platform-reviews":
+        return <PlatformReviewManagementTab />;
       case "payments":
         return <TransactionManagementTabCosmic />;
       case "bookings":

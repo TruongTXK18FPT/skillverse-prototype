@@ -10,6 +10,7 @@ import AwardsPressSection from "../../components/home/AwardsPressSection";
 import SocialTvBroadcastSection from "../../components/home/SocialTvBroadcastSection";
 import PremiumVaultSection from "../../components/home/PremiumVaultSection";
 import TeamShowcaseSection from "../../components/home/TeamShowcaseSection";
+import PlatformReviewsSection from "../../components/home/PlatformReviewsSection";
 import ScrollRevealSection from "../../components/home/ScrollRevealSection";
 import "../../styles/HomePage.css";
 import "../../styles/HomeAwardV2.css";
@@ -334,17 +335,22 @@ const HomePage = () => {
         <AwardsPressSection />
       </ScrollRevealSection>
 
-      {/* 5. Kênh Mạng Xã Hội (2 Chiếc TV TikTok & Facebook Tự Phát Khi Lướt Qua) */}
+      {/* 5. Đánh Giá Nền Tảng SkillVerse (Luồng đánh giá chạy dọc ngẫu nhiên chuẩn Neon Tech) */}
+      <ScrollRevealSection>
+        <PlatformReviewsSection />
+      </ScrollRevealSection>
+
+      {/* 6. Kênh Mạng Xã Hội (2 Chiếc TV TikTok & Facebook Tự Phát Khi Lướt Qua) */}
       <ScrollRevealSection>
         <SocialTvBroadcastSection />
       </ScrollRevealSection>
 
-      {/* 6. Mở Khóa Sức Mạnh – Bảng Giá SkillVerse Premium */}
+      {/* 7. Mở Khóa Sức Mạnh – Bảng Giá SkillVerse Premium */}
       <ScrollRevealSection>
         <PremiumVaultSection />
       </ScrollRevealSection>
 
-      {/* 7. Đội Ngũ Sáng Lập & Phát Triển SkillVerse (Trang trọng & Neon Tech) */}
+      {/* 8. Đội Ngũ Sáng Lập & Phát Triển SkillVerse (Trang trọng & Neon Tech) */}
       <ScrollRevealSection>
         <TeamShowcaseSection />
       </ScrollRevealSection>

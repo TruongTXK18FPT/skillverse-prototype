@@ -290,9 +290,10 @@
 .sv-stage-cutout-img {
   position: relative;
   z-index: 2;
+  height: 410px;
   max-height: 420px;
   width: auto;
-  max-width: 100%;
+  max-width: none;
   object-fit: contain;
   object-position: bottom center;
 }
@@ -804,6 +805,14 @@
 @media (max-width: 640px) {
   .sv-member-page {
     padding: 1.5rem 1rem 4rem;
+  }
+
+  .sv-member-hero-stage {
+    min-height: 340px;
+  }
+
+  .sv-stage-cutout-img {
+    height: 340px;
   }
 
   .sv-story-article-card,

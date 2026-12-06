@@ -83,7 +83,9 @@ const isPublicPath = (path: string): boolean =>
   path === "/premium" ||
   path === "/portfolio" ||
   path.includes("/courses") ||
-  path.includes("/user-guide");
+  path.includes("/user-guide") ||
+  path === "/reviews" ||
+  path.startsWith("/reviews/");
 
 // Decode JWT payload safely without external deps
 const decodeJwtPayload = (token: string): Record<string, unknown> | null => {
@@ -217,6 +219,8 @@ const PUBLIC_ENDPOINTS = [
   "/v1/public/journeys", // Public journey verification details
   "/v1/public/students", // Public student verified skills
   "/v1/public/mentors", // Public mentor verified skills
+  "/public/sliders", // Public landing page sliders
+  "/public/platform-reviews", // Public SkillVerse platform reviews & stats
 ];
 
 // Check if the URL matches any public endpoint
