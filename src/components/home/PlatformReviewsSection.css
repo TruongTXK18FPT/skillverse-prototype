@@ -305,143 +305,35 @@
   box-shadow: 0 0 18px rgba(0, 229, 255, 0.28);
 }
 
-/* ==================== Vertical Stream Toolbar ==================== */
-.sv-pr-stream-wrapper {
-  display: flex;
-  flex-direction: column;
-  gap: 1.15rem;
-}
-
-.sv-pr-stream-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.85rem;
-}
-
-.sv-pr-live-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  padding: 0.42rem 0.95rem;
-  border-radius: 999px;
-  background: rgba(8, 16, 36, 0.86);
-  border: 1px solid rgba(56, 189, 248, 0.28);
-  color: #bae6fd;
-  font-size: 0.78rem;
-  font-weight: 600;
-}
-
-.sv-pr-live-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #00e5ff;
-  box-shadow: 0 0 10px #00e5ff, 0 0 18px rgba(0, 229, 255, 0.7);
-  animation: svPrPulse 2.4s ease-in-out infinite;
-}
-
-.sv-pr-live-dot.is-paused {
-  background: #fbbf24;
-  box-shadow: 0 0 10px rgba(251, 191, 36, 0.7);
-  animation: none;
-}
-
-@keyframes svPrPulse {
-  0%, 100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.45;
-    transform: scale(0.8);
-  }
-}
-
-.sv-pr-stream-controls {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-}
-
-.sv-pr-control-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.44rem 0.9rem;
-  border-radius: 10px;
-  background: rgba(8, 18, 38, 0.88);
-  border: 1px solid rgba(0, 229, 255, 0.3);
-  color: #bae6fd;
-  font-size: 0.78rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.22s ease;
-}
-
-.sv-pr-control-btn:hover {
-  background: rgba(0, 229, 255, 0.14);
-  border-color: #00e5ff;
-  color: #ffffff;
-  box-shadow: 0 0 16px rgba(0, 229, 255, 0.25);
-}
-
-/* ==================== Vertical Multi-Lane Stage ==================== */
-.sv-pr-lanes-stage {
+/* ==================== Continuous Horizontal Stream Stage ==================== */
+.sv-pr-hstream-stage {
   position: relative;
-  display: grid;
-  gap: 1.45rem;
-  padding: 1.5rem 0.25rem;
+  width: 100%;
+  height: 460px;
   overflow: hidden;
   border-radius: 26px;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
-.sv-pr-lanes-1 {
-  grid-template-columns: minmax(0, 680px);
-  justify-content: center;
-}
-
-.sv-pr-lanes-2 {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.sv-pr-lanes-3 {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.sv-pr-edge-fade {
+.sv-pr-hfade {
   position: absolute;
-  left: 0;
-  right: 0;
-  height: 36px;
-  pointer-events: none;
-  z-index: 4;
-}
-
-.sv-pr-edge-fade.top {
   top: 0;
-  background: linear-gradient(180deg, rgba(3, 4, 8, 0.88) 0%, transparent 100%);
-}
-
-.sv-pr-edge-fade.bottom {
   bottom: 0;
-  background: linear-gradient(0deg, rgba(3, 4, 8, 0.88) 0%, transparent 100%);
+  width: 84px;
+  pointer-events: none;
+  z-index: 40;
 }
 
-.sv-pr-lane {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 1.35rem;
-  min-height: 290px;
-  padding: 0.25rem;
-  border-radius: 22px;
-  transition: background 0.3s ease;
+.sv-pr-hfade.left {
+  left: 0;
+  background: linear-gradient(90deg, #030408 0%, rgba(3, 4, 8, 0.72) 45%, transparent 100%);
 }
 
-.sv-pr-lane.is-hovered {
-  background: rgba(0, 229, 255, 0.03);
+.sv-pr-hfade.right {
+  right: 0;
+  background: linear-gradient(270deg, #030408 0%, rgba(3, 4, 8, 0.72) 45%, transparent 100%);
 }
 
 /* ==================== Review Card (Neon Cosmic Glass) ==================== */
@@ -449,8 +341,8 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
-  padding: 1.5rem 1.55rem;
+  gap: 0.8rem;
+  padding: 1.4rem 1.45rem;
   border-radius: 20px;
   background: linear-gradient(
     155deg,
@@ -463,9 +355,19 @@
     inset 0 0 24px rgba(0, 229, 255, 0.04);
   overflow: hidden;
   transition:
-    border-color 0.28s ease,
-    box-shadow 0.28s ease,
-    transform 0.28s ease;
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.sv-pr-hcard {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 344px;
+  min-height: 224px;
+  cursor: grab;
+  will-change: transform, opacity;
+  box-sizing: border-box;
 }
 
 .sv-pr-review-card:hover {
@@ -474,6 +376,25 @@
     0 22px 48px rgba(0, 0, 0, 0.72),
     0 0 28px rgba(0, 229, 255, 0.22),
     inset 0 0 28px rgba(0, 229, 255, 0.07);
+}
+
+.sv-pr-hcard.is-held {
+  cursor: grabbing;
+  border-color: #00e5ff;
+  background: linear-gradient(
+    155deg,
+    rgba(12, 26, 54, 0.98) 0%,
+    rgba(5, 12, 28, 0.99) 100%
+  );
+  box-shadow:
+    0 26px 64px rgba(0, 0, 0, 0.85),
+    0 0 0 1.5px rgba(0, 229, 255, 0.55),
+    0 0 42px rgba(0, 229, 255, 0.42),
+    inset 0 0 32px rgba(0, 229, 255, 0.12);
+}
+
+.sv-pr-hcard.is-held .sv-pr-card-comment {
+  -webkit-line-clamp: unset;
 }
 
 .sv-pr-card-glow-line {
@@ -605,6 +526,55 @@
   gap: 0.5rem;
 }
 
+.sv-pr-rating-inline-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.sv-pr-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem 0.54rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.sv-pr-status-pill.tone-excellent {
+  background: rgba(0, 229, 255, 0.14);
+  border-color: rgba(0, 229, 255, 0.45);
+  color: #00e5ff;
+  text-shadow: 0 0 8px rgba(0, 229, 255, 0.45);
+}
+
+.sv-pr-status-pill.tone-good {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.42);
+  color: #bae6fd;
+}
+
+.sv-pr-status-pill.tone-neutral {
+  background: rgba(251, 191, 36, 0.14);
+  border-color: rgba(251, 191, 36, 0.42);
+  color: #fde68a;
+}
+
+.sv-pr-status-pill.tone-warn {
+  background: rgba(251, 146, 60, 0.14);
+  border-color: rgba(251, 146, 60, 0.42);
+  color: #fed7aa;
+}
+
+.sv-pr-status-pill.tone-danger {
+  background: rgba(248, 113, 113, 0.16);
+  border-color: rgba(248, 113, 113, 0.45);
+  color: #fecaca;
+}
+
 .sv-pr-tag-chip {
   padding: 0.2rem 0.6rem;
   border-radius: 7px;
@@ -644,7 +614,7 @@
   color: #e2e8f0;
   word-break: break-word;
   display: -webkit-box;
-  -webkit-line-clamp: 5;
+  -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -800,10 +770,23 @@
     flex-direction: column;
     align-items: stretch;
   }
+
+  .sv-pr-hstream-stage {
+    height: 410px;
+  }
+
+  .sv-pr-hcard {
+    width: 290px;
+    min-height: 205px;
+    padding: 1.2rem;
+  }
+
+  .sv-pr-hfade {
+    width: 40px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sv-pr-live-dot,
   .sv-pr-skeleton-line {
     animation: none;
   }

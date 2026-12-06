@@ -29,6 +29,7 @@ import {
   PlatformReviewSentiment,
   PlatformReviewStats,
   formatReviewDateTimeVi,
+  getRatingStatusMeta,
   getReviewerInitials,
 } from "../../data/platformReviewDTOs";
 import "./PlatformReviewManagementTab.css";
@@ -631,7 +632,7 @@ const PlatformReviewManagementTab: React.FC = () => {
                               <span className="prm-rating-num">{review.rating}/5</span>
                             </div>
                             <span className={`prm-sentiment-badge ${sentimentMeta.className}`}>
-                              {sentimentMeta.label}
+                              {getRatingStatusMeta(review.rating).label}
                             </span>
                           </div>
                         </td>
@@ -777,7 +778,7 @@ const PlatformReviewManagementTab: React.FC = () => {
                     <span
                       className={`prm-sentiment-badge ${getSentimentMeta(detailReview.rating).className}`}
                     >
-                      {getSentimentMeta(detailReview.rating).label}
+                      {getRatingStatusMeta(detailReview.rating).label}
                     </span>
                   </div>
                 </div>

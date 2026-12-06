@@ -4,19 +4,23 @@ import { Link, useSearchParams } from "react-router-dom";
 import axios from "axios";
 import {
   AlertTriangle,
+  Angry,
   ArrowLeft,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Edit3,
   Filter,
+  Frown,
   Lock,
   LogIn,
+  Meh,
   MessageSquareHeart,
   Quote,
   RefreshCw,
   Send,
   ShieldCheck,
+  Smile,
   Sparkles,
   Star,
   Trash2,
@@ -33,8 +37,10 @@ import {
   PlatformReview,
   PlatformReviewStats,
   RATING_LABELS_VI,
+  RATING_STATUS_ORDER,
   formatReviewDateTimeVi,
   formatReviewDateVi,
+  getRatingStatusMeta,
   getReviewerInitials,
 } from "../../data/platformReviewDTOs";
 import "./PlatformReviewsPage.css";
@@ -81,6 +87,21 @@ const resolveRoleLabel = (roles?: string[]): string => {
     return "Doanh nghiệp";
   }
   return "Học viên";
+};
+
+const renderRatingStatusIcon = (star: number, size = 15) => {
+  switch (star) {
+    case 5:
+      return <Sparkles size={size} />;
+    case 4:
+      return <Smile size={size} />;
+    case 3:
+      return <Meh size={size} />;
+    case 2:
+      return <Frown size={size} />;
+    default:
+      return <Angry size={size} />;
+  }
 };
 
 const ReviewerAvatar: React.FC<{
@@ -619,6 +640,12 @@ const PlatformReviewsPage: React.FC = () => {
                         fill={s <= myReview.rating ? "currentColor" : "none"}
                       />
                     ))}
+                    <span
+                      className={`sv-rp-status-chip tone-${getRatingStatusMeta(myReview.rating).tone}`}
+                    >
+                      {renderRatingStatusIcon(myReview.rating, 13)}
+                      <span>{getRatingStatusMeta(myReview.rating).label}</span>
+                    </span>
                     <span className="sv-rp-inline-date">
                       Cập nhật: {formatReviewDateTimeVi(myReview.updatedAt || myReview.createdAt)}
                     </span>
@@ -674,39 +701,75 @@ const PlatformReviewsPage: React.FC = () => {
                   </div>
                 </div>
 
-                {/* 1-5 Star Selector */}
+                {/* 1-5 Star Selector + Interactive Status Deck */}
                 <div className="sv-rp-field">
                   <label className="sv-rp-label">
                     Mức độ hài lòng của bạn <span className="sv-rp-req">*</span>
                   </label>
-                  <div className="sv-rp-star-picker-row">
+                  <div className={`sv-rp-rating-deck tone-${activeRatingMeta.tone}`}>
+                    <div className="sv-rp-star-picker-row">
+                      <div
+                        className="sv-rp-star-picker"
+                        onMouseLeave={() => setHoverRating(0)}
+                        role="radiogroup"
+                        aria-label="Chọn số sao từ 1 đến 5"
+                      >
+                        {[1, 2, 3, 4, 5].map((starValue) => {
+                          const isActive = starValue <= activeRatingValue;
+                          return (
+                            <button
+                              key={starValue}
+                              type="button"
+                              role="radio"
+                              aria-checked={rating === starValue}
+                              aria-label={`${starValue} sao - ${RATING_LABELS_VI[starValue].label}`}
+                              className={`sv-rp-star-pick-btn ${isActive ? "is-active" : ""}`}
+                              onMouseEnter={() => setHoverRating(starValue)}
+                              onClick={() => setRating(starValue)}
+                            >
+                              <Star size={30} fill={isActive ? "currentColor" : "none"} />
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <div className="sv-rp-rating-spotlight">
+                        <span className={`sv-rp-rating-tone tone-${activeRatingMeta.tone}`}>
+                          {renderRatingStatusIcon(activeRatingValue, 15)}
+                          <span>
+                            {activeRatingValue}/5 • {activeRatingMeta.label}
+                          </span>
+                        </span>
+                        <span className="sv-rp-rating-desc">
+                          {activeRatingMeta.description}
+                        </span>
+                      </div>
+                    </div>
+
                     <div
-                      className="sv-rp-star-picker"
-                      onMouseLeave={() => setHoverRating(0)}
-                      role="radiogroup"
-                      aria-label="Chọn số sao từ 1 đến 5"
+                      className="sv-rp-status-selector"
+                      role="group"
+                      aria-label="Chọn nhanh trạng thái đánh giá"
                     >
-                      {[1, 2, 3, 4, 5].map((starValue) => {
-                        const isActive = starValue <= activeRatingValue;
+                      {RATING_STATUS_ORDER.map((starValue) => {
+                        const meta = RATING_LABELS_VI[starValue];
+                        const isSelected = rating === starValue;
+                        const isPreviewed = hoverRating === starValue;
                         return (
                           <button
                             key={starValue}
                             type="button"
-                            role="radio"
-                            aria-checked={rating === starValue}
-                            aria-label={`${starValue} sao - ${RATING_LABELS_VI[starValue].label}`}
-                            className={`sv-rp-star-pick-btn ${isActive ? "is-active" : ""}`}
+                            className={`sv-rp-status-pill tone-${meta.tone} ${isSelected ? "is-selected" : ""} ${isPreviewed ? "is-previewed" : ""}`}
                             onMouseEnter={() => setHoverRating(starValue)}
+                            onMouseLeave={() => setHoverRating(0)}
                             onClick={() => setRating(starValue)}
                           >
-                            <Star size={30} fill={isActive ? "currentColor" : "none"} />
+                            <span className="sv-rp-status-pill-star">{starValue}★</span>
+                            <span className="sv-rp-status-pill-label">{meta.label}</span>
                           </button>
                         );
                       })}
                     </div>
-                    <span className={`sv-rp-rating-tone tone-${activeRatingMeta.tone}`}>
-                      {activeRatingValue}/5 • {activeRatingMeta.label}
-                    </span>
                   </div>
                 </div>
 
@@ -942,6 +1005,11 @@ const PlatformReviewsPage: React.FC = () => {
                               fill={s <= item.rating ? "currentColor" : "none"}
                             />
                           ))}
+                          <span
+                            className={`sv-rp-status-chip tone-${getRatingStatusMeta(item.rating).tone}`}
+                          >
+                            {getRatingStatusMeta(item.rating).label}
+                          </span>
                         </div>
                         {item.experienceTag && (
                           <span className="sv-rp-tag-badge">{item.experienceTag}</span>

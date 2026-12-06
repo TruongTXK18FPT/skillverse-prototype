@@ -73,12 +73,53 @@ export const PLATFORM_REVIEW_EXPERIENCE_TAGS: readonly string[] = [
   "Cơ hội việc làm",
 ];
 
-export const RATING_LABELS_VI: Record<number, { label: string; tone: "danger" | "warn" | "neutral" | "good" | "excellent" }> = {
-  1: { label: "Rất chưa hài lòng", tone: "danger" },
-  2: { label: "Cần cải thiện nhiều", tone: "warn" },
-  3: { label: "Trải nghiệm ổn", tone: "neutral" },
-  4: { label: "Rất hài lòng", tone: "good" },
-  5: { label: "Tuyệt vời xuất sắc!", tone: "excellent" },
+export type RatingTone = "danger" | "warn" | "neutral" | "good" | "excellent";
+
+export interface RatingStatusMeta {
+  star: number;
+  label: string;
+  description: string;
+  tone: RatingTone;
+}
+
+export const RATING_LABELS_VI: Record<number, RatingStatusMeta> = {
+  1: {
+    star: 1,
+    label: "Tệ",
+    description: "Trải nghiệm chưa tốt, cần sớm khắc phục",
+    tone: "danger",
+  },
+  2: {
+    star: 2,
+    label: "Chưa hài lòng",
+    description: "Còn một số điểm bất tiện cần cải thiện",
+    tone: "warn",
+  },
+  3: {
+    star: 3,
+    label: "Bình thường",
+    description: "Đáp ứng cơ bản, vẫn có thể tối ưu thêm",
+    tone: "neutral",
+  },
+  4: {
+    star: 4,
+    label: "Hài lòng",
+    description: "Trải nghiệm tốt và hữu ích cho việc học",
+    tone: "good",
+  },
+  5: {
+    star: 5,
+    label: "Rất hài lòng",
+    description: "Trải nghiệm tuyệt vời, vượt mong đợi",
+    tone: "excellent",
+  },
+};
+
+export const RATING_STATUS_ORDER: readonly number[] = [5, 4, 3, 2, 1];
+
+export const getRatingStatusMeta = (rating?: number | null): RatingStatusMeta => {
+  const clamped = Math.max(1, Math.min(5, Math.round(Number(rating || 5))));
+  return RATING_LABELS_VI[clamped] || RATING_LABELS_VI[5];
 };
 
 export const EMPTY_PLATFORM_REVIEW_STATS: PlatformReviewStats = {

@@ -1,13 +1,9 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
   MessageSquareHeart,
-  Pause,
-  Play,
   Quote,
-  Shuffle,
   Sparkles,
   Star,
   UserCheck,
@@ -18,16 +14,33 @@ import {
   PlatformReview,
   PlatformReviewStats,
   formatReviewDateVi,
+  getRatingStatusMeta,
   getReviewerInitials,
 } from "../../data/platformReviewDTOs";
 import { useAuth } from "../../context/AuthContext";
 import SectionHeaderHUD from "./SectionHeaderHUD";
 import "./PlatformReviewsSection.css";
 
-interface LaneCardEntry {
-  instanceKey: string;
+interface StreamSlot {
+  slotKey: string;
   review: PlatformReview;
+  dodgeDir: -1 | 1;
+  baseY: number;
 }
+
+interface CardPhysics {
+  x: number;
+  y: number;
+  scale: number;
+  rotate: number;
+  opacity: number;
+  dodgeDir: -1 | 1;
+  baseY: number;
+}
+
+const STREAM_SPEED_PX_PER_SEC = 46;
+const CARD_GAP_DESKTOP = 28;
+const CARD_GAP_MOBILE = 20;
 
 const shuffleArray = <T,>(items: T[]): T[] => {
   const copy = [...items];
@@ -36,30 +49,6 @@ const shuffleArray = <T,>(items: T[]): T[] => {
     [copy[i], copy[j]] = [copy[j], copy[i]];
   }
   return copy;
-};
-
-const resolveLaneLayout = (
-  reviewCount: number,
-  viewportWidth: number,
-): { laneCount: number; cardsPerLane: number } => {
-  if (reviewCount <= 0) {
-    return { laneCount: 0, cardsPerLane: 0 };
-  }
-  if (viewportWidth < 720) {
-    return { laneCount: 1, cardsPerLane: reviewCount >= 3 ? 2 : 1 };
-  }
-  if (viewportWidth < 1120) {
-    if (reviewCount === 1) return { laneCount: 1, cardsPerLane: 1 };
-    if (reviewCount <= 3) return { laneCount: 1, cardsPerLane: reviewCount >= 3 ? 2 : 1 };
-    if (reviewCount === 4) return { laneCount: 2, cardsPerLane: 1 };
-    return { laneCount: 2, cardsPerLane: 2 };
-  }
-  // Desktop (>= 1120px)
-  if (reviewCount === 1) return { laneCount: 1, cardsPerLane: 1 };
-  if (reviewCount <= 3) return { laneCount: 1, cardsPerLane: reviewCount >= 3 ? 2 : 1 };
-  if (reviewCount === 4) return { laneCount: 2, cardsPerLane: 1 };
-  if (reviewCount <= 7) return { laneCount: 2, cardsPerLane: 2 };
-  return { laneCount: 3, cardsPerLane: 2 };
 };
 
 const ReviewAvatar: React.FC<{
@@ -80,6 +69,7 @@ const ReviewAvatar: React.FC<{
           alt={fullName}
           className="sv-pr-avatar-img"
           loading="lazy"
+          draggable={false}
           onError={() => setImgFailed(true)}
         />
       </div>
@@ -114,29 +104,14 @@ const PlatformReviewsSection: React.FC = () => {
   const [reviews, setReviews] = useState<PlatformReview[]>([]);
   const [stats, setStats] = useState<PlatformReviewStats>(EMPTY_PLATFORM_REVIEW_STATS);
   const [loading, setLoading] = useState(true);
-  const [isPaused, setIsPaused] = useState(false);
-  const [hoveredLane, setHoveredLane] = useState<number | null>(null);
-  const [lanes, setLanes] = useState<LaneCardEntry[][]>([]);
-  const [viewportWidth, setViewportWidth] = useState<number>(() =>
-    typeof window !== "undefined" ? window.innerWidth : 1280,
-  );
+  const [heldIndex, setHeldIndex] = useState<number | null>(null);
 
-  const counterRef = useRef(1);
-  const lanesRef = useRef<LaneCardEntry[][]>([]);
-  const hoveredLaneRef = useRef<number | null>(null);
-  const isPausedRef = useRef(false);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const cardRefs = useRef<Array<HTMLElement | null>>([]);
+  const physicsRef = useRef<CardPhysics[]>([]);
+  const heldIndexRef = useRef<number | null>(null);
 
-  lanesRef.current = lanes;
-  hoveredLaneRef.current = hoveredLane;
-  isPausedRef.current = isPaused;
-
-  useEffect(() => {
-    const handleResize = () => {
-      setViewportWidth(window.innerWidth);
-    };
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
+  heldIndexRef.current = heldIndex;
 
   useEffect(() => {
     let active = true;
@@ -162,145 +137,196 @@ const PlatformReviewsSection: React.FC = () => {
     };
   }, []);
 
-  const { laneCount, cardsPerLane } = useMemo(
-    () => resolveLaneLayout(reviews.length, viewportWidth),
-    [reviews.length, viewportWidth],
-  );
+  // Build shuffled horizontal stream slots (repeat smoothly when DB has few reviews so stream never has gaps)
+  const streamSlots = useMemo<StreamSlot[]>(() => {
+    if (reviews.length === 0) return [];
+    const shuffled = shuffleArray(reviews);
+    const minSlots = 7;
+    const totalSlots = Math.max(shuffled.length, minSlots);
+    const result: StreamSlot[] = [];
 
-  const buildInitialLanes = useCallback(
-    (sourceReviews: PlatformReview[], cols: number, perCol: number): LaneCardEntry[][] => {
-      if (cols === 0 || perCol === 0 || sourceReviews.length === 0) {
-        return [];
-      }
-      const shuffled = shuffleArray(sourceReviews);
-      const nextLanes: LaneCardEntry[][] = [];
-      let cursor = 0;
-      for (let laneIdx = 0; laneIdx < cols; laneIdx += 1) {
-        const laneItems: LaneCardEntry[] = [];
-        for (let slotIdx = 0; slotIdx < perCol && cursor < shuffled.length; slotIdx += 1) {
-          const item = shuffled[cursor];
-          cursor += 1;
-          counterRef.current += 1;
-          laneItems.push({
-            instanceKey: `${item.id}-${counterRef.current}`,
-            review: item,
-          });
-        }
-        nextLanes.push(laneItems);
-      }
-      return nextLanes;
-    },
-    [],
-  );
-
-  useEffect(() => {
-    setLanes(buildInitialLanes(reviews, laneCount, cardsPerLane));
-  }, [reviews, laneCount, cardsPerLane, buildInitialLanes]);
-
-  const canAnimate = useMemo(
-    () => reviews.length > laneCount * cardsPerLane && laneCount > 0,
-    [reviews.length, laneCount, cardsPerLane],
-  );
-
-  const advanceLaneRandomly = useCallback(
-    (laneIndex: number) => {
-      if (reviews.length <= 1) return;
-
-      setLanes((prevLanes) => {
-        if (!prevLanes[laneIndex] || prevLanes[laneIndex].length === 0) {
-          return prevLanes;
-        }
-
-        // Collect all review IDs currently displayed across every lane
-        const visibleIds = new Set<number>();
-        prevLanes.forEach((lane) => {
-          lane.forEach((entry) => visibleIds.add(entry.review.id));
-        });
-
-        let candidates = reviews.filter((r) => !visibleIds.has(r.id));
-        if (candidates.length === 0) {
-          const currentLaneIds = new Set(prevLanes[laneIndex].map((e) => e.review.id));
-          candidates = reviews.filter((r) => !currentLaneIds.has(r.id));
-        }
-        if (candidates.length === 0) {
-          return prevLanes;
-        }
-
-        const picked = candidates[Math.floor(Math.random() * candidates.length)];
-        counterRef.current += 1;
-        const newEntry: LaneCardEntry = {
-          instanceKey: `${picked.id}-${counterRef.current}`,
-          review: picked,
-        };
-
-        const isDownwardLane = laneCount >= 2 && laneIndex % 2 === 1;
-        const nextLanes = prevLanes.map((lane, idx) => {
-          if (idx !== laneIndex) return lane;
-          if (lane.length <= 1) return [newEntry];
-          // Smooth vertical step:
-          // Upward lanes drop oldest top card & append fresh card at bottom
-          // Middle downward lane prepends fresh card at top & drops bottom card
-          return isDownwardLane
-            ? [newEntry, ...lane.slice(0, lane.length - 1)]
-            : [...lane.slice(1), newEntry];
-        });
-
-        return nextLanes;
+    for (let i = 0; i < totalSlots; i += 1) {
+      const review = shuffled[i % shuffled.length];
+      const dodgeDir: -1 | 1 = i % 2 === 0 ? -1 : 1;
+      const baseY = ((i % 3) - 1) * 7;
+      result.push({
+        slotKey: `${review.id}-slot-${i}`,
+        review,
+        dodgeDir,
+        baseY,
       });
-    },
-    [reviews, laneCount],
-  );
-
-  // Independent, slow, randomized step-and-dwell vertical schedulers per lane
-  useEffect(() => {
-    if (!canAnimate) return;
-    const prefersReducedMotion =
-      typeof window !== "undefined" &&
-      window.matchMedia &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReducedMotion) return;
-
-    const timerIds: Array<number | undefined> = new Array(laneCount).fill(undefined);
-    let disposed = false;
-
-    const scheduleLaneTick = (laneIndex: number, isInitial: boolean) => {
-      if (disposed) return;
-      // Generous reading dwell time: ~6.2s to 9.8s per lane with organic random jitter
-      const baseDwellMs = 6200 + laneIndex * 950;
-      const randomJitterMs = Math.floor(Math.random() * 2600);
-      const initialOffsetMs = isInitial ? 2600 + laneIndex * 2100 + Math.floor(Math.random() * 1100) : baseDwellMs + randomJitterMs;
-
-      timerIds[laneIndex] = window.setTimeout(() => {
-        if (disposed) return;
-        const pausedNow =
-          isPausedRef.current ||
-          hoveredLaneRef.current === laneIndex ||
-          document.visibilityState === "hidden";
-
-        if (!pausedNow && lanesRef.current.length > laneIndex) {
-          advanceLaneRandomly(laneIndex);
-        }
-        scheduleLaneTick(laneIndex, false);
-      }, initialOffsetMs);
-    };
-
-    for (let i = 0; i < laneCount; i += 1) {
-      scheduleLaneTick(i, true);
     }
+    return result;
+  }, [reviews]);
 
-    return () => {
-      disposed = true;
-      timerIds.forEach((id) => {
-        if (id !== undefined) {
-          window.clearTimeout(id);
-        }
-      });
+  // Release held review cleanly whenever pointer is released anywhere or window blurs
+  useEffect(() => {
+    const releaseHold = () => {
+      if (heldIndexRef.current !== null) {
+        heldIndexRef.current = null;
+        setHeldIndex(null);
+      }
     };
-  }, [canAnimate, laneCount, advanceLaneRandomly]);
 
-  const handleManualShuffle = () => {
-    if (reviews.length <= 1) return;
-    setLanes(buildInitialLanes(reviews, laneCount, cardsPerLane));
+    window.addEventListener("pointerup", releaseHold);
+    window.addEventListener("pointercancel", releaseHold);
+    window.addEventListener("blur", releaseHold);
+    return () => {
+      window.removeEventListener("pointerup", releaseHold);
+      window.removeEventListener("pointercancel", releaseHold);
+      window.removeEventListener("blur", releaseHold);
+    };
+  }, []);
+
+  // 60fps continuous horizontal stream + hold-to-pin + magnetic dodge physics
+  useEffect(() => {
+    if (streamSlots.length === 0 || loading) return;
+
+    const stageEl = stageRef.current;
+    if (!stageEl) return;
+
+    const getMetrics = () => {
+      const stageWidth = stageEl.clientWidth || window.innerWidth || 1200;
+      const stageHeight = stageEl.clientHeight || 440;
+      const isMobile = stageWidth < 680;
+      const firstCardEl = cardRefs.current[0];
+      const cardWidth = firstCardEl?.offsetWidth || (isMobile ? 290 : 340);
+      const cardHeight = firstCardEl?.offsetHeight || 226;
+      const gap = isMobile ? CARD_GAP_MOBILE : CARD_GAP_DESKTOP;
+      return { stageWidth, stageHeight, cardWidth, cardHeight, gap };
+    };
+
+    const initialMetrics = getMetrics();
+    const initialStride = initialMetrics.cardWidth + initialMetrics.gap;
+
+    physicsRef.current = streamSlots.map((slot, index) => ({
+      x: index * initialStride,
+      y: slot.baseY,
+      scale: 1,
+      rotate: 0,
+      opacity: 1,
+      dodgeDir: slot.dodgeDir,
+      baseY: slot.baseY,
+    }));
+
+    let animationFrameId = 0;
+    let lastTimestamp = performance.now();
+
+    const step = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTimestamp) / 1000));
+      lastTimestamp = now;
+
+      const { stageWidth, stageHeight, cardWidth, cardHeight, gap } = getMetrics();
+      const stride = cardWidth + gap;
+      const centerY = (stageHeight - cardHeight) / 2;
+      const dodgeRadiusX = cardWidth * 1.18;
+      const maxSafeOffsetY = Math.max(48, (stageHeight - cardHeight) / 2 - 12);
+      const dodgeAmplitudeY = Math.min(cardHeight * 0.64, maxSafeOffsetY);
+      const smooth = 1 - Math.exp(-9.5 * dt);
+
+      const cards = physicsRef.current;
+      const currentHeld = heldIndexRef.current;
+      const heldCard = currentHeld !== null ? cards[currentHeld] : null;
+      const heldCenterX = heldCard ? heldCard.x + cardWidth / 2 : 0;
+
+      // 1. Advance horizontal positions for all non-held cards
+      for (let i = 0; i < cards.length; i += 1) {
+        if (i === currentHeld) continue;
+        cards[i].x -= STREAM_SPEED_PX_PER_SEC * dt;
+      }
+
+      // 2. Wrap cards that fully exited the left edge to the right end of the stream
+      for (let i = 0; i < cards.length; i += 1) {
+        if (i === currentHeld) continue;
+        if (cards[i].x < -cardWidth - 36) {
+          let maxX = stageWidth;
+          for (let j = 0; j < cards.length; j += 1) {
+            if (j === i) continue;
+            if (cards[j].x > maxX) {
+              maxX = cards[j].x;
+            }
+          }
+          cards[i].x = Math.max(stageWidth + gap, maxX + stride);
+          cards[i].y = cards[i].baseY;
+          cards[i].rotate = 0;
+          cards[i].scale = 1;
+          cards[i].opacity = 1;
+        }
+      }
+
+      // 3. When no card is held, softly relax any post-release horizontal overlap
+      if (currentHeld === null && cards.length > 1) {
+        const order = cards.map((_, idx) => idx).sort((a, b) => cards[a].x - cards[b].x);
+        const relaxRate = 1 - Math.exp(-5.5 * dt);
+        for (let k = 0; k < order.length - 1; k += 1) {
+          const leftCard = cards[order[k]];
+          const rightCard = cards[order[k + 1]];
+          const actualDist = rightCard.x - leftCard.x;
+          if (actualDist < stride) {
+            const push = (stride - actualDist) * relaxRate;
+            rightCard.x += push;
+          }
+        }
+      }
+
+      // 4. Compute vertical magnetic dodge & apply GPU-accelerated transforms
+      for (let i = 0; i < cards.length; i += 1) {
+        const card = cards[i];
+        const el = cardRefs.current[i];
+        if (!el) continue;
+
+        let targetY = card.baseY;
+        let targetScale = 1;
+        let targetRotate = 0;
+        let targetOpacity = 1;
+
+        if (i === currentHeld) {
+          targetY = 0;
+          targetScale = 1.05;
+          targetRotate = 0;
+          targetOpacity = 1;
+        } else if (heldCard) {
+          const cardCenterX = card.x + cardWidth / 2;
+          const dx = cardCenterX - heldCenterX;
+          const absDx = Math.abs(dx);
+
+          if (absDx < dodgeRadiusX) {
+            const norm = absDx / dodgeRadiusX; // 0 at center overlap, 1 at edge
+            const dodgeFactor = 0.5 * (1 + Math.cos(Math.PI * norm));
+            const steerSign = dx >= 0 ? -1 : 1;
+            const curveSlope = Math.sin(Math.PI * norm);
+
+            targetY = card.baseY + card.dodgeDir * dodgeAmplitudeY * dodgeFactor;
+            targetScale = 1 - 0.11 * dodgeFactor;
+            targetRotate = card.dodgeDir * steerSign * 5.2 * curveSlope;
+            targetOpacity = 1 - 0.36 * dodgeFactor;
+          }
+        }
+
+        card.y += (targetY - card.y) * smooth;
+        card.scale += (targetScale - card.scale) * smooth;
+        card.rotate += (targetRotate - card.rotate) * smooth;
+        card.opacity += (targetOpacity - card.opacity) * smooth;
+
+        const renderY = centerY + card.y;
+        el.style.transform = `translate3d(${card.x.toFixed(2)}px, ${renderY.toFixed(2)}px, 0) scale(${card.scale.toFixed(4)}) rotate(${card.rotate.toFixed(2)}deg)`;
+        el.style.opacity = card.opacity.toFixed(3);
+        el.style.zIndex = i === currentHeld ? "35" : String(10 + Math.round(card.scale * 10));
+      }
+
+      animationFrameId = window.requestAnimationFrame(step);
+    };
+
+    animationFrameId = window.requestAnimationFrame(step);
+    return () => {
+      window.cancelAnimationFrame(animationFrameId);
+    };
+  }, [streamSlots, loading]);
+
+  const handleCardPointerDown = (index: number, e: React.PointerEvent<HTMLElement>) => {
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+    heldIndexRef.current = index;
+    setHeldIndex(index);
   };
 
   const starBreakdown = useMemo(() => {
@@ -401,7 +427,7 @@ const PlatformReviewsSection: React.FC = () => {
           </div>
         </div>
 
-        {/* Vertical Randomized Review Stream Stage */}
+        {/* Continuous Horizontal Stream Stage with Hold-to-Pin & Magnetic Dodge */}
         {loading ? (
           <div className="sv-pr-loading-grid" aria-busy="true">
             {[0, 1, 2].map((col) => (
@@ -419,7 +445,7 @@ const PlatformReviewsSection: React.FC = () => {
               </div>
             ))}
           </div>
-        ) : reviews.length === 0 ? (
+        ) : streamSlots.length === 0 ? (
           <div className="sv-pr-empty-stage">
             <div className="sv-pr-empty-icon">
               <MessageSquareHeart size={34} />
@@ -436,130 +462,80 @@ const PlatformReviewsSection: React.FC = () => {
             </Link>
           </div>
         ) : (
-          <div className="sv-pr-stream-wrapper">
-            {/* Subtle Stream Controls & Live Status */}
-            <div className="sv-pr-stream-toolbar">
-              <div className="sv-pr-live-pill">
-                <span className={`sv-pr-live-dot ${isPaused || hoveredLane !== null ? "is-paused" : ""}`} />
-                <span>
-                  {hoveredLane !== null
-                    ? "Đang tạm dừng cột bạn di chuột để dễ đọc"
-                    : isPaused
-                      ? "Đã tạm dừng luồng đánh giá"
-                      : canAnimate
-                        ? "Luồng đánh giá ngẫu nhiên mượt mà • Di chuột vào thẻ để dừng đọc"
-                        : "Hiển thị các đánh giá mới nhất từ thành viên SkillVerse"}
-                </span>
-              </div>
+          <div
+            ref={stageRef}
+            className={`sv-pr-hstream-stage ${heldIndex !== null ? "has-held-card" : ""}`}
+            aria-label="Luồng đánh giá chạy ngang liên tục — nhấn giữ một thẻ để đọc"
+          >
+            <div className="sv-pr-hfade left" aria-hidden="true" />
+            <div className="sv-pr-hfade right" aria-hidden="true" />
 
-              {canAnimate && (
-                <div className="sv-pr-stream-controls">
-                  <button
-                    type="button"
-                    className="sv-pr-control-btn"
-                    onClick={() => setIsPaused((prev) => !prev)}
-                  >
-                    {isPaused ? <Play size={14} /> : <Pause size={14} />}
-                    <span>{isPaused ? "Tiếp tục chạy" : "Tạm dừng"}</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="sv-pr-control-btn"
-                    onClick={handleManualShuffle}
-                    title="Hiển thị tổ hợp đánh giá ngẫu nhiên khác"
-                  >
-                    <Shuffle size={14} />
-                    <span>Đổi ngẫu nhiên</span>
-                  </button>
-                </div>
-              )}
-            </div>
+            {streamSlots.map((slot, index) => {
+              const { review } = slot;
+              const isHeld = heldIndex === index;
 
-            {/* Vertical Multi-Lane Stage */}
-            <div
-              className={`sv-pr-lanes-stage sv-pr-lanes-${laneCount}`}
-              aria-live="polite"
-            >
-              <div className="sv-pr-edge-fade top" aria-hidden="true" />
-              <div className="sv-pr-edge-fade bottom" aria-hidden="true" />
+              return (
+                <article
+                  key={slot.slotKey}
+                  ref={(el) => {
+                    cardRefs.current[index] = el;
+                  }}
+                  className={`sv-pr-review-card sv-pr-hcard ${isHeld ? "is-held" : ""}`}
+                  onPointerDown={(e) => handleCardPointerDown(index, e)}
+                  onDragStart={(e) => e.preventDefault()}
+                >
+                  <div className="sv-pr-card-glow-line" aria-hidden="true" />
 
-              {lanes.map((laneCards, laneIndex) => {
-                const isDownward = laneCount >= 2 && laneIndex % 2 === 1;
-                const enterY = isDownward ? -44 : 44;
-                const exitY = isDownward ? 44 : -44;
-                const isLaneHovered = hoveredLane === laneIndex;
-
-                return (
-                  <div
-                    key={laneIndex}
-                    className={`sv-pr-lane ${isLaneHovered ? "is-hovered" : ""}`}
-                    onMouseEnter={() => setHoveredLane(laneIndex)}
-                    onMouseLeave={() => setHoveredLane((prev) => (prev === laneIndex ? null : prev))}
-                  >
-                    <AnimatePresence mode="popLayout" initial={false}>
-                      {laneCards.map(({ instanceKey, review }) => (
-                        <motion.article
-                          key={instanceKey}
-                          layout="position"
-                          initial={{ opacity: 0, y: enterY, scale: 0.965 }}
-                          animate={{ opacity: 1, y: 0, scale: 1 }}
-                          exit={{ opacity: 0, y: exitY, scale: 0.965 }}
-                          transition={{
-                            duration: 1.35,
-                            ease: [0.22, 1, 0.36, 1],
-                            layout: { duration: 1.35, ease: [0.22, 1, 0.36, 1] },
-                          }}
-                          className="sv-pr-review-card"
-                        >
-                          <div className="sv-pr-card-glow-line" aria-hidden="true" />
-
-                          <header className="sv-pr-card-header">
-                            <div className="sv-pr-card-author">
-                              <ReviewAvatar
-                                avatarUrl={review.userAvatar}
-                                fullName={review.userFullName}
-                              />
-                              <div className="sv-pr-author-info">
-                                <h4 className="sv-pr-author-name">{review.userFullName}</h4>
-                                <div className="sv-pr-author-meta">
-                                  <span className="sv-pr-role-chip">{review.userRoleLabel}</span>
-                                  {review.createdAt && (
-                                    <span className="sv-pr-date">
-                                      {formatReviewDateVi(review.createdAt)}
-                                    </span>
-                                  )}
-                                </div>
-                              </div>
-                            </div>
-
-                            <div className="sv-pr-card-rating-pill">
-                              <span>{review.rating}.0</span>
-                              <Star size={13} fill="currentColor" />
-                            </div>
-                          </header>
-
-                          <div className="sv-pr-card-rating-row">
-                            {renderStarRow(review.rating, 14)}
-                            {review.experienceTag && (
-                              <span className="sv-pr-tag-chip">{review.experienceTag}</span>
-                            )}
-                          </div>
-
-                          {review.title && (
-                            <h5 className="sv-pr-card-title">{review.title}</h5>
+                  <header className="sv-pr-card-header">
+                    <div className="sv-pr-card-author">
+                      <ReviewAvatar
+                        avatarUrl={review.userAvatar}
+                        fullName={review.userFullName}
+                      />
+                      <div className="sv-pr-author-info">
+                        <h4 className="sv-pr-author-name">{review.userFullName}</h4>
+                        <div className="sv-pr-author-meta">
+                          <span className="sv-pr-role-chip">{review.userRoleLabel}</span>
+                          {review.createdAt && (
+                            <span className="sv-pr-date">
+                              {formatReviewDateVi(review.createdAt)}
+                            </span>
                           )}
+                        </div>
+                      </div>
+                    </div>
 
-                          <div className="sv-pr-card-body">
-                            <Quote size={16} className="sv-pr-quote-icon" aria-hidden="true" />
-                            <p className="sv-pr-card-comment">{review.comment}</p>
-                          </div>
-                        </motion.article>
-                      ))}
-                    </AnimatePresence>
+                    <div className="sv-pr-card-rating-pill">
+                      <span>{review.rating}.0</span>
+                      <Star size={13} fill="currentColor" />
+                    </div>
+                  </header>
+
+                  <div className="sv-pr-card-rating-row">
+                    <div className="sv-pr-rating-inline-group">
+                      {renderStarRow(review.rating, 14)}
+                      <span
+                        className={`sv-pr-status-pill tone-${getRatingStatusMeta(review.rating).tone}`}
+                      >
+                        {getRatingStatusMeta(review.rating).label}
+                      </span>
+                    </div>
+                    {review.experienceTag && (
+                      <span className="sv-pr-tag-chip">{review.experienceTag}</span>
+                    )}
                   </div>
-                );
-              })}
-            </div>
+
+                  {review.title && (
+                    <h5 className="sv-pr-card-title">{review.title}</h5>
+                  )}
+
+                  <div className="sv-pr-card-body">
+                    <Quote size={16} className="sv-pr-quote-icon" aria-hidden="true" />
+                    <p className="sv-pr-card-comment">{review.comment}</p>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         )}
       </div>
