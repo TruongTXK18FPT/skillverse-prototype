@@ -1,0 +1,488 @@
+/* =====================================================
+   SOCIAL TV BROADCAST SECTION - 2 FUTURISTIC AUTO-PLAY TVS
+   ===================================================== */
+
+.sv-tv-broadcast-section {
+  position: relative;
+  padding: 5.5rem 1.5rem 5rem;
+  background: radial-gradient(
+      circle at 22% 50%,
+      rgba(236, 72, 153, 0.08),
+      transparent 45%
+    ),
+    radial-gradient(
+      circle at 78% 50%,
+      rgba(6, 182, 212, 0.1),
+      transparent 45%
+    ),
+    linear-gradient(180deg, #070b16 0%, #090e1d 55%, #060914 100%);
+  overflow: hidden;
+}
+
+.sv-tv-section-header {
+  margin-bottom: 3rem;
+}
+
+.sv-dual-tv-stage {
+  display: grid;
+  grid-template-columns: minmax(340px, 460px) minmax(420px, 640px);
+  justify-content: center;
+  align-items: stretch;
+  gap: 2.5rem;
+  position: relative;
+  z-index: 2;
+}
+
+.sv-tv-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Futuristic Rabbit-Ear Signal Antenna */
+.sv-tv-antenna {
+  position: relative;
+  width: 140px;
+  height: 30px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.sv-antenna-hub {
+  width: 34px;
+  height: 10px;
+  border-radius: 10px 10px 0 0;
+  background: linear-gradient(180deg, #334155, #0f172a);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  border-bottom: none;
+  z-index: 2;
+}
+
+.sv-antenna-rod {
+  position: absolute;
+  bottom: 4px;
+  width: 56px;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(148, 163, 184, 0.8), #38bdf8);
+}
+
+.sv-antenna-rod::after {
+  content: "";
+  position: absolute;
+  right: -4px;
+  top: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #38bdf8;
+  box-shadow: 0 0 10px #38bdf8;
+}
+
+.sv-antenna-rod.left {
+  left: 16px;
+  transform-origin: right center;
+  transform: rotate(28deg);
+}
+
+.sv-antenna-rod.left::after {
+  left: -4px;
+  right: auto;
+}
+
+.sv-antenna-rod.right {
+  right: 16px;
+  transform-origin: left center;
+  transform: rotate(-28deg);
+}
+
+.sv-tv-unit--tiktok .sv-antenna-rod::after {
+  background: #f43f5e;
+  box-shadow: 0 0 12px #f43f5e;
+}
+
+/* TV Metallic Chassis */
+.sv-tv-cabinet {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 1.15rem;
+  border-radius: 28px;
+  background: linear-gradient(160deg, #1e293b 0%, #0f172a 42%, #080d1a 100%);
+  border: 2px solid rgba(56, 189, 248, 0.38);
+  box-shadow:
+    0 28px 65px rgba(0, 0, 0, 0.72),
+    inset 0 2px 3px rgba(255, 255, 255, 0.14),
+    inset 0 -4px 14px rgba(2, 6, 23, 0.9);
+  transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+}
+
+.sv-tv-unit--tiktok .sv-tv-cabinet.powered-on {
+  border-color: rgba(244, 63, 94, 0.52);
+  box-shadow:
+    0 28px 65px rgba(0, 0, 0, 0.75),
+    0 0 38px rgba(244, 63, 94, 0.16),
+    0 0 60px rgba(6, 182, 212, 0.12),
+    inset 0 2px 3px rgba(255, 255, 255, 0.16);
+}
+
+.sv-tv-unit--facebook .sv-tv-cabinet.powered-on {
+  border-color: rgba(56, 189, 248, 0.58);
+  box-shadow:
+    0 28px 65px rgba(0, 0, 0, 0.75),
+    0 0 42px rgba(59, 130, 246, 0.2),
+    inset 0 2px 3px rgba(255, 255, 255, 0.16);
+}
+
+.sv-tv-unit:hover .sv-tv-cabinet {
+  transform: translateY(-5px);
+}
+
+/* TV Top Status Header */
+.sv-tv-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.3rem 0.4rem 0.9rem;
+}
+
+.sv-tv-channel-id {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.sv-tv-platform-logo {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.sv-tv-channel-id strong {
+  display: block;
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+  color: #f8fafc;
+}
+
+.sv-tv-channel-id span {
+  display: block;
+  font-size: 0.73rem;
+  color: #94a3b8;
+}
+
+.sv-tv-live-indicator {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.sv-on-air-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(239, 68, 68, 0.18);
+  border: 1px solid rgba(248, 113, 113, 0.5);
+  color: #fecaca;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.sv-on-air-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ef4444;
+  box-shadow: 0 0 8px #ef4444;
+  animation: svTvLivePulse 1.2s ease-in-out infinite;
+}
+
+@keyframes svTvLivePulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.sv-eq-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+}
+
+.sv-eq-bars span {
+  width: 3px;
+  background: #38bdf8;
+  border-radius: 2px;
+  animation: svEqBounce 0.9s ease-in-out infinite;
+}
+
+.sv-eq-bars span:nth-child(1) {
+  height: 6px;
+  animation-delay: 0s;
+}
+.sv-eq-bars span:nth-child(2) {
+  height: 13px;
+  animation-delay: 0.2s;
+}
+.sv-eq-bars span:nth-child(3) {
+  height: 9px;
+  animation-delay: 0.35s;
+}
+.sv-eq-bars span:nth-child(4) {
+  height: 14px;
+  animation-delay: 0.15s;
+}
+
+@keyframes svEqBounce {
+  0%,
+  100% {
+    transform: scaleY(0.45);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+/* Recessed Glass Screen Bezel */
+.sv-tv-screen-bezel {
+  position: relative;
+  flex: 1;
+  border-radius: 18px;
+  padding: 0.85rem;
+  background: #020617;
+  border: 3px solid #0f172a;
+  box-shadow:
+    inset 0 0 28px rgba(0, 0, 0, 0.95),
+    0 0 0 1px rgba(148, 163, 184, 0.2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.sv-tv-screen-bezel--fb {
+  justify-content: space-between;
+  gap: 0.85rem;
+}
+
+.sv-tv-glass-glare {
+  position: absolute;
+  top: 0;
+  left: -25%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(
+    115deg,
+    rgba(255, 255, 255, 0.04) 0%,
+    rgba(255, 255, 255, 0.01) 45%,
+    transparent 50%
+  );
+  pointer-events: none;
+  z-index: 3;
+}
+
+.sv-tv-crt-boot {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  animation: svCrtTurnOn 0.55s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+}
+
+@keyframes svCrtTurnOn {
+  0% {
+    opacity: 0;
+    transform: scaleY(0.02) scaleX(0.2);
+    filter: brightness(2.5);
+  }
+  45% {
+    opacity: 1;
+    transform: scaleY(0.03) scaleX(1);
+    filter: brightness(1.8);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleY(1) scaleX(1);
+    filter: brightness(1);
+  }
+}
+
+.sv-tv-viewport--portrait iframe {
+  border-radius: 12px;
+  max-width: 100%;
+  background: #000000;
+}
+
+.sv-tv-viewport--fb {
+  background: #ffffff;
+  border-radius: 12px;
+  overflow: hidden;
+  max-width: 100%;
+}
+
+.sv-tv-viewport--fb iframe {
+  display: block;
+  max-width: 100%;
+}
+
+.sv-fb-tv-caption-box {
+  width: 100%;
+  padding: 0.9rem 1rem;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 58, 138, 0.32));
+  border: 1px solid rgba(56, 189, 248, 0.28);
+}
+
+.sv-fb-signal-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #38bdf8;
+  margin-bottom: 0.35rem;
+}
+
+.sv-fb-tv-caption-box p {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: #cbd5e1;
+}
+
+.sv-tv-standby-screen {
+  min-height: 420px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  color: #38bdf8;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+}
+
+/* Bottom Tactile TV Control Deck */
+.sv-tv-control-deck {
+  margin-top: 0.95rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 14px;
+  background: rgba(2, 6, 23, 0.65);
+  border: 1px solid rgba(148, 163, 184, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.sv-tv-speaker-grille {
+  display: flex;
+  gap: 5px;
+}
+
+.sv-tv-speaker-grille span {
+  width: 4px;
+  height: 16px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.32);
+}
+
+.sv-tv-controls-right {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.sv-tv-knob-btn,
+.sv-tv-external-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.38rem 0.78rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.sv-tv-knob-btn {
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(30, 41, 59, 0.7);
+  color: #cbd5e1;
+}
+
+.sv-tv-knob-btn:hover {
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+
+.sv-tv-external-btn {
+  background: linear-gradient(135deg, #00d4ff, #0284c7);
+  color: #ffffff;
+  border: none;
+}
+
+.sv-tv-external-btn:hover {
+  filter: brightness(1.1);
+}
+
+/* TV Stand Pedestal */
+.sv-tv-pedestal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.sv-tv-neck {
+  width: 56px;
+  height: 16px;
+  background: linear-gradient(180deg, #0f172a, #1e293b);
+  border-left: 1px solid rgba(148, 163, 184, 0.28);
+  border-right: 1px solid rgba(148, 163, 184, 0.28);
+}
+
+.sv-tv-base {
+  width: 170px;
+  height: 10px;
+  border-radius: 999px 999px 4px 4px;
+  background: linear-gradient(90deg, #0f172a, #334155, #0f172a);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  box-shadow: 0 8px 24px rgba(6, 182, 212, 0.22);
+}
+
+@media (max-width: 1100px) {
+  .sv-dual-tv-stage {
+    grid-template-columns: 1fr;
+    max-width: 620px;
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .sv-tv-cabinet {
+    padding: 0.85rem;
+    border-radius: 22px;
+  }
+
+  .sv-tv-screen-bezel {
+    padding: 0.45rem;
+  }
+}

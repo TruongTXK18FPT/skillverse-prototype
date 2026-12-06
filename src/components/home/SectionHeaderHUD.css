@@ -1,0 +1,219 @@
+/* =====================================================
+   UNIFIED COSMIC NEON TECH SECTION HEADER HUD
+   Glowing diamond beacon separator + single-line inline emblem
+   ===================================================== */
+
+.sv-sec-hud-header {
+  text-align: center;
+  max-width: 1120px;
+  margin: 0 auto 2.85rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.sv-sec-hud-kicker-row {
+  width: 100%;
+  max-width: 580px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  margin-bottom: 1.05rem;
+}
+
+.sv-sec-hud-line {
+  flex: 1;
+  height: 1px;
+}
+
+.sv-sec-hud-line.left {
+  background: linear-gradient(90deg, transparent, rgba(0, 229, 255, 0.55));
+}
+
+.sv-sec-hud-line.right {
+  background: linear-gradient(90deg, rgba(0, 229, 255, 0.55), transparent);
+}
+
+.sv-sec-hud-kicker-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.36rem 1.05rem;
+  border-radius: 999px;
+  background: linear-gradient(
+    135deg,
+    rgba(8, 16, 36, 0.94) 0%,
+    rgba(13, 24, 52, 0.9) 100%
+  );
+  border: 1px solid rgba(0, 229, 255, 0.38);
+  box-shadow:
+    0 0 20px rgba(0, 229, 255, 0.14),
+    inset 0 0 12px rgba(0, 229, 255, 0.08);
+  white-space: nowrap;
+}
+
+.sv-sec-hud-index {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #00e5ff;
+  text-shadow: 0 0 10px rgba(0, 229, 255, 0.55);
+}
+
+/* Glowing Neon Diamond Beacon Separator (replaces //) */
+.sv-sec-hud-beacon {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  background: #00e5ff;
+  transform: rotate(45deg);
+  border-radius: 1.5px;
+  box-shadow:
+    0 0 8px #00e5ff,
+    0 0 16px rgba(0, 229, 255, 0.75);
+  flex-shrink: 0;
+}
+
+.sv-sec-hud-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #f1f5f9;
+  text-transform: uppercase;
+}
+
+/* Always keep Icon/Logo INLINE on the same row with Heading Text */
+.sv-sec-hud-title-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  flex-wrap: nowrap;
+  max-width: 100%;
+}
+
+.sv-sec-hud-emblem {
+  width: 56px;
+  height: 56px;
+  border-radius: 15px;
+  background: linear-gradient(
+    145deg,
+    rgba(0, 229, 255, 0.16) 0%,
+    rgba(12, 20, 40, 0.94) 100%
+  );
+  border: 1px solid rgba(0, 229, 255, 0.44);
+  box-shadow:
+    0 0 22px rgba(0, 229, 255, 0.18),
+    inset 0 0 10px rgba(0, 229, 255, 0.08);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #00e5ff;
+  flex-shrink: 0;
+}
+
+.sv-sec-hud-emblem svg {
+  width: 28px;
+  height: 28px;
+}
+
+.sv-sec-hud-emblem.is-frameless {
+  width: 88px;
+  height: 88px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+  overflow: visible;
+}
+
+.sv-sec-hud-emblem-img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+
+.sv-sec-hud-emblem-img.is-frameless {
+  width: 88px;
+  height: 88px;
+  object-fit: contain;
+  transform: scale(1.22);
+  mix-blend-mode: lighten;
+  filter: drop-shadow(0 0 14px rgba(0, 229, 255, 0.36));
+}
+
+.sv-sec-hud-title {
+  margin: 0;
+  font-size: clamp(1.65rem, 3.2vw, 2.65rem);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  color: #ffffff;
+}
+
+.sv-sec-hud-highlight {
+  color: #00e5ff;
+  text-shadow:
+    0 0 18px rgba(0, 229, 255, 0.42),
+    0 0 36px rgba(0, 174, 255, 0.18);
+}
+
+/* Precision HUD Segmented Underline */
+.sv-sec-hud-divider {
+  margin-top: 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.sv-div-tick {
+  width: 14px;
+  height: 2px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.45);
+}
+
+.sv-div-core {
+  width: 68px;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #00e5ff, #38bdf8, #0284c7);
+  box-shadow: 0 0 14px rgba(0, 229, 255, 0.55);
+}
+
+.sv-sec-hud-micro-note {
+  margin: 0.9rem auto 0;
+  max-width: 640px;
+  font-size: 0.94rem;
+  line-height: 1.55;
+  color: #94a3b8;
+}
+
+@media (max-width: 640px) {
+  .sv-sec-hud-header {
+    margin-bottom: 2.15rem;
+  }
+
+  .sv-sec-hud-title-row {
+    gap: 0.6rem;
+    flex-wrap: wrap;
+  }
+
+  .sv-sec-hud-emblem {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+  }
+
+  .sv-sec-hud-emblem svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .sv-sec-hud-emblem.is-frameless,
+  .sv-sec-hud-emblem-img.is-frameless {
+    width: 62px;
+    height: 62px;
+  }
+}

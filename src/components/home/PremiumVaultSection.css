@@ -1,41 +1,26 @@
+/* =====================================================
+   PREMIUM VAULT SECTION - COSMIC GALAXY HARMONIZED THEME
+   Color-matched with HomePage (#050510 / #090e1d / Indigo-Cyan)
+   ===================================================== */
+
 .premium-vault-section {
-  --vault-steel: linear-gradient(180deg, #263348 0%, #101a2d 45%, #0a111f 100%);
-  --vault-edge: rgba(148, 163, 184, 0.28);
-  --vault-cyan: #22d3ee;
-  --vault-indigo: #6366f1;
-  --vault-text: #e2e8f0;
+  --vault-steel: linear-gradient(
+    165deg,
+    #0f172e 0%,
+    #090e1f 52%,
+    #050814 100%
+  );
+  --vault-edge: rgba(0, 229, 255, 0.32);
+  --vault-cyan: #00e5ff;
+  --vault-indigo: #0ea5e9;
+  --vault-text: #f1f5f9;
   position: relative;
-  padding: 2.8rem 2rem 2.6rem;
+  padding: 5.5rem 1.5rem 6rem;
   overflow: hidden;
-  background-image:
-    linear-gradient(140deg, rgba(2, 6, 23, 0.78) 0%, rgba(2, 6, 23, 0.88) 55%, rgba(2, 6, 23, 0.9) 100%),
-    radial-gradient(circle at 18% 20%, rgba(34, 211, 238, 0.22), transparent 38%),
-    radial-gradient(circle at 82% 64%, rgba(99, 102, 241, 0.24), transparent 42%),
-    url("../../assets/premium-vault/vault-bg.jpg");
-  background-size: cover, auto, auto, cover;
-  background-position: center, center, center, center;
-  background-repeat: no-repeat;
-}
-
-.premium-vault-section::before {
-  content: "";
-  position: absolute;
-  inset: 14px;
-  border: 1px solid rgba(34, 211, 238, 0.24);
-  border-radius: 18px;
-  pointer-events: none;
-  box-shadow: inset 0 0 40px rgba(14, 165, 233, 0.08);
-}
-
-.premium-vault-section::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image: linear-gradient(rgba(148, 163, 184, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
-  background-size: 28px 28px;
-  opacity: 0.35;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(14, 165, 233, 0.14), transparent 45%),
+    radial-gradient(circle at 80% 70%, rgba(0, 229, 255, 0.14), transparent 45%),
+    linear-gradient(180deg, #060914 0%, #080d1c 50%, #050510 100%);
 }
 
 .premium-vault-ambient {
@@ -43,27 +28,50 @@
   inset: 0;
   pointer-events: none;
   background-image:
-    radial-gradient(1px 1px at 10% 20%, rgba(255, 255, 255, 0.75) 50%, transparent 51%),
-    radial-gradient(1.5px 1.5px at 34% 72%, rgba(255, 255, 255, 0.65) 50%, transparent 51%),
-    radial-gradient(1px 1px at 70% 28%, rgba(255, 255, 255, 0.65) 50%, transparent 51%),
-    radial-gradient(1px 1px at 85% 62%, rgba(255, 255, 255, 0.7) 50%, transparent 51%);
-  background-size: 260px 260px;
-  opacity: 0.55;
+    radial-gradient(1.5px 1.5px at 12% 24%, rgba(255, 255, 255, 0.75) 50%, transparent 51%),
+    radial-gradient(1px 1px at 36% 74%, rgba(255, 255, 255, 0.65) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 72% 28%, rgba(255, 255, 255, 0.7) 50%, transparent 51%),
+    radial-gradient(1px 1px at 86% 64%, rgba(255, 255, 255, 0.65) 50%, transparent 51%);
+  background-size: 280px 280px;
+  opacity: 0.65;
+}
+
+.premium-vault-outer-intro {
+  text-align: center;
+  margin-bottom: 2.5rem;
+}
+
+/* Harmonized Vault Stage Container */
+.premium-vault-stage-box {
+  position: relative;
+  border-radius: 24px;
+  padding: 2.5rem 2rem;
+  background: linear-gradient(
+    155deg,
+    rgba(13, 19, 40, 0.85) 0%,
+    rgba(7, 11, 24, 0.92) 100%
+  );
+  border: 1px solid rgba(0, 229, 255, 0.3);
+  box-shadow:
+    0 28px 70px rgba(2, 6, 23, 0.7),
+    inset 0 0 50px rgba(0, 229, 255, 0.07);
+  overflow: hidden;
 }
 
 .premium-vault-content {
   position: relative;
   z-index: 2;
-  transition: filter 300ms ease, opacity 300ms ease;
+  transition: filter 320ms ease, opacity 320ms ease;
 }
 
 .premium-vault-header {
+  text-align: center;
   margin-bottom: 2rem;
 }
 
 .premium-vault-heading-icon {
-  color: #f0abfc;
-  filter: drop-shadow(0 0 12px rgba(217, 70, 239, 0.45));
+  color: #00e5ff;
+  filter: drop-shadow(0 0 10px rgba(0, 229, 255, 0.6));
   flex-shrink: 0;
 }
 
@@ -72,43 +80,80 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.6rem;
-  max-width: 980px;
-  color: #e2e8f0;
-  font-size: 1.5rem;
-  font-weight: 800;
-  line-height: 1.35;
-  letter-spacing: 0.01em;
-  text-wrap: balance;
-  text-shadow: 0 0 18px rgba(34, 211, 238, 0.35), 0 4px 24px rgba(15, 23, 42, 0.75);
-  text-align: center;
+  gap: 0.55rem;
+  padding: 0.5rem 1.2rem;
+  border-radius: 999px;
+  background: rgba(0, 229, 255, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  color: #e0f2fe;
+  font-size: 0.96rem;
+  font-weight: 600;
 }
 
+/* Balanced 3-Column Pricing Grid */
 .premium-vault-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.2rem;
+  gap: 1.5rem;
+  align-items: stretch;
 }
 
 .premium-vault-card {
-  background: linear-gradient(160deg, rgba(6, 12, 28, 0.88), rgba(5, 10, 22, 0.84));
-  border: 1px solid rgba(56, 189, 248, 0.38);
-  border-radius: 0;
-  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
-  padding: 1.2rem;
-  box-shadow: 0 18px 42px rgba(2, 6, 23, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
-  transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(
+    165deg,
+    rgba(15, 23, 42, 0.86) 0%,
+    rgba(8, 12, 26, 0.92) 100%
+  );
+  border: 1px solid rgba(0, 229, 255, 0.26);
+  border-radius: 20px;
+  padding: 1.75rem 1.5rem;
+  box-shadow: 0 18px 40px rgba(2, 6, 23, 0.45);
+  transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+}
+
+.premium-vault-card.is-popular {
+  background: linear-gradient(
+    165deg,
+    rgba(8, 32, 64, 0.78) 0%,
+    rgba(11, 17, 36, 0.95) 100%
+  );
+  border-color: rgba(0, 229, 255, 0.68);
+  box-shadow:
+    0 22px 50px rgba(2, 6, 23, 0.6),
+    0 0 32px rgba(0, 229, 255, 0.2);
 }
 
 .premium-vault-card:hover {
-  transform: translateY(-4px);
-  border-color: rgba(34, 211, 238, 0.82);
-  box-shadow: 0 24px 52px rgba(2, 6, 23, 0.62), 0 0 24px rgba(56, 189, 248, 0.24);
+  transform: translateY(-6px);
+  border-color: #00e5ff;
+  box-shadow:
+    0 24px 54px rgba(2, 6, 23, 0.65),
+    0 0 28px rgba(0, 229, 255, 0.24);
+}
+
+.premium-vault-popular-ribbon {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.26rem 0.85rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #00e5ff, #0284c7);
+  color: #020617;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  box-shadow: 0 6px 16px rgba(0, 229, 255, 0.42);
 }
 
 .premium-vault-card-top {
   display: flex;
   justify-content: space-between;
+  align-items: flex-start;
   gap: 0.75rem;
 }
 
@@ -116,103 +161,112 @@
   margin: 0;
   color: #7dd3fc;
   font-size: 0.72rem;
+  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  font-family: "JetBrains Mono", "Fira Code", "Courier New", monospace;
 }
 
 .premium-vault-plan-name {
-  margin: 0.4rem 0 0;
-  color: var(--vault-text);
-  font-size: 1.1rem;
+  margin: 0.35rem 0 0;
+  color: #ffffff;
+  font-size: 1.22rem;
+  font-weight: 800;
 }
 
 .premium-vault-plan-icon {
-  color: #f0abfc;
+  color: #00e5ff;
+  flex-shrink: 0;
+}
+
+.premium-vault-price-block {
+  margin: 1.15rem 0;
+  padding-bottom: 1.1rem;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
 }
 
 .premium-vault-plan-price {
-  margin: 0.95rem 0 0;
-  font-size: 1.58rem;
+  margin: 0;
+  font-size: 1.85rem;
   font-weight: 800;
-  color: #e0f2fe;
+  background: linear-gradient(135deg, #ffffff 0%, #bae6fd 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 .premium-vault-plan-duration {
-  margin: 0.2rem 0 0.95rem;
+  margin: 0.25rem 0 0;
   color: #94a3b8;
-  font-size: 0.85rem;
+  font-size: 0.84rem;
 }
 
 .premium-vault-features {
-  margin: 0;
+  margin: 0 0 1.5rem;
   padding: 0;
   list-style: none;
   display: grid;
-  gap: 0.55rem;
+  gap: 0.68rem;
+  flex: 1;
 }
 
 .premium-vault-features li {
   display: flex;
   align-items: flex-start;
-  gap: 0.42rem;
+  gap: 0.5rem;
   color: #cbd5e1;
   font-size: 0.9rem;
-  line-height: 1.5;
+  line-height: 1.55;
 }
 
 .premium-vault-features li svg {
-  margin-top: 0.18rem;
+  margin-top: 0.2rem;
   color: #34d399;
   flex-shrink: 0;
 }
 
 .premium-vault-cta {
-  margin-top: 1.15rem;
+  margin-top: auto;
+  width: 100%;
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  color: #020617;
-  background: linear-gradient(135deg, #22d3ee, #6366f1);
-  border-radius: 999px;
-  padding: 0.62rem 1rem;
+  justify-content: center;
+  gap: 0.45rem;
+  color: #ffffff;
+  background: rgba(14, 165, 233, 0.18);
+  border: 1px solid rgba(0, 229, 255, 0.48);
+  border-radius: 12px;
+  padding: 0.8rem 1.15rem;
+  font-size: 0.92rem;
   font-weight: 700;
   text-decoration: none;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: all 0.22s ease;
 }
 
+.premium-vault-cta.popular-cta,
 .premium-vault-cta:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 10px 24px rgba(34, 211, 238, 0.35);
+  background: linear-gradient(135deg, #00e5ff 0%, #0284c7 100%);
+  border-color: transparent;
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(0, 229, 255, 0.38);
 }
 
 .premium-vault-state {
   grid-column: 1 / -1;
   text-align: center;
-  padding: 1.8rem;
+  padding: 2rem;
   color: #94a3b8;
-  border-radius: 1rem;
-  border: 1px dashed rgba(56, 189, 248, 0.28);
+  border-radius: 16px;
+  border: 1px dashed rgba(0, 229, 255, 0.35);
   background: rgba(15, 23, 42, 0.5);
 }
 
+/* Cosmic Vault Doors */
 .premium-vault-doors {
   position: absolute;
   inset: 0;
   z-index: 4;
   pointer-events: none;
-}
-
-.premium-vault-doors::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(
-    0deg,
-    rgba(148, 163, 184, 0.06) 0 1px,
-    transparent 1px 52px
-  );
-  opacity: 0.55;
 }
 
 .premium-vault-doors::after {
@@ -224,13 +278,11 @@
   height: 100%;
   background: linear-gradient(
     180deg,
-    rgba(34, 211, 238, 0.15) 0%,
-    rgba(34, 211, 238, 0.8) 22%,
-    rgba(34, 211, 238, 0.9) 50%,
-    rgba(34, 211, 238, 0.8) 78%,
-    rgba(34, 211, 238, 0.15) 100%
+    rgba(0, 229, 255, 0.18) 0%,
+    rgba(0, 229, 255, 0.9) 50%,
+    rgba(0, 229, 255, 0.18) 100%
   );
-  box-shadow: 0 0 16px rgba(34, 211, 238, 0.65), 0 0 32px rgba(34, 211, 238, 0.4);
+  box-shadow: 0 0 18px rgba(0, 229, 255, 0.65);
   transition: opacity 240ms ease;
 }
 
@@ -244,38 +296,18 @@
   border-style: solid;
   transition: transform 620ms cubic-bezier(0.7, 0, 0.2, 1), opacity 260ms ease;
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 0 36px rgba(2, 6, 23, 0.8),
-    inset 0 0 80px rgba(2, 6, 23, 0.8);
+    inset 0 0 48px rgba(2, 6, 23, 0.88),
+    inset 0 0 0 1px rgba(0, 229, 255, 0.12);
 }
 
 .premium-vault-door::before {
   content: "";
   position: absolute;
   inset: 0;
-  background-image: repeating-linear-gradient(
-    0deg,
-    transparent 0 44px,
-    rgba(148, 163, 184, 0.14) 44px 46px,
-    transparent 46px 88px
-  );
-  opacity: 0.6;
-}
-
-.premium-vault-door::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    112deg,
-    transparent 8%,
-    rgba(255, 255, 255, 0.12) 18%,
-    transparent 30%,
-    transparent 67%,
-    rgba(34, 211, 238, 0.1) 77%,
-    transparent 92%
-  );
-  mix-blend-mode: screen;
+  background-image:
+    linear-gradient(rgba(0, 229, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
+  background-size: 36px 36px;
 }
 
 .premium-vault-door--left {
@@ -292,14 +324,15 @@
 
 .premium-vault-door-label {
   position: absolute;
-  right: 1rem;
-  top: 0.8rem;
-  color: rgba(148, 163, 184, 0.9);
-  font-family: "JetBrains Mono", "Fira Code", "Courier New", monospace;
-  font-size: 0.72rem;
+  right: 1.25rem;
+  top: 1rem;
+  color: rgba(125, 211, 252, 0.82);
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 0.7rem;
   letter-spacing: 0.08em;
 }
 
+/* Lock Teaser Overlay */
 .premium-vault-lock-layer {
   position: absolute;
   inset: 0;
@@ -308,156 +341,101 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.7rem;
+  gap: 0.85rem;
+  padding: 1.5rem;
   text-align: center;
   pointer-events: none;
   transition: opacity 260ms ease;
 }
 
 .premium-vault-teaser-card {
-  min-width: min(90vw, 640px);
-  max-width: 760px;
-  padding: 0.95rem 1.2rem 1rem;
-  border: 1px solid rgba(34, 211, 238, 0.42);
-  border-radius: 10px;
-  background:
-    linear-gradient(145deg, rgba(12, 22, 43, 0.84), rgba(8, 15, 31, 0.7)),
-    linear-gradient(90deg, rgba(34, 211, 238, 0.14), transparent 35%, transparent 65%, rgba(99, 102, 241, 0.12));
+  width: min(90vw, 620px);
+  padding: 1.35rem 1.5rem;
+  border: 1px solid rgba(0, 229, 255, 0.45);
+  border-radius: 18px;
+  background: linear-gradient(
+    145deg,
+    rgba(11, 20, 42, 0.94),
+    rgba(6, 12, 26, 0.92)
+  );
   box-shadow:
-    0 24px 42px rgba(2, 6, 23, 0.52),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.05),
-    inset 0 0 22px rgba(34, 211, 238, 0.12);
+    0 24px 48px rgba(2, 6, 23, 0.7),
+    0 0 30px rgba(0, 229, 255, 0.18);
   position: relative;
   overflow: hidden;
 }
 
-.premium-vault-teaser-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: repeating-linear-gradient(
-    0deg,
-    transparent 0 3px,
-    rgba(0, 0, 0, 0.12) 3px 4px
-  );
-  opacity: 0.45;
-}
-
-.premium-vault-teaser-card::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: -60%;
-  width: 50%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(125, 211, 252, 0.2), transparent);
-  animation: premiumVaultSweep 2.8s ease-in-out infinite;
-}
-
-.premium-vault-tease,
-.premium-vault-tease-sub {
-  margin: 0;
-  pointer-events: none;
-  text-wrap: balance;
-  position: relative;
-  z-index: 1;
-}
-
 .premium-vault-tease {
-  color: #dbeafe;
-  font-family: "JetBrains Mono", "Fira Code", "Courier New", monospace;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  font-size: 0.78rem;
-  text-shadow: 0 0 14px rgba(34, 211, 238, 0.4);
+  margin: 0;
+  color: #7dd3fc;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
 }
 
 .premium-vault-tease-sub {
-  margin-top: 0.38rem;
-  color: #cbd5e1;
-  font-size: clamp(0.95rem, 1.7vw, 1.28rem);
-  font-weight: 600;
-  line-height: 1.45;
-  text-shadow: 0 0 18px rgba(2, 6, 23, 0.55);
+  margin: 0.45rem 0 0;
+  color: #f8fafc;
+  font-size: clamp(1rem, 1.8vw, 1.3rem);
+  font-weight: 700;
 }
 
 .premium-vault-teaser-meter {
-  position: relative;
-  z-index: 1;
-  margin: 0.78rem auto 0;
-  width: min(320px, 80%);
-  height: 7px;
+  margin: 0.9rem auto 0;
+  width: min(300px, 80%);
+  height: 6px;
   border-radius: 999px;
   background: rgba(30, 41, 59, 0.9);
-  border: 1px solid rgba(34, 211, 238, 0.35);
   overflow: hidden;
 }
 
 .premium-vault-teaser-meter span {
   display: block;
-  width: 52%;
+  width: 60%;
   height: 100%;
-  margin-left: 24%;
-  background: linear-gradient(90deg, #22d3ee, #67e8f9, #22d3ee);
-  box-shadow: 0 0 18px rgba(34, 211, 238, 0.7);
+  margin: 0 auto;
+  background: linear-gradient(90deg, #00e5ff, #0ea5e9, #00e5ff);
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.55);
 }
 
 .premium-vault-lock-button {
-  margin-top: 0.65rem;
-  width: 78px;
-  height: 78px;
+  margin-top: 0.4rem;
+  width: 82px;
+  height: 82px;
   border-radius: 50%;
-  border: 1px solid rgba(34, 211, 238, 0.65);
-  background: radial-gradient(circle at 50% 45%, rgba(34, 211, 238, 0.18), rgba(2, 6, 23, 0.84));
+  border: 1.5px solid rgba(0, 229, 255, 0.72);
+  background: radial-gradient(
+    circle at 50% 45%,
+    rgba(14, 165, 233, 0.34),
+    rgba(8, 12, 26, 0.95)
+  );
   position: relative;
   display: grid;
   place-items: center;
   cursor: pointer;
   pointer-events: auto;
-  box-shadow: 0 0 22px rgba(34, 211, 238, 0.35), inset 0 0 18px rgba(56, 189, 248, 0.15);
-  transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+  color: #7dd3fc;
+  box-shadow:
+    0 0 28px rgba(0, 229, 255, 0.38),
+    inset 0 0 18px rgba(14, 165, 233, 0.25);
+  transition: transform 220ms ease, box-shadow 220ms ease, color 220ms ease;
 }
 
 .premium-vault-lock-button:hover:not(:disabled) {
-  transform: scale(1.06);
-  border-color: rgba(34, 211, 238, 0.95);
-  box-shadow: 0 0 30px rgba(34, 211, 238, 0.55), inset 0 0 24px rgba(56, 189, 248, 0.2);
+  transform: scale(1.08);
+  color: #ffffff;
+  box-shadow: 0 0 36px rgba(56, 189, 248, 0.6);
 }
 
 .premium-vault-lock-button:hover:not(:disabled) .premium-vault-lock-ring {
-  animation: premiumVaultLockSpin 1.1s linear infinite;
-}
-
-.premium-vault-lock-button:hover:not(:disabled) .premium-vault-lock-glyph {
-  transform: rotate(90deg);
-}
-
-.premium-vault-lock-button:disabled {
-  cursor: not-allowed;
+  animation: premiumVaultLockSpin 1.4s linear infinite;
 }
 
 .premium-vault-lock-ring {
   position: absolute;
-  inset: 8px;
+  inset: 7px;
   border-radius: 50%;
-  border: 1px dashed rgba(125, 211, 252, 0.45);
-  transform: rotate(0deg);
-}
-
-.premium-vault-lock-glyph {
-  width: 28px;
-  height: 4px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #67e8f9, #22d3ee, #67e8f9);
-  box-shadow: 0 0 10px rgba(34, 211, 238, 0.85);
-  transform: rotate(0deg);
-  transition: transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.premium-vault--opening .premium-vault-lock-glyph,
-.premium-vault--open .premium-vault-lock-glyph {
-  transform: rotate(90deg);
+  border: 1px dashed rgba(0, 229, 255, 0.55);
 }
 
 .premium-vault--opening .premium-vault-door--left,
@@ -472,14 +450,13 @@
 
 .premium-vault--closed .premium-vault-content,
 .premium-vault--opening .premium-vault-content {
-  filter: blur(1px);
-  opacity: 0.45;
+  filter: blur(2px);
+  opacity: 0.35;
 }
 
 .premium-vault--open .premium-vault-content {
   opacity: 1;
   filter: none;
-  transition: opacity 320ms ease;
 }
 
 .premium-vault--open .premium-vault-lock-layer {
@@ -492,53 +469,29 @@
   opacity: 0;
 }
 
-@keyframes premiumVaultSweep {
-  0% {
-    transform: translateX(0);
-    opacity: 0;
-  }
-  20% {
-    opacity: 0.7;
-  }
-  50% {
-    opacity: 0.95;
-  }
-  100% {
-    transform: translateX(320%);
-    opacity: 0;
-  }
-}
-
 @keyframes premiumVaultLockSpin {
-  0% {
+  from {
     transform: rotate(0deg);
   }
-  100% {
+  to {
     transform: rotate(360deg);
   }
 }
 
 @media (max-width: 1024px) {
   .premium-vault-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .premium-vault-teaser-card {
-    min-width: min(92vw, 560px);
+    grid-template-columns: 1fr;
+    max-width: 540px;
+    margin: 0 auto;
   }
 }
 
 @media (max-width: 768px) {
   .premium-vault-section {
-    padding: 2.25rem 1rem;
+    padding: 4rem 1rem 4.5rem;
   }
 
-  .premium-vault-manifesto {
-    font-size: 1.12rem;
-    line-height: 1.45;
-  }
-
-  .premium-vault-grid {
-    grid-template-columns: 1fr;
+  .premium-vault-stage-box {
+    padding: 2rem 1.15rem;
   }
 }

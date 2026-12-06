@@ -1,0 +1,234 @@
+/* =====================================================
+   UNIFIED COSMIC BLACK + STARFIELD LANDING PAGE CANVAS
+   Single seamless black starfield across ALL sections + smooth 60fps section reveals
+   ===================================================== */
+
+.homepage-container {
+  position: relative;
+  background-color: #030408;
+  background-image:
+    radial-gradient(1.5px 1.5px at 14% 18%, rgba(255, 255, 255, 0.85) 50%, transparent 55%),
+    radial-gradient(1px 1px at 32% 64%, rgba(255, 255, 255, 0.65) 50%, transparent 55%),
+    radial-gradient(1.8px 1.8px at 56% 28%, rgba(186, 230, 253, 0.8) 50%, transparent 55%),
+    radial-gradient(1px 1px at 78% 72%, rgba(255, 255, 255, 0.7) 50%, transparent 55%),
+    radial-gradient(1.5px 1.5px at 88% 16%, rgba(125, 211, 252, 0.8) 50%, transparent 55%),
+    radial-gradient(1px 1px at 22% 86%, rgba(255, 255, 255, 0.6) 50%, transparent 55%),
+    radial-gradient(1.2px 1.2px at 66% 88%, rgba(255, 255, 255, 0.75) 50%, transparent 55%),
+    radial-gradient(1px 1px at 46% 46%, rgba(255, 255, 255, 0.55) 50%, transparent 55%);
+  background-repeat: repeat;
+  background-size: 320px 320px;
+  isolation: isolate;
+}
+
+/* Remove per-section mismatched backgrounds so the entire page shares ONE starry black sky */
+.homepage-container .what-is-sv-section,
+.homepage-container .constellation-section__galaxy-bg,
+.homepage-container .constellation__galaxy-bg,
+.homepage-container .sv-compact-constellation-bg,
+.homepage-container .awards-section,
+.homepage-container .sv-awards-press-section,
+.homepage-container .social-media-section,
+.homepage-container .sv-tv-broadcast-section,
+.homepage-container .premium-vault-section {
+  background: transparent !important;
+  background-image: none !important;
+}
+
+/* Disable redundant per-section star/nebula overlays to avoid seams and scroll lag */
+.homepage-container .what-is-sv-bg,
+.homepage-container .sv-compact-constellation-bg::before,
+.homepage-container .sv-compact-constellation-bg::after,
+.homepage-container .awards-stars-bg,
+.homepage-container .social-media-stars,
+.homepage-container .premium-vault-ambient {
+  display: none !important;
+}
+
+/* Disable bouncing/floating icon animations across headers and hero */
+.homepage-container .slider-icon,
+.homepage-container .section-header-icon,
+.homepage-container .awards-icon,
+.homepage-container .cosmic-orbit-icon {
+  animation: none !important;
+}
+
+/* =====================================================
+   COSMIC NEON BLUE HERO SLIDER REDESIGN (ZERO PURPLE)
+   Seamless blend into #030408 unified cosmic starfield
+   ===================================================== */
+
+.homepage-container .slider-hero-section {
+  background: #030408 !important;
+}
+
+.homepage-container .slider-overlay {
+  background: linear-gradient(
+    180deg,
+    rgba(3, 6, 16, 0.56) 0%,
+    rgba(3, 6, 16, 0.72) 52%,
+    rgba(3, 4, 8, 0.96) 92%,
+    #030408 100%
+  ) !important;
+}
+
+.homepage-container .slider-overlay::after {
+  background:
+    radial-gradient(640px 420px at 72% 28%, rgba(0, 229, 255, 0.16), transparent 64%),
+    radial-gradient(560px 480px at 26% 70%, rgba(14, 165, 233, 0.16), transparent 64%),
+    radial-gradient(720px 360px at 50% 48%, rgba(2, 132, 199, 0.14), transparent 66%) !important;
+  filter: blur(36px);
+  opacity: 0.85 !important;
+}
+
+.homepage-container .slider-icon {
+  color: #00e5ff !important;
+  padding: 0.75rem;
+  width: 68px;
+  height: 68px;
+  border-radius: 20px;
+  background: linear-gradient(
+    145deg,
+    rgba(0, 229, 255, 0.16) 0%,
+    rgba(8, 16, 36, 0.88) 100%
+  );
+  border: 1.5px solid rgba(0, 229, 255, 0.45);
+  box-shadow:
+    0 0 26px rgba(0, 229, 255, 0.28),
+    inset 0 0 14px rgba(0, 229, 255, 0.12);
+  filter: drop-shadow(0 0 16px rgba(0, 229, 255, 0.45)) !important;
+  margin: 0 auto 1.35rem;
+}
+
+.homepage-container .slider-title {
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #e0f2fe 65%,
+    #7dd3fc 100%
+  ) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  text-shadow: none !important;
+  filter: drop-shadow(0 6px 24px rgba(0, 229, 255, 0.24)) !important;
+  animation: none !important;
+}
+
+.homepage-container .slider-description {
+  color: rgba(226, 232, 240, 0.92) !important;
+  max-width: 740px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.homepage-container .slider-cta-button {
+  background: linear-gradient(
+    135deg,
+    #00e5ff 0%,
+    #0ea5e9 52%,
+    #0284c7 100%
+  ) !important;
+  border: 1.5px solid rgba(186, 230, 253, 0.65) !important;
+  color: #ffffff !important;
+  box-shadow:
+    0 0 28px rgba(0, 229, 255, 0.42),
+    0 12px 36px rgba(2, 6, 23, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+  text-decoration: none;
+}
+
+.homepage-container .slider-button-glow {
+  background: linear-gradient(
+    135deg,
+    rgba(0, 229, 255, 0.7),
+    rgba(2, 132, 199, 0.7)
+  ) !important;
+}
+
+.homepage-container .slider-cta-button:hover {
+  transform: translateY(-3px) scale(1.04);
+  box-shadow:
+    0 0 42px rgba(0, 229, 255, 0.68),
+    0 16px 46px rgba(2, 6, 23, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+  border-color: #e0f2fe !important;
+}
+
+.homepage-container .slider-nav-button {
+  background: rgba(6, 12, 28, 0.72) !important;
+  border: 1.5px solid rgba(0, 229, 255, 0.38) !important;
+  color: #bae6fd !important;
+  box-shadow:
+    0 0 20px rgba(0, 229, 255, 0.16),
+    0 8px 24px rgba(0, 0, 0, 0.45) !important;
+}
+
+.homepage-container .slider-nav-button:hover {
+  background: rgba(0, 229, 255, 0.2) !important;
+  border-color: #00e5ff !important;
+  color: #ffffff !important;
+  box-shadow:
+    0 0 28px rgba(0, 229, 255, 0.52),
+    0 10px 30px rgba(0, 0, 0, 0.5) !important;
+}
+
+.homepage-container .slider-dots {
+  background: rgba(6, 12, 28, 0.76) !important;
+  border: 1px solid rgba(0, 229, 255, 0.28) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55) !important;
+  padding: 0.75rem 1.25rem !important;
+  gap: 0.75rem !important;
+}
+
+.homepage-container .slider-dot {
+  width: 10px;
+  height: 10px;
+  transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.homepage-container .slider-dot-active {
+  width: 28px;
+}
+
+.homepage-container .slider-dot-inner {
+  border-radius: 999px !important;
+  background: rgba(148, 163, 184, 0.48) !important;
+  box-shadow: none !important;
+}
+
+.homepage-container .slider-dot:hover .slider-dot-inner {
+  background: rgba(125, 211, 252, 0.85) !important;
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.45) !important;
+}
+
+.homepage-container .slider-dot-active .slider-dot-inner {
+  background: linear-gradient(90deg, #00e5ff, #0ea5e9) !important;
+  transform: none !important;
+  box-shadow:
+    0 0 16px rgba(0, 229, 255, 0.85),
+    0 0 28px rgba(14, 165, 233, 0.45) !important;
+}
+
+/* Smooth 60fps GPU-Accelerated Progressive Section Reveal */
+.sv-scroll-reveal-block {
+  opacity: 0;
+  transform: translate3d(0, 38px, 0) scale(0.988);
+  transition:
+    opacity 0.78s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.sv-scroll-reveal-block.is-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  will-change: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sv-scroll-reveal-block {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

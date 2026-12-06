@@ -3,6 +3,7 @@ import {
   BrowserRouter as Router,
   Routes,
   Route,
+  Navigate,
   useLocation,
 } from "react-router-dom";
 import { ThemeProvider } from "./context/ThemeContext";
@@ -100,7 +101,7 @@ import ProfileRouter from "./components/shared/ProfileRouter";
 import LearningReportPage from "./pages/user/LearningReportPage";
 import JobLabPage from "./pages/user/JobLabPage";
 import ExploreMapPage from "./pages/ExploreMapPage";
-import AboutPage from "./pages/about/AboutPage";
+import TeamMemberPortfolioPage from "./pages/team/TeamMemberPortfolioPage";
 import NotificationPage from "./pages/NotificationPage";
 import MessengerPage from "./pages/navbar/MessengerPage";
 import UserBookingsPage from "./pages/user/UserBookingsPage";
@@ -164,7 +165,8 @@ const AppContents = () => {
         <main>
           <Routes>
             <Route path="/" element={<HomePage />} />
-            <Route path="/about" element={<AboutPage />} />
+            <Route path="/about" element={<Navigate to="/" replace />} />
+            <Route path="/team/:slug" element={<TeamMemberPortfolioPage />} />
             <Route path="/user-guide" element={<UserGuidePage />} />
             <Route
               path="/notifications"

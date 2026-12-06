@@ -1,0 +1,456 @@
+/* =====================================================
+   TEAM SHOWCASE SECTION - DIGNIFIED COSMIC NEON TECH
+   ===================================================== */
+
+.sv-team-section {
+  position: relative;
+  padding: 5rem 1.5rem 6rem;
+  background: transparent;
+}
+
+.sv-team-header {
+  margin-bottom: 3.25rem;
+}
+
+.sv-team-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 1rem;
+  border-radius: 999px;
+  background: rgba(0, 229, 255, 0.08);
+  border: 1px solid rgba(0, 229, 255, 0.35);
+  color: #38bdf8;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  margin-bottom: 1rem;
+}
+
+/* Row 1: 2 Executive Founder Cards */
+.sv-founders-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.75rem;
+  margin-bottom: 1.75rem;
+}
+
+.sv-founder-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 230px 1fr;
+  gap: 1.5rem;
+  padding: 1.75rem 1.75rem 1.75rem 1.5rem;
+  border-radius: 24px;
+  background: linear-gradient(
+    155deg,
+    rgba(11, 18, 36, 0.94) 0%,
+    rgba(5, 9, 20, 0.98) 100%
+  );
+  border: 1.5px solid rgba(0, 229, 255, 0.28);
+  box-shadow:
+    0 22px 54px rgba(0, 0, 0, 0.65),
+    inset 0 0 36px rgba(0, 229, 255, 0.04);
+  text-decoration: none;
+  color: inherit;
+  overflow: hidden;
+  transition:
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.sv-founder-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--member-accent, #00e5ff);
+  box-shadow:
+    0 28px 64px rgba(0, 0, 0, 0.8),
+    0 0 34px rgba(0, 229, 255, 0.22);
+}
+
+.sv-founder-holo-corner {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--member-accent, #00e5ff);
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.sv-founder-holo-corner.tl {
+  top: 12px;
+  left: 12px;
+  border-right: none;
+  border-bottom: none;
+  border-top-left-radius: 6px;
+}
+
+.sv-founder-holo-corner.br {
+  bottom: 12px;
+  right: 12px;
+  border-left: none;
+  border-top: none;
+  border-bottom-right-radius: 6px;
+}
+
+/* Studio Portrait with Background on Landing Page */
+.sv-founder-photo-frame {
+  position: relative;
+  border-radius: 18px;
+  border: 1.5px solid rgba(0, 229, 255, 0.3);
+  overflow: hidden;
+  min-height: 300px;
+  background: #060b16;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+}
+
+.sv-founder-studio-img {
+  width: 100%;
+  height: 100%;
+  min-height: 300px;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sv-founder-card:hover .sv-founder-studio-img {
+  transform: scale(1.045);
+}
+
+.sv-founder-photo-vignette {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    transparent 62%,
+    rgba(3, 6, 16, 0.65) 100%
+  );
+  pointer-events: none;
+}
+
+.sv-founder-monogram-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 300px;
+  background: radial-gradient(
+    circle at 50% 45%,
+    rgba(0, 229, 255, 0.16) 0%,
+    rgba(10, 17, 34, 0.94) 68%
+  );
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sv-monogram-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0, 229, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 229, 255, 0.06) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.sv-monogram-orb {
+  position: relative;
+  z-index: 2;
+  width: 112px;
+  height: 112px;
+  border-radius: 28px;
+  background: linear-gradient(
+    135deg,
+    rgba(0, 229, 255, 0.2),
+    rgba(14, 165, 233, 0.34)
+  );
+  border: 2px solid var(--member-accent, #22d3ee);
+  box-shadow: 0 0 28px rgba(0, 229, 255, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.3rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+/* Original Transparent Organization & University Logos (No White Box) */
+.sv-founder-org-logos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.05rem;
+}
+
+.sv-founder-org-logos.compact {
+  margin-bottom: 0.9rem;
+}
+
+.sv-org-logo-chip {
+  height: 34px;
+  padding: 2px 4px;
+  border-radius: 8px;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sv-org-logo-chip img {
+  height: 100%;
+  max-width: 96px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.22));
+}
+
+/* Founder Text Content */
+.sv-founder-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.sv-member-tier-badge {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.28rem 0.72rem;
+  border-radius: 999px;
+  background: rgba(0, 229, 255, 0.12);
+  border: 1px solid rgba(0, 229, 255, 0.42);
+  color: #00e5ff;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  margin-bottom: 0.75rem;
+}
+
+.sv-member-tier-badge.subtle {
+  background: rgba(14, 165, 233, 0.14);
+  border-color: rgba(56, 189, 248, 0.42);
+  color: #bae6fd;
+  margin-bottom: 0.4rem;
+}
+
+.sv-founder-name {
+  margin: 0;
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.01em;
+}
+
+.sv-founder-role {
+  margin: 0.22rem 0 0.65rem;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: #38bdf8;
+}
+
+.sv-member-edu-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.82rem;
+  color: #cbd5e1;
+  margin-bottom: 0.85rem;
+}
+
+.sv-member-edu-row svg {
+  color: #fbbf24;
+  flex-shrink: 0;
+}
+
+.sv-founder-summary {
+  margin: 0 0 1rem;
+  font-size: 0.88rem;
+  line-height: 1.62;
+  color: #94a3b8;
+  flex: 1;
+}
+
+.sv-member-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 1.1rem;
+}
+
+.sv-member-tags.compact {
+  margin-bottom: 0;
+}
+
+.sv-member-tags span {
+  padding: 0.22rem 0.6rem;
+  border-radius: 7px;
+  background: rgba(15, 23, 42, 0.95);
+  border: 1px solid rgba(56, 189, 248, 0.26);
+  color: #bae6fd;
+  font-size: 0.73rem;
+  font-weight: 600;
+}
+
+.sv-founder-cta-row {
+  padding-top: 0.9rem;
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.sv-member-portfolio-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: #00e5ff;
+  font-size: 0.88rem;
+  font-weight: 800;
+  transition: gap 0.22s ease;
+}
+
+.sv-founder-card:hover .sv-member-portfolio-cta {
+  gap: 0.7rem;
+}
+
+/* Row 2: 2 Core Leadership Cards */
+.sv-core-team-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.75rem;
+}
+
+.sv-core-member-card {
+  display: flex;
+  flex-direction: column;
+  padding: 1.65rem 1.75rem;
+  border-radius: 22px;
+  background: linear-gradient(
+    155deg,
+    rgba(11, 17, 34, 0.92) 0%,
+    rgba(6, 9, 20, 0.96) 100%
+  );
+  border: 1px solid rgba(0, 229, 255, 0.26);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  text-decoration: none;
+  color: inherit;
+  transition:
+    transform 0.28s ease,
+    border-color 0.28s ease,
+    box-shadow 0.28s ease;
+}
+
+.sv-core-member-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--member-accent, #00e5ff);
+  box-shadow:
+    0 22px 50px rgba(0, 0, 0, 0.75),
+    0 0 26px rgba(0, 229, 255, 0.2);
+}
+
+.sv-core-card-top {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  margin-bottom: 0.95rem;
+}
+
+.sv-core-photo-thumb {
+  width: 78px;
+  height: 92px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1.5px solid var(--member-accent, #00e5ff);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+  flex-shrink: 0;
+  background: #060b16;
+}
+
+.sv-core-photo-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+}
+
+.sv-core-avatar-orb {
+  width: 68px;
+  height: 68px;
+  border-radius: 18px;
+  background: linear-gradient(
+    135deg,
+    rgba(0, 229, 255, 0.18),
+    rgba(14, 165, 233, 0.32)
+  );
+  border: 1.5px solid var(--member-accent, #00e5ff);
+  box-shadow: 0 0 20px rgba(0, 229, 255, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.sv-core-member-name {
+  margin: 0;
+  font-size: 1.28rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.sv-core-member-role {
+  margin: 0.18rem 0 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #7dd3fc;
+}
+
+.sv-core-member-summary {
+  margin: 0 0 1.2rem;
+  font-size: 0.89rem;
+  line-height: 1.65;
+  color: #94a3b8;
+  flex: 1;
+}
+
+.sv-core-card-footer {
+  padding-top: 0.9rem;
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.sv-core-profile-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #38bdf8;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+@media (max-width: 1120px) {
+  .sv-founders-grid,
+  .sv-core-team-grid {
+    grid-template-columns: 1fr;
+    max-width: 760px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .sv-founder-card {
+    grid-template-columns: 1fr;
+    padding: 1.25rem;
+  }
+
+  .sv-founder-photo-frame,
+  .sv-founder-studio-img {
+    min-height: 270px;
+    max-height: 320px;
+  }
+}

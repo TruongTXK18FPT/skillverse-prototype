@@ -1194,9 +1194,6 @@ const CommandDeck: React.FC = () => {
               </div>
             </div>
             <div className="rh-main-footer__links">
-              <a href="/about" className="rh-main-footer__link">
-                Giới thiệu
-              </a>
               <a href="/help" className="rh-main-footer__link">
                 Trợ giúp
               </a>

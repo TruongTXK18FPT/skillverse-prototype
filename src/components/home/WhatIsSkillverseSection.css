@@ -1,0 +1,342 @@
+/* =====================================================
+   WHAT IS SKILLVERSE SECTION - HOLOGRAPHIC COSMIC DESIGN
+   Matches AboutPage holographic aesthetic & HomePage galaxy theme
+   ===================================================== */
+
+.what-is-sv-section {
+  position: relative;
+  padding: 5.5rem 1.5rem 5rem;
+  background: linear-gradient(180deg, #070914 0%, #0a0f1e 50%, #070a16 100%);
+  color: #e0f7ff;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.what-is-sv-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.what-is-sv-grid-overlay {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0, 212, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 212, 255, 0.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.what-is-sv-orb {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0.22;
+}
+
+.what-is-sv-orb--cyan {
+  width: 520px;
+  height: 520px;
+  background: radial-gradient(circle, rgba(0, 212, 255, 0.55) 0%, transparent 70%);
+  top: 0;
+  left: -10%;
+}
+
+.what-is-sv-orb--indigo {
+  width: 520px;
+  height: 520px;
+  background: radial-gradient(circle, rgba(14, 165, 233, 0.5) 0%, transparent 70%);
+  bottom: 0;
+  right: -10%;
+}
+
+.what-is-sv-container {
+  display: flex;
+  flex-direction: column;
+  gap: 3rem;
+}
+
+/* Hologram Main Panel */
+.what-is-sv-holo-panel {
+  position: relative;
+  text-align: center;
+  padding: 3.25rem 2.75rem;
+  background: linear-gradient(
+    145deg,
+    rgba(11, 17, 34, 0.94) 0%,
+    rgba(6, 10, 22, 0.97) 100%
+  );
+  border: 1px solid rgba(0, 212, 255, 0.26);
+  border-radius: 22px;
+  box-shadow:
+    0 20px 50px rgba(2, 6, 23, 0.6),
+    inset 0 0 36px rgba(0, 212, 255, 0.05);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.what-is-sv-corner {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border: 2px solid #00d4ff;
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.what-is-sv-corner.top-left {
+  top: 12px;
+  left: 12px;
+  border-right: none;
+  border-bottom: none;
+  border-top-left-radius: 8px;
+}
+
+.what-is-sv-corner.top-right {
+  top: 12px;
+  right: 12px;
+  border-left: none;
+  border-bottom: none;
+  border-top-right-radius: 8px;
+}
+
+.what-is-sv-corner.bottom-left {
+  bottom: 12px;
+  left: 12px;
+  border-right: none;
+  border-top: none;
+  border-bottom-left-radius: 8px;
+}
+
+.what-is-sv-corner.bottom-right {
+  bottom: 12px;
+  right: 12px;
+  border-left: none;
+  border-top: none;
+  border-bottom-right-radius: 8px;
+}
+
+.what-is-sv-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.45rem 1.15rem;
+  border-radius: 999px;
+  background: rgba(0, 229, 255, 0.08);
+  border: 1px solid rgba(0, 229, 255, 0.35);
+  color: #38bdf8;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  margin-bottom: 1.4rem;
+}
+
+.what-is-sv-title {
+  font-size: clamp(2.15rem, 4.2vw, 3.25rem);
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  margin: 0 0 0.75rem;
+  color: #ffffff;
+  line-height: 1.2;
+}
+
+.what-is-sv-title-neon {
+  color: #00e5ff;
+  text-shadow:
+    0 0 18px rgba(0, 229, 255, 0.55),
+    0 0 38px rgba(0, 174, 255, 0.28);
+}
+
+.what-is-sv-tagline-en {
+  font-size: 1.05rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #38bdf8;
+  margin: 0 0 0.35rem;
+  font-weight: 600;
+}
+
+.what-is-sv-tagline-vi {
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
+  color: #fbbf24;
+  font-weight: 700;
+  margin: 0 0 1.4rem;
+}
+
+.what-is-sv-lead {
+  max-width: 780px;
+  margin: 0 auto 1.6rem;
+  font-size: 1.06rem;
+  line-height: 1.78;
+  color: rgba(226, 232, 240, 0.9);
+}
+
+.what-is-sv-lead strong {
+  color: #ffffff;
+}
+
+.what-is-sv-lead em {
+  font-style: normal;
+  color: #7dd3fc;
+  font-weight: 500;
+}
+
+.what-is-sv-highlights {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+}
+
+.what-is-sv-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.95rem;
+  border-radius: 999px;
+  background: rgba(0, 229, 255, 0.1);
+  border: 1px solid rgba(0, 229, 255, 0.34);
+  color: #e0f2fe;
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.what-is-sv-pill svg {
+  color: #34d399;
+  flex-shrink: 0;
+}
+
+.what-is-sv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.what-is-sv-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.9rem 1.75rem;
+  border-radius: 999px;
+  font-size: 0.96rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: all 0.28s ease;
+}
+
+.what-is-sv-btn--primary {
+  background: linear-gradient(135deg, #00e5ff 0%, #0284c7 100%);
+  color: #ffffff;
+  border: 1px solid rgba(125, 211, 252, 0.55);
+  box-shadow: 0 10px 28px rgba(0, 229, 255, 0.34);
+}
+
+.what-is-sv-btn--primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 36px rgba(0, 229, 255, 0.5);
+}
+
+.what-is-sv-btn--secondary {
+  background: rgba(15, 23, 42, 0.75);
+  color: #cbd5e1;
+  border: 1px solid rgba(0, 212, 255, 0.35);
+}
+
+.what-is-sv-btn--secondary:hover {
+  color: #ffffff;
+  border-color: #00d4ff;
+  background: rgba(0, 212, 255, 0.12);
+  transform: translateY(-2px);
+}
+
+/* Stats Strip */
+.what-is-sv-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.what-is-sv-stat-card {
+  position: relative;
+  padding: 1.5rem 1.25rem;
+  text-align: center;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(0, 212, 255, 0.22);
+  border-radius: 16px;
+  overflow: hidden;
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.what-is-sv-stat-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #00e5ff, #0284c7, transparent);
+}
+
+.what-is-sv-stat-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(0, 212, 255, 0.55);
+}
+
+.what-is-sv-stat-value {
+  display: block;
+  font-size: 2.25rem;
+  font-weight: 800;
+  color: #00d4ff;
+  text-shadow: 0 0 18px rgba(0, 212, 255, 0.45);
+  line-height: 1.15;
+}
+
+.what-is-sv-stat-label {
+  display: block;
+  margin-top: 0.4rem;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.what-is-sv-stat-sub {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.8rem;
+  color: #94a3b8;
+}
+
+@media (max-width: 1024px) {
+  .what-is-sv-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .what-is-sv-section {
+    padding: 4rem 1rem 3.5rem;
+  }
+
+  .what-is-sv-holo-panel {
+    padding: 2.25rem 1.25rem;
+  }
+
+  .what-is-sv-tagline-en {
+    font-size: 0.82rem;
+    letter-spacing: 0.1em;
+  }
+
+  .what-is-sv-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+  }
+
+  .what-is-sv-stat-value {
+    font-size: 1.75rem;
+  }
+}
