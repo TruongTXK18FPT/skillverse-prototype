@@ -169,7 +169,14 @@ const Header: React.FC = () => {
       description: "Quản lý và chia sẻ thành tích của bạn",
       path: "/portfolio",
       icon: User,
-      hideForRoles: ["RECRUITER"],
+      hideForRoles: ["MENTOR", "RECRUITER"],
+    },
+    {
+      name: "Thương Hiệu",
+      description: "Thiết kế trang thương hiệu cá nhân Mentor chuẩn SEO",
+      path: "/mentor/brand-studio",
+      icon: Sparkles,
+      hideForRoles: ["USER", "LEARNER", "RECRUITER", "PARENT", "ADMIN"],
     },
     {
       name: "Trợ Lý AI",
@@ -666,10 +673,10 @@ const Header: React.FC = () => {
                         requireAuth: true,
                       },
                       {
-                        name: "Hồ Sơ",
-                        description: "Quản lý hồ sơ giảng viên của bạn",
-                        path: "/portfolio",
-                        icon: User,
+                        name: "Thương hiệu cá nhân",
+                        description: "Thiết kế landing page thương hiệu Mentor chuẩn SEO",
+                        path: "/mentor/brand-studio",
+                        icon: Sparkles,
                         requireAuth: true,
                       },
                     ];
@@ -1468,6 +1475,10 @@ const Header: React.FC = () => {
                         );
                         if (hiddenByRole) {
                           return false;
+                        }
+
+                        if (item.path === "/mentor/brand-studio") {
+                          return Boolean(isMentorRole);
                         }
 
                         if (studentOnlyQuickNavPaths.has(item.path)) {

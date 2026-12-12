@@ -1,7 +1,17 @@
-import React from "react";
-import { useNavigate } from "react-router-dom";
-import { Eye, Heart, Star, ShieldCheck, Calendar, Globe } from "lucide-react";
-import "./uplink-styles.css";
+import React, { useMemo, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import {
+  BookOpenText,
+  Briefcase,
+  Calendar,
+  ChevronRight,
+  Heart,
+  ShieldCheck,
+  Star,
+  Target,
+} from "lucide-react";
+import { formatSkillDisplayName } from "../../utils/mentorSkillTaxonomy";
+import "./mentorship-modern.css";
 
 interface MasterProfileCardProps {
   id: string;
@@ -17,6 +27,11 @@ interface MasterProfileCardProps {
   experience: string;
   bio: string;
   avatar: string;
+  cutoutImageUrl?: string;
+  studioPortraitUrl?: string;
+  coverBannerUrl?: string;
+  brandAccentColor?: string;
+  brandHeadline?: string;
   badges: string[];
   isFavorite: boolean;
   preChatEnabled?: boolean;
@@ -28,6 +43,26 @@ interface MasterProfileCardProps {
   onViewProfile?: () => void;
 }
 
+function getShortName(fullName: string): string {
+  const parts = (fullName || "").trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "Mentor";
+  return parts[parts.length - 1];
+}
+
+function getInitials(fullName: string): string {
+  const parts = (fullName || "M").trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0] || ""}${parts[parts.length - 1][0] || ""}`.toUpperCase();
+}
+
+function sanitizeAccentColor(color?: string): string {
+  if (!color) return "#38bdf8";
+  const trimmed = color.trim();
+  return /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(trimmed)
+    ? trimmed
+    : "#38bdf8";
+}
+
 const MasterProfileCard: React.FC<MasterProfileCardProps> = ({
   id,
   name,
@@ -37,10 +72,14 @@ const MasterProfileCard: React.FC<MasterProfileCardProps> = ({
   hourlyRate,
   roadmapMentoringPrice,
   expertise,
-  languages,
   experience,
   bio,
   avatar,
+  cutoutImageUrl,
+  studioPortraitUrl,
+  coverBannerUrl,
+  brandAccentColor,
+  brandHeadline,
   isFavorite,
   preChatEnabled = true,
   verifiedSkills = [],
@@ -48,373 +87,268 @@ const MasterProfileCard: React.FC<MasterProfileCardProps> = ({
   onEstablishLink,
   onBookRoadmap,
   onToggleFavorite,
-  onViewProfile,
 }) => {
   const navigate = useNavigate();
-  const isOnline = preChatEnabled;
+  const [cutoutFailed, setCutoutFailed] = useState(false);
+  const [portraitFailed, setPortraitFailed] = useState(false);
+
   const ratingNum = Number(rating) || 0;
+  const accentColor = sanitizeAccentColor(brandAccentColor);
+  const profilePath = slug ? `/mentors/${slug}` : `/mentors/${id}`;
+  const shortName = getShortName(name);
 
-  const renderStars = (value: number) => {
-    return [1, 2, 3, 4, 5].map((star) => {
-      const filled = value >= star;
-      const halfFilled = !filled && value >= star - 0.5;
-      return (
-        <Star
-          key={star}
-          size={13}
-          fill={filled || halfFilled ? "var(--uplink-primary)" : "none"}
-          stroke="var(--uplink-primary)"
-          style={{ opacity: filled || halfFilled ? 1 : 0.35 }}
-        />
-      );
-    });
-  };
+  // Determine the exact visual media the mentor chose:
+  // 1) Background-removed cutout photo (Brand Studio) -> editorial cutout stage
+  // 2) Studio portrait (Brand Studio) -> framed studio portrait
+  // 3) Mentor chosen avatar -> clean portrait showcase
+  const hasCutout = Boolean(cutoutImageUrl && !cutoutFailed);
+  const primaryPortraitSrc = useMemo(() => {
+    if (studioPortraitUrl && !portraitFailed) return studioPortraitUrl;
+    if (avatar && !portraitFailed) return avatar;
+    return "";
+  }, [studioPortraitUrl, avatar, portraitFailed]);
 
-  const handleVerifiedSkillClick = (skillName: string, e: React.MouseEvent) => {
+  const handleVerifiedSkillClick = (
+    skillName: string,
+    e: React.MouseEvent,
+  ) => {
     e.stopPropagation();
     navigate(`/mentors/${id}/verified-skills/${encodeURIComponent(skillName)}`);
   };
 
-  const handleMoreVerifiedSkillsClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (slug) {
-      navigate(`/portfolio/${slug}`);
-      return;
-    }
-    onViewProfile?.();
-  };
+  const visibleVerified = verifiedSkills.slice(0, 3);
+  const hiddenVerifiedCount = Math.max(
+    0,
+    verifiedSkills.length - visibleVerified.length,
+  );
+  const fallbackSkills = expertise
+    .filter(
+      (sk) =>
+        !visibleVerified.some(
+          (v) => v.trim().toLowerCase() === sk.trim().toLowerCase(),
+        ),
+    )
+    .slice(0, Math.max(0, 4 - visibleVerified.length));
 
-  const visibleVerifiedSkills = verifiedSkills.slice(0, 5);
-  const hiddenVerifiedSkillCount = Math.max(0, verifiedSkills.length - visibleVerifiedSkills.length);
+  const cardBioText = (brandHeadline && brandHeadline.trim().length > 10)
+    ? brandHeadline.trim()
+    : bio;
 
   return (
-    <div className="uplink-card">
-      {/* ── Header ─────────────────────────────────────── */}
-      <div className="uplink-card-header">
-        <div
-          className="uplink-avatar-container"
-          onClick={onViewProfile}
-          style={{ cursor: "pointer" }}
-        >
-          <div className="uplink-avatar-ring" />
-          <img src={avatar} alt={name} className="uplink-avatar-img" />
-          {isOnline && <div className="uplink-online-indicator" />}
+    <article
+      className={`ms-card ${hasCutout ? "ms-card--has-cutout" : ""}`}
+      style={{ "--card-accent": accentColor } as React.CSSProperties}
+      itemScope
+      itemType="https://schema.org/Person"
+    >
+      {/* Editorial Portrait / Cutout Stage */}
+      <div className="ms-card-stage">
+        {coverBannerUrl && (
+          <div
+            className="ms-stage-cover"
+            style={{ backgroundImage: `url(${coverBannerUrl})` }}
+            aria-hidden="true"
+          />
+        )}
+        <div className="ms-stage-backdrop" aria-hidden="true" />
+        <div className="ms-stage-glow" aria-hidden="true" />
+
+        {/* Top Floating Controls on Stage */}
+        <div className="ms-stage-topbar">
+          {verifiedSkills.length > 0 ? (
+            <span
+              className="ms-stage-badge ms-stage-badge--verified"
+              title={`${verifiedSkills.length} kỹ năng đã được xác thực`}
+            >
+              <ShieldCheck size={13} aria-hidden="true" />
+              <span>Đã xác thực</span>
+            </span>
+          ) : preChatEnabled ? (
+            <span className="ms-stage-badge ms-stage-badge--open">
+              <span className="ms-live-dot" aria-hidden="true" />
+              <span>Đang mở lịch</span>
+            </span>
+          ) : (
+            <span />
+          )}
+
           <button
-            className={`uplink-favorite-btn ${isFavorite ? "active" : ""}`}
+            type="button"
+            className={`ms-fav-btn ${isFavorite ? "is-active" : ""}`}
             onClick={(e) => {
               e.stopPropagation();
               onToggleFavorite?.();
             }}
-            aria-label="Yêu thích"
-            style={{
-              position: "absolute",
-              top: "-5px",
-              right: "-5px",
-              zIndex: 10,
-              background: "rgba(15, 23, 42, 0.85)",
-              border: "1px solid var(--uplink-border)",
-              borderRadius: "50%",
-              padding: "5px",
-              cursor: "pointer",
-              color: isFavorite ? "#ef4444" : "var(--uplink-text-grey)",
-            }}
+            aria-label={
+              isFavorite
+                ? `Bỏ lưu mentor ${name} khỏi yêu thích`
+                : `Lưu mentor ${name} vào yêu thích`
+            }
+            title={isFavorite ? "Bỏ yêu thích" : "Lưu vào yêu thích"}
           >
-            <Heart size={14} fill={isFavorite ? "#ef4444" : "none"} />
+            <Heart size={15} fill={isFavorite ? "currentColor" : "none"} />
           </button>
         </div>
 
-        <div className="uplink-profile-info">
-          {/* Star rating row */}
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "4px",
-              marginBottom: "4px",
-              flexWrap: "wrap",
-            }}
-          >
-            <div style={{ display: "flex", alignItems: "center", gap: "2px" }}>
-              {renderStars(ratingNum)}
+        {/* Mentor Visual — Cutout or Studio Portrait / Chosen Avatar */}
+        <Link
+          to={profilePath}
+          className="ms-stage-media-link"
+          aria-label={`Khám phá hồ sơ và câu chuyện của Mentor ${name}`}
+          tabIndex={-1}
+        >
+          {hasCutout ? (
+            <img
+              src={cutoutImageUrl}
+              alt={`${name} – ${title}`}
+              className="ms-stage-cutout"
+              loading="lazy"
+              itemProp="image"
+              onError={() => setCutoutFailed(true)}
+            />
+          ) : primaryPortraitSrc ? (
+            <div className="ms-stage-portrait-frame">
+              <img
+                src={primaryPortraitSrc}
+                alt={`${name} – ${title}`}
+                className="ms-stage-portrait"
+                loading="lazy"
+                itemProp="image"
+                onError={() => setPortraitFailed(true)}
+              />
             </div>
-            <span
-              style={{
-                color: "var(--uplink-primary)",
-                fontSize: "0.85rem",
-                fontWeight: 600,
-              }}
-            >
-              {ratingNum.toFixed(1)}
-            </span>
-            <span
-              style={{ fontSize: "0.72rem", color: "var(--uplink-text-grey)" }}
-            >
-              ({reviews} đánh giá)
-            </span>
-          </div>
+          ) : (
+            <div className="ms-stage-monogram" aria-hidden="true">
+              {getInitials(name)}
+            </div>
+          )}
+        </Link>
 
-          <h3
-            className="uplink-mentor-name"
-            onClick={onViewProfile}
-            style={{ cursor: "pointer", marginBottom: "2px" }}
-          >
-            {name}
-          </h3>
-          <p className="uplink-mentor-title" style={{ marginBottom: 0 }}>
-            {title}
-          </p>
-        </div>
+        {/* Bottom Scrim + Charming Small Story Pill */}
+        <div className="ms-stage-fade" aria-hidden="true" />
+
+        <Link
+          to={profilePath}
+          className="ms-story-pill"
+          title={`Đọc hành trình và câu chuyện của ${name}`}
+        >
+          <BookOpenText size={13} aria-hidden="true" />
+          <span>Nghe câu chuyện của {shortName}</span>
+          <ChevronRight size={13} className="ms-story-arrow" aria-hidden="true" />
+        </Link>
       </div>
 
-      {/* ── Body ───────────────────────────────────────── */}
-      <div className="uplink-card-body">
-        {/* Expertise chips */}
-        <div
-          className="uplink-expertise-grid"
-          style={{ marginBottom: "0.6rem" }}
-        >
-          {expertise.slice(0, 4).map((skill, index) => (
-            <span key={index} className="uplink-tech-chip">
-              {skill}
+      {/* Card Body */}
+      <div className="ms-card-body">
+        <div className="ms-identity-block">
+          <h2 className="ms-name" itemProp="name">
+            <Link to={profilePath} className="ms-name-link" itemProp="url">
+              {name}
+            </Link>
+          </h2>
+          <p className="ms-role" itemProp="jobTitle">
+            {title}
+          </p>
+
+          <div className="ms-meta-row">
+            <span className="ms-rating-pill">
+              <Star size={13} fill="currentColor" aria-hidden="true" />
+              <strong>{ratingNum > 0 ? ratingNum.toFixed(1) : "Mới"}</strong>
+              {reviews > 0 && <span className="ms-review-cnt">({reviews})</span>}
+            </span>
+            <span className="ms-meta-sep" aria-hidden="true">
+              ·
+            </span>
+            <span className="ms-exp-pill">
+              <Briefcase size={12} aria-hidden="true" />
+              <span>{experience}</span>
+            </span>
+          </div>
+        </div>
+
+        {/* Concise Bio / Headline */}
+        <p className="ms-bio" itemProp="description">
+          {cardBioText}
+        </p>
+
+        {/* Skills — Verified Skills First (clickable to Certificate) */}
+        <div className="ms-skills-wrap" aria-label="Kỹ năng chuyên môn">
+          {visibleVerified.map((skill, idx) => (
+            <button
+              key={`v-${skill}-${idx}`}
+              type="button"
+              className="ms-skill-chip ms-skill-chip--verified"
+              onClick={(e) => handleVerifiedSkillClick(skill, e)}
+              title="Kỹ năng đã xác thực — Nhấn để xem chứng chỉ"
+            >
+              <ShieldCheck size={12} aria-hidden="true" />
+              <span>{formatSkillDisplayName(skill)}</span>
+            </button>
+          ))}
+
+          {fallbackSkills.map((skill, idx) => (
+            <span
+              key={`e-${skill}-${idx}`}
+              className="ms-skill-chip"
+              itemProp="knowsAbout"
+            >
+              {formatSkillDisplayName(skill)}
             </span>
           ))}
-          {expertise.length > 4 && (
-            <span className="uplink-tech-chip" style={{ opacity: 0.6 }}>
-              +{expertise.length - 4} khác
-            </span>
+
+          {hiddenVerifiedCount > 0 && (
+            <Link
+              to={profilePath}
+              className="ms-skill-chip ms-skill-chip--more"
+              title={`Xem thêm ${hiddenVerifiedCount} kỹ năng đã xác thực`}
+            >
+              +{hiddenVerifiedCount}
+            </Link>
           )}
         </div>
 
-        {/* Verified skills section */}
-        {verifiedSkills.length > 0 && (
-          <div style={{ marginBottom: "0.75rem" }}>
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "5px",
-                marginBottom: "5px",
-              }}
-            >
-              <ShieldCheck
-                size={12}
-                style={{ color: "#22c55e", flexShrink: 0 }}
-              />
-              <span
-                style={{
-                  fontSize: "0.68rem",
-                  color: "#22c55e",
-                  fontWeight: 600,
-                  letterSpacing: "0.04em",
-                  textTransform: "uppercase",
-                }}
-              >
-                Kỹ năng đã xác thực
-              </span>
-            </div>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "5px" }}>
-              {visibleVerifiedSkills.map((skill, idx) => (
-                <button
-                  key={idx}
-                  onClick={(e) => handleVerifiedSkillClick(skill, e)}
-                  title={`Xem bằng chứng xác thực: ${skill}`}
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "4px",
-                    background: "rgba(34, 197, 94, 0.12)",
-                    border: "1px solid rgba(34, 197, 94, 0.45)",
-                    borderRadius: "6px",
-                    padding: "3px 8px",
-                    fontSize: "0.7rem",
-                    color: "#4ade80",
-                    cursor: "pointer",
-                    fontWeight: 600,
-                    transition: "all 0.18s ease",
-                    letterSpacing: "0.02em",
-                  }}
-                  onMouseEnter={(e) => {
-                    (e.currentTarget as HTMLButtonElement).style.background =
-                      "rgba(34, 197, 94, 0.25)";
-                    (e.currentTarget as HTMLButtonElement).style.borderColor =
-                      "rgba(34, 197, 94, 0.75)";
-                  }}
-                  onMouseLeave={(e) => {
-                    (e.currentTarget as HTMLButtonElement).style.background =
-                      "rgba(34, 197, 94, 0.12)";
-                    (e.currentTarget as HTMLButtonElement).style.borderColor =
-                      "rgba(34, 197, 94, 0.45)";
-                  }}
-                >
-                  <ShieldCheck size={10} />
-                  {skill}
-                </button>
-              ))}
-              {hiddenVerifiedSkillCount > 0 && (
-                <button
-                  type="button"
-                  onClick={handleMoreVerifiedSkillsClick}
-                  title="Xem toàn bộ kỹ năng đã xác thực trong portfolio"
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    background: "rgba(14, 165, 233, 0.14)",
-                    border: "1px solid rgba(14, 165, 233, 0.5)",
-                    borderRadius: "6px",
-                    padding: "3px 8px",
-                    fontSize: "0.7rem",
-                    color: "#67e8f9",
-                    cursor: "pointer",
-                    fontWeight: 700,
-                    letterSpacing: "0.02em",
-                  }}
-                >
-                  +{hiddenVerifiedSkillCount}
-                </button>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* Metrics */}
-        <div className="uplink-metrics">
-          <div className="uplink-metric-item">
-            <span
-              className="uplink-metric-label"
-              style={{ display: "flex", alignItems: "center", gap: "4px" }}
-            >
-              <Calendar size={10} />
-              Kinh nghiệm
+        {/* Clean Pricing Summary */}
+        <div className="ms-pricing-box">
+          <div className="ms-price-line">
+            <span className="ms-price-label">Cố vấn 1:1 / giờ</span>
+            <span className="ms-price-val">
+              {hourlyRate.toLocaleString("vi-VN")} đ
             </span>
-            <span className="uplink-metric-value">{experience}</span>
-          </div>
-          <div className="uplink-metric-item">
-            <span
-              className="uplink-metric-label"
-              style={{ display: "flex", alignItems: "center", gap: "4px" }}
-            >
-              <Globe size={10} />
-              Ngôn ngữ
-            </span>
-            <span className="uplink-metric-value">
-              {languages.slice(0, 2).join(", ")}
-            </span>
-          </div>
-        </div>
-
-        {/* Bio */}
-        <div
-          style={{
-            marginTop: "0.8rem",
-            borderTop: "1px solid rgba(6, 182, 212, 0.1)",
-            paddingTop: "0.65rem",
-          }}
-        >
-          <p
-            style={{
-              fontSize: "0.78rem",
-              color: "var(--uplink-text-grey)",
-              lineHeight: 1.5,
-              margin: 0,
-            }}
-          >
-            {bio.length > 110 ? `${bio.substring(0, 110)}…` : bio}
-          </p>
-        </div>
-      </div>
-
-      {/* ── Footer ─────────────────────────────────────── */}
-      <div className="uplink-card-footer">
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: "6px",
-            marginBottom: "0.9rem",
-            width: "100%",
-          }}
-        >
-          <div
-            className="uplink-price-section"
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-            }}
-          >
-            <span className="uplink-price-label">Tư vấn 1 — 1 / giờ</span>
-            <div className="uplink-price-value">
-              {hourlyRate.toLocaleString("vi-VN")}&nbsp;
-              <span style={{ fontSize: "0.68rem" }}>VND</span>
-            </div>
           </div>
           {roadmapMentoringPrice ? (
-            <div
-              className="uplink-price-section"
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-              }}
-            >
-              <span className="uplink-price-label" style={{ color: "#22d3ee" }}>
-                Đồng hành Journey
+            <div className="ms-price-line">
+              <span className="ms-price-label">Đồng hành lộ trình</span>
+              <span className="ms-price-val ms-price-val--accent">
+                {roadmapMentoringPrice.toLocaleString("vi-VN")} đ
               </span>
-              <div className="uplink-price-value" style={{ color: "#22d3ee" }}>
-                {roadmapMentoringPrice.toLocaleString("vi-VN")}&nbsp;
-                <span style={{ fontSize: "0.68rem" }}>VND</span>
-              </div>
             </div>
           ) : null}
         </div>
 
-        <div
-          className="uplink-action-group"
-          style={{ display: "flex", gap: "8px", width: "100%" }}
-        >
+        {/* Focused Action Buttons */}
+        <div className="ms-action-row">
           <button
-            className="uplink-message-btn"
-            onClick={onViewProfile}
-            title="Xem hồ sơ chi tiết"
-            style={{ flex: "0 0 auto" }}
+            type="button"
+            className="ms-btn-primary"
+            onClick={onEstablishLink}
           >
-            <Eye size={17} />
+            <Calendar size={15} aria-hidden="true" />
+            <span>Đặt lịch 1:1</span>
           </button>
-          <div style={{ display: "flex", flex: 1, gap: "6px" }}>
+
+          {roadmapMentoringPrice && onBookRoadmap ? (
             <button
-              className="uplink-establish-btn"
-              onClick={onEstablishLink}
-              style={{
-                flex: 1,
-                padding: "9px 6px",
-                fontSize: "0.78rem",
-                fontWeight: 600,
-              }}
+              type="button"
+              className="ms-btn-secondary"
+              onClick={onBookRoadmap}
             >
-              Đặt lịch tư vấn
+              <Target size={15} aria-hidden="true" />
+              <span>Đồng hành</span>
             </button>
-            {roadmapMentoringPrice ? (
-              <button
-                className="uplink-establish-btn"
-                onClick={onBookRoadmap}
-                style={{
-                  flex: 1,
-                  padding: "9px 6px",
-                  fontSize: "0.78rem",
-                  fontWeight: 600,
-                  background:
-                    "linear-gradient(135deg, #0891b2 0%, #06b6d4 100%)",
-                  borderColor: "#06b6d4",
-                  color: "#fff",
-                }}
-              >
-                Đồng hành Journey
-              </button>
-            ) : null}
-          </div>
+          ) : null}
         </div>
       </div>
-    </div>
+    </article>
   );
 };
 

@@ -48,10 +48,10 @@ const SocialTvBroadcastSection: React.FC = () => {
           id="social-tv-heading"
           indexLabel="05"
           eyebrow="KÊNH PHÁT SÓNG CHÍNH THỨC"
-          titlePrefix="Kênh Truyền Hình Số"
+          titlePrefix="Kênh truyền hình số"
           titleHighlight="SkillVerse"
           imageIconSrc={mediaLogo}
-          imageIconAlt="Biểu tượng Kênh Truyền Thông Số SkillVerse"
+          imageIconAlt="Biểu tượng Kênh truyền thông số SkillVerse"
           imageFrameless={true}
         />
 

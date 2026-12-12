@@ -57,6 +57,7 @@ import { DataCompilerModal } from "./DataCompilerModal";
 import SystemAlertModal from "./SystemAlertModal";
 import DossierInitScreen from "./DossierInitScreen";
 import MissionDetailModal from "./MissionDetailModal";
+import MentorBrandPage from "../../pages/mentor/MentorBrandPage";
 import "./dossier-portfolio-styles.css";
 
 const CERTIFICATE_VERIFY_PUBLIC_PATH_REGEX =
@@ -154,6 +155,17 @@ const TacticalDossierPortfolio = () => {
     () => profile?.primaryRole?.toUpperCase() === "MENTOR",
     [profile?.primaryRole],
   );
+
+  // Separate Mentor completely from Student job-seeking CV portfolio
+  useEffect(() => {
+    const loggedInAsMentor =
+      isAuthenticated &&
+      (user?.primaryRole?.toUpperCase() === "MENTOR" ||
+        (Array.isArray(user?.roles) && user.roles.includes("MENTOR")));
+    if (!slug && loggedInAsMentor) {
+      navigate("/mentor/brand-studio", { replace: true });
+    }
+  }, [slug, isAuthenticated, user, navigate]);
   const [projects, setProjects] = useState<PortfolioProjectDTO[]>([]);
   const [certificates, setCertificates] = useState<ExternalCertificateDTO[]>(
     [],
@@ -857,6 +869,16 @@ const TacticalDossierPortfolio = () => {
           </button>
         </div>
       </div>
+    );
+  }
+
+  // Legacy /portfolio/:slug link pointing to a Mentor → render Personal Brand Landing Page
+  if (isMentorAccount && profile) {
+    return (
+      <MentorBrandPage
+        overrideSlug={slug || profile.customUrlSlug || undefined}
+        overrideMentorId={profile.userId}
+      />
     );
   }
 

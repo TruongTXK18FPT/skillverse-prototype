@@ -25,6 +25,7 @@ import MentorVerificationTab from '../../components/mentor/MentorVerificationTab
 import MentorQuestionBankTab from '../../components/mentor/MentorQuestionBankTab';
 import MentorRoadmapSettingsTab from '../../components/mentor/MentorRoadmapSettingsTab';
 import MentorAiKnowledgePage from './MentorAiKnowledgePage';
+import MentorBrandStudio from './MentorBrandStudio';
 import '../../styles/MentorPage-HUD.css';
 
 const MentorDashboard: React.FC = () => {
@@ -103,6 +104,8 @@ const MentorDashboard: React.FC = () => {
     switch (activeTab) {
       case 'overview':
         return <MentorOverviewHUD onNavigate={handleNavigate} courseCount={courseCount} />;
+      case 'brand-studio':
+        return <MentorBrandStudio embedded />;
       case 'courses':
         return <CoursesTab />;
       case 'course-analytics':

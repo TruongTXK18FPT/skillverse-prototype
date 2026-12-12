@@ -108,14 +108,14 @@ const ROADMAP_STONES: RoadmapStoneItem[] = [
     stepNumber: "BƯỚC 01",
     phaseLabel: "KHÁM PHÁ & ĐỊNH HƯỚNG",
     shortLabel: "Định hướng AI",
-    title: "Cố Vấn Nghề Nghiệp AI",
+    title: "Cố vấn nghề nghiệp AI",
     description:
       "Trò chuyện cùng chuyên gia AI & mascot Meowl 24/7 để phân tích năng lực, xu hướng thị trường và chọn đúng nghề mục tiêu.",
     demoHint: "Meowl AI tự phân tích & lập lộ trình",
     stoneImage: mindStone,
     stoneName: "Mind Stone",
     glowColor: "#ffd43b",
-    ctaText: "Trò chuyện cùng Cố Vấn AI",
+    ctaText: "Trò chuyện cùng cố vấn AI",
     ctaRoute: "/chatbot",
     inPort: "left",
     outPort: "right",
@@ -125,7 +125,7 @@ const ROADMAP_STONES: RoadmapStoneItem[] = [
     stepNumber: "BƯỚC 02",
     phaseLabel: "THIẾT LẬP LỘ TRÌNH",
     shortLabel: "Lộ trình & Mentor",
-    title: "Lộ Trình Học Bằng AI",
+    title: "Lộ trình học bằng AI",
     description:
       "Làm trắc nghiệm đầu vào để AI cá nhân hóa từng chặng học và ghép đôi ngay Mentor được xác thực đồng hành 1:1.",
     demoHint: "Test đầu vào & tìm Mentor xác thực",
@@ -142,7 +142,7 @@ const ROADMAP_STONES: RoadmapStoneItem[] = [
     stepNumber: "BƯỚC 03",
     phaseLabel: "RÈN LUYỆN THỰC CHIẾN",
     shortLabel: "Học tương tác",
-    title: "Học Tập Tương Tác",
+    title: "Học tập tương tác",
     description:
       "Học qua bài giảng Micro-learning tinh gọn, tình huống thực chiến đa ngành và nhiệm vụ dự án sát thực tế doanh nghiệp.",
     demoHint: "Xử lý tình huống thực chiến nhận XP ngay",
@@ -159,7 +159,7 @@ const ROADMAP_STONES: RoadmapStoneItem[] = [
     stepNumber: "BƯỚC 04",
     phaseLabel: "ĐÁNH GIÁ & TỐI ƯU",
     shortLabel: "Phản hồi tức thì",
-    title: "Phản Hồi Tức Thì",
+    title: "Phản hồi tức thì",
     description:
       "Nhận chấm điểm tự động và gợi ý tối ưu chi tiết theo thời gian thực cho từng bài nộp, dự án từ AI và chuyên gia.",
     demoHint: "AI đánh giá bài nộp & tối ưu điểm số",
@@ -176,7 +176,7 @@ const ROADMAP_STONES: RoadmapStoneItem[] = [
     stepNumber: "BƯỚC 05",
     phaseLabel: "BẢO CHỨNG NĂNG LỰC",
     shortLabel: "Chứng chỉ số",
-    title: "Chứng Chỉ Được Công Nhận",
+    title: "Chứng chỉ được công nhận",
     description:
       "Sở hữu chứng chỉ năng lực gắn mã Serial tra cứu công khai sau khi hoàn thành dự án, tạo uy tín với nhà tuyển dụng.",
     demoHint: "Tra cứu mã Serial xác thực chứng chỉ",
@@ -193,7 +193,7 @@ const ROADMAP_STONES: RoadmapStoneItem[] = [
     stepNumber: "BƯỚC 06",
     phaseLabel: "BỨT TỐC SỰ NGHIỆP",
     shortLabel: "Portfolio & 1-Click CV",
-    title: "Hồ Sơ Thông Minh",
+    title: "Hồ sơ thông minh",
     description:
       "Tự động gom dự án, chứng chỉ vào Portfolio có Slug riêng, chỉ 1 click tạo ngay CV chuẩn ATS và khép kín vòng lặp thăng tiến.",
     demoHint: "Slug riêng & 1-Click tạo ngay CV",
@@ -445,10 +445,10 @@ const RoadmapConstellationSection: React.FC = () => {
               id="why-skillverse-heading"
               indexLabel="02"
               eyebrow="LỘ TRÌNH 6 BƯỚC KHÉP KÍN"
-              titlePrefix="Tại Sao Chọn"
+              titlePrefix="Tại sao chọn"
               titleHighlight="SkillVerse?"
               imageIconSrc={whyChooseLogo}
-              imageIconAlt="Biểu tượng Tại Sao Chọn SkillVerse"
+              imageIconAlt="Biểu tượng Tại sao chọn SkillVerse"
               imageFrameless={true}
               microNote="Nhấn vào từng viên đá để trải nghiệm trực tiếp tính năng"
             />

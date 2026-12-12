@@ -35,7 +35,7 @@ interface HeroSlideItem {
 const DEFAULT_SLIDES: HeroSlideItem[] = [
   {
     image: slide1,
-    title: "Bắt Đầu Hành Trình Phát Triển Kỹ Năng Có Lộ Trình",
+    title: "Bắt đầu hành trình phát triển kỹ năng có lộ trình",
     description:
       "Hệ sinh thái AI kết hợp định hướng nghề nghiệp, lộ trình cá nhân hóa, Mentor xác thực và cơ hội thực chiến",
     cta: "Khám phá SkillVerse",
@@ -43,7 +43,7 @@ const DEFAULT_SLIDES: HeroSlideItem[] = [
   },
   {
     image: slide2,
-    title: "Lộ Trình Học Bằng AI Cá Nhân Hóa",
+    title: "Lộ trình học bằng AI cá nhân hóa",
     description:
       "Làm trắc nghiệm năng lực đầu vào để AI thiết kế lộ trình từng chặng và ghép đôi Mentor đồng hành 1:1",
     cta: "Tạo lộ trình học của bạn",
@@ -51,7 +51,7 @@ const DEFAULT_SLIDES: HeroSlideItem[] = [
   },
   {
     image: slide3,
-    title: "Học Tập Tương Tác & Thực Chiến",
+    title: "Học tập tương tác & thực chiến",
     description:
       "Chinh phục các khóa học Micro-learning tinh gọn, thực hành dự án thật và nhận chấm điểm AI tức thì",
     cta: "Bắt đầu học ngay",
@@ -59,7 +59,7 @@ const DEFAULT_SLIDES: HeroSlideItem[] = [
   },
   {
     image: slide4,
-    title: "Portfolio Thông Minh & Tạo CV 1-Click",
+    title: "Portfolio thông minh & tạo CV 1-Click",
     description:
       "Sở hữu hồ sơ năng lực có đường dẫn Slug riêng, tích hợp chứng chỉ xác thực và xuất CV chuẩn ATS chỉ với 1 click",
     cta: "Tạo Portfolio của bạn",
@@ -67,7 +67,7 @@ const DEFAULT_SLIDES: HeroSlideItem[] = [
   },
   {
     image: slide5,
-    title: "Cơ Hội Việc Làm Đang Chờ Bạn",
+    title: "Cơ hội việc làm đang chờ bạn",
     description:
       "Kết nối trực tiếp với doanh nghiệp tuyển dụng và biến kỹ năng đã xác thực thành thu nhập thực tế",
     cta: "Kết nối cơ hội việc làm",
@@ -75,7 +75,7 @@ const DEFAULT_SLIDES: HeroSlideItem[] = [
   },
   {
     image: slide6,
-    title: "Mở Khóa Đặc Quyền SkillVerse Premium",
+    title: "Mở khóa đặc quyền SkillVerse Premium",
     description:
       "Nâng cấp tài khoản để mở khóa sức mạnh AI chuyên sâu và tăng tốc sự nghiệp toàn diện",
     cta: "Xem các gói Premium",
@@ -106,32 +106,32 @@ const SEO_STRUCTURED_DATA = {
         {
           "@type": "ListItem",
           position: 1,
-          name: "Cố Vấn Nghề Nghiệp AI cùng trợ lý Meowl",
+          name: "Cố vấn nghề nghiệp AI cùng trợ lý Meowl",
         },
         {
           "@type": "ListItem",
           position: 2,
-          name: "Lộ Trình Học Bằng AI & Ghép đôi Mentor xác thực",
+          name: "Lộ trình học bằng AI & ghép đôi Mentor xác thực",
         },
         {
           "@type": "ListItem",
           position: 3,
-          name: "Học Tập Tương Tác qua Micro-learning & Dự án thực tế",
+          name: "Học tập tương tác qua Micro-learning & dự án thực tế",
         },
         {
           "@type": "ListItem",
           position: 4,
-          name: "Phản Hồi & Chấm Bài Tức Thì bằng AI",
+          name: "Phản hồi & chấm bài tức thì bằng AI",
         },
         {
           "@type": "ListItem",
           position: 5,
-          name: "Chứng Chỉ Năng Lực Được Công Nhận có mã xác thực",
+          name: "Chứng chỉ năng lực được công nhận có mã xác thực",
         },
         {
           "@type": "ListItem",
           position: 6,
-          name: "Hồ Sơ Portfolio Thông Minh có Slug & Tạo CV 1-Click",
+          name: "Hồ sơ Portfolio thông minh có Slug & tạo CV 1-Click",
         },
       ],
     },
@@ -150,7 +150,7 @@ const HomePage = () => {
 
   useEffect(() => {
     document.title =
-      "SkillVerse – Nền tảng AI Định hướng Nghề nghiệp, Lộ trình Học & Portfolio Thông minh";
+      "SkillVerse – Nền tảng AI định hướng nghề nghiệp, lộ trình học & Portfolio thông minh";
 
     if (window.location.hash) {
       const targetId = window.location.hash.replace("#", "");

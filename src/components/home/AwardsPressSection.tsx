@@ -82,11 +82,11 @@ const AWARD_ARTICLES: PressArticleData[] = [
     organizer: "Sở KH&CN TP.HCM & Trung tâm Khởi nghiệp Sáng tạo TP.HCM (SIHUB)",
     date: "06/11/2025 • WISE HCMC+ 2025",
     cardHeadline:
-      "[INNOVATION QUEST 2025] SkillVerse – Giải Ươm Tạo 100 Triệu Đồng Từ Sở Khoa Học & Công Nghệ TP.HCM",
+      "[Innovation Quest 2025] SkillVerse – Giải ươm tạo 100 triệu đồng từ Sở Khoa học & Công nghệ TP.HCM",
     cardExcerpt:
       "Được Sở Khoa học & Công nghệ TP.HCM và SIHUB cấp chứng nhận (QĐ 213/QĐ-KNST) và tuyển chọn vào giai đoạn ươm tạo chính thức trị giá 100 triệu đồng nhờ mô hình AI “Học – Luyện – Làm” đột phá.",
     articleTitle:
-      "[INNOVATION QUEST 2025] SKILLVERSE – NỀN TẢNG AI ĐỊNH HƯỚNG & PHÁT TRIỂN NGHỀ NGHIỆP CHO THẾ HỆ TRẺ",
+      "[Innovation Quest 2025] SkillVerse – Nền tảng AI định hướng & phát triển nghề nghiệp cho thế hệ trẻ",
     articleLead:
       "Trong khuôn khổ chương trình tuyển chọn Innovation Quest 2025, Skillverse đã trở thành một trong những dự án nổi bật và thu hút sự quan tâm lớn nhất từ sinh viên, giảng viên và cộng đồng khởi nghiệp. Dự án ghi dấu nhờ cách tiếp cận mới mẻ trong việc tối ưu hóa hành trình “học – luyện – làm” dành cho người trẻ, mở ra những giải pháp thiết thực để nâng cao kỹ năng và khả năng cạnh tranh của thế hệ lao động tương lai.",
     sections: [
@@ -117,7 +117,7 @@ const AWARD_ARTICLES: PressArticleData[] = [
       },
       {
         heading:
-          "🎯 Tháo Gỡ Những Rào Cản Lớn Nhất Trong Hành Trình Định Hướng Nghề Nghiệp Của Sinh Viên Việt Nam",
+          "🎯 Tháo gỡ những rào cản lớn nhất trong hành trình định hướng nghề nghiệp của sinh viên Việt Nam",
         bullets: [
           "Thiếu định hướng nghề nghiệp rõ ràng",
           "Thiếu kỹ năng thực tế và kinh nghiệm dự án",
@@ -129,7 +129,7 @@ const AWARD_ARTICLES: PressArticleData[] = [
       },
       {
         heading:
-          "🏆 Chứng Nhận & Gói Ươm Tạo 100 Triệu Đồng Từ Sở KH&CN TP.HCM và SIHUB",
+          "🏆 Chứng nhận & gói ươm tạo 100 triệu đồng từ Sở KH&CN TP.HCM và SIHUB",
         paragraphs: [
           "Dự án đã được Sở Khoa học & Công nghệ TP.HCM và Trung tâm Khởi nghiệp sáng tạo Thành phố Hồ Chí Minh (SIHUB) chứng nhận, đồng thời tuyển chọn vào giai đoạn ươm tạo của chương trình Innovation Quest 2025 với gói hỗ trợ ươm tạo trị giá 100 triệu đồng. Đây là dấu mốc quan trọng khẳng định tính thực tiễn, khả năng ứng dụng cũng như tiềm năng phát triển của Skillverse.",
         ],
@@ -193,11 +193,11 @@ const AWARD_ARTICLES: PressArticleData[] = [
     organizer: "FPT Innovation Path (FIP) & Khoa Quản trị Kinh doanh – Đại học FPT",
     date: "23/11/2025 • FPT University",
     cardHeadline:
-      "[FIP YOUTH STARTUP 2025] SkillVerse (InnoVibe) Xuất Sắc Ghi Danh Top 25 Dự Án Khởi Nghiệp Sáng Tạo Toàn Quốc",
+      "[FIP Youth Startup 2025] SkillVerse (InnoVibe) xuất sắc ghi danh Top 25 dự án khởi nghiệp sáng tạo toàn quốc",
     cardExcerpt:
       "Vượt qua hàng chục đội thi khởi nghiệp từ các cơ sở FPT toàn quốc, đội ngũ InnoVibe với nền tảng SkillVerse chinh phục hội đồng giám khảo nhờ tính thực tiễn và khả năng nhân rộng trong cộng đồng sinh viên.",
     articleTitle:
-      "[FIP YOUTH STARTUP 2025] SKILLVERSE GHI DẤU ẤN TRONG TOP 25 DỰ ÁN KHỞI NGHIỆP TRẺ TIÊU BIỂU",
+      "[FIP Youth Startup 2025] SkillVerse ghi dấu ấn trong Top 25 dự án khởi nghiệp trẻ tiêu biểu",
     articleLead:
       "Tại đấu trường khởi nghiệp học thuật FIP Youth Startup 2025 (FPT Innovation Path), nhóm InnoVibe với sản phẩm SkillVerse – nền tảng học tập AI kết nối trực tiếp giáo dục và cơ hội việc làm – đã xuất sắc vượt qua hơn 65 dự án tranh tài để bước vào Top 25 chung cuộc.",
     sections: [
@@ -263,16 +263,16 @@ const AWARD_ARTICLES: PressArticleData[] = [
     organizer: "TechYouth Builder Challenge 2025 – Track 1 Top Submissions",
     date: "Năm 2025 • Cuộc thi AI & EdTech Toàn Quốc",
     cardHeadline:
-      "[TECHYOUTH BUILDER CHALLENGE 2025] Vượt 600+ Đội Thi Toàn Quốc, SkillVerse Vào Top 11 Track 1 Top Submissions",
+      "[TechYouth Builder Challenge 2025] Vượt 600+ đội thi toàn quốc, SkillVerse vào Top 11 Track 1 Top Submissions",
     cardExcerpt:
       "SkillVerse được hội đồng công nghệ đánh giá là một trong những giải pháp AI EdTech xuất sắc nhất giúp thu hẹp khoảng cách từ giảng đường đến thị trường lao động.",
     articleTitle:
-      "[TECHYOUTH BUILDER CHALLENGE 2025] SKILLVERSE TỎA SÁNG TRONG TOP 11 DỰ ÁN CÔNG NGHỆ ĐỘT PHÁ TOÀN QUỐC",
+      "[TechYouth Builder Challenge 2025] SkillVerse tỏa sáng trong Top 11 dự án công nghệ đột phá toàn quốc",
     articleLead:
       "Vượt qua hơn 600 đội thi và sản phẩm công nghệ gửi về từ khắp cả nước, SkillVerse chính thức góp mặt trong bảng vàng Track 1 Top Submissions (Top 11) của chương trình TechYouth Builder Challenge 2025 – sân chơi tìm kiếm các nhà kiến tạo sản phẩm AI thực chiến dành cho thế hệ trẻ.",
     sections: [
       {
-        heading: "Cầu nối thông minh từ Học tập đến Thu nhập thực tế (Learning to Earning)",
+        heading: "Cầu nối thông minh từ học tập đến thu nhập thực tế (Learning to Earning)",
         paragraphs: [
           "Trên bảng vinh danh chính thức của TechYouth Builder Challenge, SkillVerse được giới thiệu nổi bật với định vị: Nền tảng ứng dụng AI giúp sinh viên xóa bỏ khoảng cách giữa việc học và đi làm thông qua lộ trình kỹ năng cá nhân hóa, khóa học Micro-learning gắn liền dự án thực tế và ví kỹ năng số Skill Wallet.",
         ],
@@ -319,7 +319,7 @@ const FPTU_PRESS_ARTICLE: PressArticleData = {
   cardExcerpt:
     "Bài viết chuyên sâu từ Trường Đại học FPT ghi nhận hành trình nhóm sinh viên K18 Kỹ thuật phần mềm xây dựng hệ sinh thái AI SkillVerse từ giảng đường khởi nghiệp đến Giải ươm tạo cấp Thành phố.",
   articleTitle:
-    "SINH VIÊN FPTU ỨNG DỤNG AI CÁ NHÂN HÓA HÀNH TRÌNH HỌC TẬP VÀ PHÁT TRIỂN KỸ NĂNG",
+    "Sinh viên FPTU ứng dụng AI cá nhân hóa hành trình học tập và phát triển kỹ năng",
   articleLead:
     "Xuất phát từ trăn trở nhiều bạn trẻ học trực tuyến nhưng dễ bỏ cuộc vì thiếu lộ trình rõ ràng và không biết học xong làm được gì, nhóm sinh viên chuyên ngành Kỹ thuật phần mềm khóa K18 Trường Đại học FPT cơ sở TP.HCM đã phát triển SkillVerse – hệ sinh thái ứng dụng trí tuệ nhân tạo cá nhân hóa toàn diện việc học và phát triển nghề nghiệp.",
   sections: [
@@ -339,7 +339,7 @@ const FPTU_PRESS_ARTICLE: PressArticleData = {
       ],
     },
     {
-      heading: "Từ đồ án khởi nghiệp đến Giải ươm tạo uy tín tại TP.HCM",
+      heading: "Từ đồ án khởi nghiệp đến giải ươm tạo uy tín tại TP.HCM",
       paragraphs: [
         "Không dừng lại ở ý tưởng trên trang giấy, dự án đã hoàn thiện sản phẩm thực tế, liên tiếp chinh phục hội đồng chuyên môn tại Innovation Quest 2025 (SIHUB – Sở KH&CN TP.HCM), Top 25 FIP và TechYouth Builder Challenge, thể hiện tinh thần “Học thật – Làm thật” của sinh viên Đại học FPT.",
       ],
@@ -425,10 +425,10 @@ const AwardsPressSection: React.FC = () => {
           id="awards-press-heading"
           indexLabel="03"
           eyebrow="GIẢI THƯỞNG & BÁO CHÍ CHÍNH THỐNG"
-          titlePrefix="Thành Tích &"
-          titleHighlight="Giải Thưởng"
+          titlePrefix="Thành tích &"
+          titleHighlight="giải thưởng"
           imageIconSrc={awardLogo}
-          imageIconAlt="Biểu tượng Giải Thưởng SkillVerse"
+          imageIconAlt="Biểu tượng giải thưởng SkillVerse"
           imageFrameless={true}
         />
 

@@ -23,7 +23,7 @@ const TeamShowcaseSection: React.FC = () => {
           id="sv-team-heading"
           indexLabel="07"
           eyebrow="BAN SÁNG LẬP & ĐIỀU HÀNH"
-          titlePrefix="Đội Ngũ Kiến Tạo"
+          titlePrefix="Đội ngũ kiến tạo"
           titleHighlight="SkillVerse"
           icon={<Users size={24} />}
         />

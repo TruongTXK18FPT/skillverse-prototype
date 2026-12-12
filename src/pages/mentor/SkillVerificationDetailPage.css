@@ -1101,3 +1101,392 @@
     font-size: 1.25rem;
   }
 }
+
+
+/* ============================================================
+   OFFICIAL FRAMED SKILL CERTIFICATE DIPLOMA & EVIDENCE VAULT
+   ============================================================ */
+
+.svd-page {
+  padding-top: 72px;
+}
+
+.svd-cert-experience {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.svd-diploma {
+  position: relative;
+  border-radius: 26px;
+  padding: 14px;
+  background: #091022;
+  border: 2px solid rgba(251, 191, 36, 0.45);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+}
+
+.svd-diploma__inner-frame {
+  position: relative;
+  border-radius: 18px;
+  padding: 2.5rem 2.75rem;
+  border: 1px dashed rgba(0, 229, 255, 0.38);
+  background: #060b18;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.15rem;
+}
+
+.svd-diploma__corner {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-color: #fbbf24;
+  border-style: solid;
+}
+
+.svd-diploma__corner.tl { top: 12px; left: 12px; border-width: 2.5px 0 0 2.5px; border-radius: 4px 0 0 0; }
+.svd-diploma__corner.tr { top: 12px; right: 12px; border-width: 2.5px 2.5px 0 0; border-radius: 0 4px 0 0; }
+.svd-diploma__corner.bl { bottom: 12px; left: 12px; border-width: 0 0 2.5px 2.5px; border-radius: 0 0 0 4px; }
+.svd-diploma__corner.br { bottom: 12px; right: 12px; border-width: 0 2.5px 2.5px 0; border-radius: 0 0 4px 0; }
+
+.svd-diploma__top-crest {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.svd-diploma__issuer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.36rem 0.9rem;
+  border-radius: 999px;
+  background: rgba(0, 229, 255, 0.12);
+  border: 1px solid rgba(0, 229, 255, 0.4);
+  color: #00e5ff;
+  font-size: 0.73rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.svd-diploma__code {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 0.76rem;
+  color: #fbbf24;
+  font-weight: 700;
+}
+
+.svd-diploma__kicker {
+  margin: 0.4rem 0 0;
+  font-size: 0.76rem;
+  letter-spacing: 0.18em;
+  color: #94a3b8;
+  font-weight: 700;
+}
+
+.svd-diploma__recipient {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.65rem 1.35rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+.svd-diploma__avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #fbbf24;
+}
+
+.svd-diploma__avatar--fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #0f172a;
+  color: #fbbf24;
+}
+
+.svd-diploma__recipient-text {
+  text-align: left;
+}
+
+.svd-diploma__name {
+  margin: 0;
+  font-size: clamp(1.45rem, 2.8vw, 2.15rem);
+  font-weight: 900;
+  color: #ffffff;
+  line-height: 1.15;
+}
+
+.svd-diploma__role {
+  font-size: 0.82rem;
+  color: #fbbf24;
+  font-weight: 600;
+}
+
+.svd-diploma__statement {
+  margin: 0.2rem 0 0;
+  max-width: 56ch;
+  font-size: 0.94rem;
+  color: #cbd5e1;
+  line-height: 1.6;
+}
+
+.svd-diploma__skill-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.75rem 1.85rem;
+  border-radius: 14px;
+  background: #0e1933;
+  border: 1.5px solid rgba(0, 229, 255, 0.55);
+  color: #ffffff;
+  font-size: clamp(1.2rem, 2.3vw, 1.65rem);
+  font-weight: 900;
+}
+
+.svd-diploma__skill-banner svg {
+  color: #fbbf24;
+}
+
+.svd-diploma__review-quote {
+  margin: 0;
+  max-width: 58ch;
+  font-size: 0.9rem;
+  font-style: italic;
+  color: #bae6fd;
+}
+
+.svd-diploma__footer {
+  width: 100%;
+  margin-top: 1rem;
+  padding-top: 1.35rem;
+  border-top: 1px solid rgba(148, 163, 184, 0.2);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.svd-diploma__sign-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  text-align: left;
+}
+
+.svd-diploma__sign-col--right {
+  text-align: right;
+  align-items: flex-end;
+}
+
+.svd-diploma__meta-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #94a3b8;
+  font-weight: 700;
+}
+
+.svd-diploma__sign-col strong {
+  font-size: 0.98rem;
+  color: #ffffff;
+}
+
+.svd-diploma__sign-col small {
+  font-size: 0.76rem;
+  color: #94a3b8;
+}
+
+.svd-diploma__verified-ok {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #4ade80 !important;
+  font-weight: 700;
+}
+
+.svd-diploma__seal-ring {
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: #0d162c;
+  border: 2px dashed #fbbf24;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  color: #fbbf24;
+}
+
+.svd-diploma__seal-ring span {
+  font-size: 0.65rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+}
+
+/* Evidence Vault */
+.svd-evidence-vault {
+  border-radius: 22px;
+  padding: 1.85rem;
+  background: #0a1020;
+  border: 1px solid rgba(0, 229, 255, 0.22);
+}
+
+.svd-vault-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.35rem;
+}
+
+.svd-vault-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #00e5ff;
+}
+
+.svd-vault-header h3 {
+  margin: 0.3rem 0 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.svd-vault-quick-links {
+  display: flex;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.svd-vault-link-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.46rem 0.9rem;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(0, 229, 255, 0.32);
+  color: #e2e8f0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.svd-vault-link-pill:hover {
+  border-color: #00e5ff;
+  color: #00e5ff;
+}
+
+.svd-evidence-card__image-wrapper--zoomable {
+  position: relative;
+  cursor: zoom-in;
+}
+
+.svd-evidence-zoom-pill {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(3, 7, 18, 0.85);
+  border: 1px solid rgba(0, 229, 255, 0.45);
+  color: #00e5ff;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+/* Lightbox */
+.svd-lightbox-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100060;
+  background: rgba(2, 5, 14, 0.88);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+.svd-lightbox-box {
+  max-width: 960px;
+  width: 100%;
+  max-height: 90vh;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #070d1e;
+  border: 1.5px solid rgba(0, 229, 255, 0.42);
+  display: flex;
+  flex-direction: column;
+}
+
+.svd-lightbox-top {
+  padding: 0.85rem 1.15rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+  color: #ffffff;
+}
+
+.svd-lightbox-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(15, 23, 42, 0.9);
+  color: #e2e8f0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.svd-lightbox-img {
+  width: 100%;
+  max-height: calc(90vh - 60px);
+  object-fit: contain;
+  background: #02040a;
+}
+
+@media (max-width: 720px) {
+  .svd-diploma__inner-frame {
+    padding: 1.5rem 1.15rem;
+  }
+
+  .svd-diploma__footer {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .svd-diploma__sign-col,
+  .svd-diploma__sign-col--right {
+    align-items: center;
+    text-align: center;
+  }
+
+  .svd-diploma__seal {
+    margin: 0 auto;
+  }
+}

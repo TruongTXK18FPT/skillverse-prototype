@@ -13,6 +13,7 @@ import {
   ListChecks,
   Target,
   LibraryBig,
+  Sparkles,
 } from "lucide-react";
 import "./MentorSidebar.css";
 
@@ -50,6 +51,7 @@ const MentorSidebar: React.FC<MentorSidebarProps> = ({
       label: "TỔNG QUAN",
       items: [
         { id: "overview", label: "Bảng điều khiển", icon: LayoutDashboard },
+        { id: "brand-studio", label: "Thương hiệu cá nhân", icon: Sparkles },
       ],
     },
     {

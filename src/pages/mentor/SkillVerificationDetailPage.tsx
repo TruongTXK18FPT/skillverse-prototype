@@ -19,8 +19,12 @@ import {
   LucideIcon,
   Map,
   MessageSquare,
-  BookOpen
+  BookOpen,
+  X,
+  ZoomIn,
+  Paperclip,
 } from "lucide-react";
+import { motion } from "framer-motion";
 import {
   getPublicMentorVerifiedSkillDetails,
   MentorVerificationResponse,
@@ -79,16 +83,23 @@ const MarkdownLinkRender = (props: any) => {
 
 // ── Evidence card (Admin) ────────────────────────────────────────────────────
 
-const EvidenceCard: React.FC<{ evidence: EvidenceResponse; index: number }> = ({
-  evidence,
-  index,
-}) => {
+const EvidenceCard: React.FC<{
+  evidence: EvidenceResponse;
+  index: number;
+  onZoomImage?: (src: string, title: string) => void;
+}> = ({ evidence, index, onZoomImage }) => {
   const [imgError, setImgError] = useState(false);
   const meta = EVIDENCE_META[evidence.evidenceType] ?? {
     label: evidence.evidenceType,
     icon: FileText,
   };
   const Icon = meta.icon;
+  const previewImageSrc =
+    evidence.evidenceType === "CERTIFICATE"
+      ? evidence.certificateImageUrl
+      : evidence.evidenceUrl && isImageUrl(evidence.evidenceUrl)
+        ? evidence.evidenceUrl
+        : undefined;
 
   return (
     <div className="svd-evidence-card">
@@ -97,38 +108,36 @@ const EvidenceCard: React.FC<{ evidence: EvidenceResponse; index: number }> = ({
           <Icon size={14} />
           <span>{meta.label}</span>
         </div>
-        <span className="svd-evidence-card__index">#{index + 1}</span>
+        <span className="svd-evidence-card__index">Tệp #{index + 1}</span>
       </div>
 
-      {/* Certificate image */}
-      {evidence.evidenceType === "CERTIFICATE" &&
-        evidence.certificateImageUrl &&
-        !imgError && (
-          <div className="svd-evidence-card__image-wrapper">
-            <img
-              src={evidence.certificateImageUrl}
-              alt={evidence.certificateTitle ?? "Chứng chỉ"}
-              className="svd-evidence-card__image"
-              onError={() => setImgError(true)}
-            />
-          </div>
-        )}
-      {evidence.evidenceType === "CERTIFICATE" &&
-        evidence.certificateImageUrl &&
-        imgError && (
-          <div className="svd-evidence-card__image-placeholder">
-            <ImageIcon size={28} />
-            <span>Không tải được ảnh</span>
-          </div>
-        )}
-      {evidence.evidenceUrl && evidence.evidenceType !== "CERTIFICATE" && isImageUrl(evidence.evidenceUrl) && !imgError && (
-        <div className="svd-evidence-card__image-wrapper">
+      {/* Clickable image preview */}
+      {previewImageSrc && !imgError && (
+        <div
+          className="svd-evidence-card__image-wrapper svd-evidence-card__image-wrapper--zoomable"
+          onClick={() =>
+            onZoomImage?.(
+              previewImageSrc,
+              evidence.certificateTitle || meta.label,
+            )
+          }
+          title="Nhấn để phóng to"
+        >
           <img
-            src={evidence.evidenceUrl}
-            alt={meta.label}
+            src={previewImageSrc}
+            alt={evidence.certificateTitle ?? meta.label}
             className="svd-evidence-card__image"
             onError={() => setImgError(true)}
           />
+          <span className="svd-evidence-zoom-pill">
+            <ZoomIn size={13} /> Phóng to
+          </span>
+        </div>
+      )}
+      {previewImageSrc && imgError && (
+        <div className="svd-evidence-card__image-placeholder">
+          <ImageIcon size={28} />
+          <span>Không tải được ảnh xem trước</span>
         </div>
       )}
       {evidence.evidenceUrl && isPdfUrl(evidence.evidenceUrl) && (
@@ -162,18 +171,10 @@ const EvidenceCard: React.FC<{ evidence: EvidenceResponse; index: number }> = ({
               href={evidence.evidenceUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="svd-evidence-card__url"
-            >
-              {evidence.evidenceUrl}
-            </a>
-            <a
-              href={evidence.evidenceUrl}
-              target="_blank"
-              rel="noopener noreferrer"
               className="svd-evidence-card__link"
             >
               <ExternalLink size={13} />
-              Mở minh chứng
+              Mở tệp / minh chứng gốc
             </a>
           </div>
         )}
@@ -182,134 +183,220 @@ const EvidenceCard: React.FC<{ evidence: EvidenceResponse; index: number }> = ({
   );
 };
 
-// ── Admin Verification Block ───────────────────────────────────────────────────
+// ── Official Framed Skill Certificate + Attached Files Vault ──────────────────
 
 const AdminVerificationBlock: React.FC<{
   verification: MentorVerificationResponse;
-}> = ({ verification }) => (
-  <div className="svd-skill-block">
-    <div className="svd-skill-block__header">
-      <div className="svd-skill-block__name-row">
-        <ShieldCheck size={20} className="svd-skill-block__shield" />
-        <h2 className="svd-skill-block__skill-name">
-          {verification.skillName}
-        </h2>
-        <span className="svd-skill-block__approved-badge">
-          <CheckCircle2 size={13} />
-          Xác thực bởi Admin
-        </span>
-      </div>
+  ownerName: string;
+  ownerAvatar?: string;
+  isStudentContext: boolean;
+}> = ({ verification, ownerName, ownerAvatar, isStudentContext }) => {
+  const [zoomedImage, setZoomedImage] = useState<{ src: string; title: string } | null>(
+    null,
+  );
+  const credentialCode = `SV-VER-${String(verification.id).padStart(5, "0")}`;
 
-      <div className="svd-skill-block__timeline">
-        <div className="svd-skill-block__timeline-item">
-          <Calendar size={13} />
-          <span>
-            Nộp hồ sơ:&nbsp;
-            <strong>{formatDateTime(verification.requestedAt)}</strong>
-          </span>
-        </div>
-        {verification.reviewedAt && (
-          <div className="svd-skill-block__timeline-item">
-            <Clock size={13} />
-            <span>
-              Xác thực lúc:&nbsp;
-              <strong>{formatDateTime(verification.reviewedAt)}</strong>
+  return (
+    <div className="svd-cert-experience">
+      {/* 1. Official Framed Certificate Diploma */}
+      <motion.section
+        className="svd-diploma"
+        initial={{ opacity: 0, y: 18 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.45 }}
+      >
+        <div className="svd-diploma__inner-frame">
+          <span className="svd-diploma__corner tl" aria-hidden="true" />
+          <span className="svd-diploma__corner tr" aria-hidden="true" />
+          <span className="svd-diploma__corner bl" aria-hidden="true" />
+          <span className="svd-diploma__corner br" aria-hidden="true" />
+
+          <div className="svd-diploma__top-crest">
+            <span className="svd-diploma__issuer-pill">
+              <ShieldCheck size={15} />
+              <span>SKILLVERSE • CHỨNG NHẬN NĂNG LỰC CHUYÊN MÔN</span>
             </span>
+            <span className="svd-diploma__code">Mã xác thực: {credentialCode}</span>
+          </div>
+
+          <p className="svd-diploma__kicker">CHỨNG NHẬN NÀY ĐƯỢC TRAO CHO</p>
+
+          <div className="svd-diploma__recipient">
+            {ownerAvatar ? (
+              <img
+                src={ownerAvatar}
+                alt={ownerName}
+                className="svd-diploma__avatar"
+              />
+            ) : (
+              <div className="svd-diploma__avatar svd-diploma__avatar--fallback">
+                <User size={26} />
+              </div>
+            )}
+            <div className="svd-diploma__recipient-text">
+              <h2 className="svd-diploma__name">{ownerName}</h2>
+              <span className="svd-diploma__role">
+                {isStudentContext ? "Học viên SkillVerse" : "Mentor chính thức • SkillVerse"}
+              </span>
+            </div>
+          </div>
+
+          <p className="svd-diploma__statement">
+            Đã hoàn tất quy trình thẩm định hồ sơ năng lực và được công nhận đạt chuẩn chuyên môn ở kỹ năng
+          </p>
+
+          <div className="svd-diploma__skill-banner">
+            <Award size={22} />
+            <span>{verification.skillName}</span>
+          </div>
+
+          {verification.reviewNote && (
+            <p className="svd-diploma__review-quote">
+              “{verification.reviewNote}”
+            </p>
+          )}
+
+          <div className="svd-diploma__footer">
+            <div className="svd-diploma__sign-col">
+              <span className="svd-diploma__meta-label">Ngày xác thực</span>
+              <strong>
+                {verification.reviewedAt
+                  ? formatDate(verification.reviewedAt)
+                  : formatDate(verification.requestedAt)}
+              </strong>
+              <small>Nộp hồ sơ: {formatDate(verification.requestedAt)}</small>
+            </div>
+
+            <div className="svd-diploma__seal" aria-label="Con dấu xác thực SkillVerse">
+              <div className="svd-diploma__seal-ring">
+                <ShieldCheck size={28} />
+                <span>VERIFIED</span>
+              </div>
+            </div>
+
+            <div className="svd-diploma__sign-col svd-diploma__sign-col--right">
+              <span className="svd-diploma__meta-label">Đơn vị thẩm định</span>
+              <strong>{verification.reviewedByName || "Hội đồng SkillVerse"}</strong>
+              <small className="svd-diploma__verified-ok">
+                <CheckCircle2 size={12} /> Đã kiểm duyệt chính thức
+              </small>
+            </div>
+          </div>
+        </div>
+      </motion.section>
+
+      {/* 2. Attached Files, Links & Submitted Evidence Vault */}
+      <motion.section
+        className="svd-evidence-vault"
+        initial={{ opacity: 0, y: 18 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.45, delay: 0.1 }}
+      >
+        <div className="svd-vault-header">
+          <div>
+            <span className="svd-vault-kicker">
+              <Paperclip size={13} /> HỒ SƠ MINH CHỨNG ĐÍNH KÈM
+            </span>
+            <h3>
+              Tệp &amp; bằng chứng đã nộp ({verification.evidences?.length ?? 0})
+            </h3>
+          </div>
+
+          {(verification.githubUrl || verification.portfolioUrl) && (
+            <div className="svd-vault-quick-links">
+              {verification.githubUrl && (
+                <a
+                  href={verification.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="svd-vault-link-pill"
+                >
+                  <Github size={14} />
+                  <span>GitHub</span>
+                  <ExternalLink size={12} />
+                </a>
+              )}
+              {verification.portfolioUrl && (
+                <a
+                  href={verification.portfolioUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="svd-vault-link-pill"
+                >
+                  <Globe size={14} />
+                  <span>Portfolio</span>
+                  <ExternalLink size={12} />
+                </a>
+              )}
+            </div>
+          )}
+        </div>
+
+        {verification.additionalNotes && (
+          <div className="svd-skill-block__notes" style={{ marginBottom: "1.25rem" }}>
+            <p className="svd-skill-block__notes-label">
+              <FileText size={13} />
+              Mô tả kinh nghiệm đi kèm
+            </p>
+            <div className="svd-evidence-markdown">
+              <ReactMarkdown components={{ a: MarkdownLinkRender }}>
+                {verification.additionalNotes}
+              </ReactMarkdown>
+            </div>
           </div>
         )}
-        {verification.reviewedByName && (
-          <div className="svd-skill-block__timeline-item">
-            <User size={13} />
-            <span>
-              Người xác nhận:&nbsp;
-              <strong>{verification.reviewedByName}</strong>
-            </span>
+
+        {verification.evidences && verification.evidences.length > 0 ? (
+          <div className="svd-skill-block__evidence-grid">
+            {verification.evidences.map((ev, idx) => (
+              <EvidenceCard
+                key={ev.id}
+                evidence={ev}
+                index={idx}
+                onZoomImage={(src, title) => setZoomedImage({ src, title })}
+              />
+            ))}
           </div>
+        ) : (
+          <p className="svd-skill-block__no-evidence">
+            Không có tệp minh chứng đính kèm.
+          </p>
         )}
-      </div>
-    </div>
+      </motion.section>
 
-    {/* Links submitted */}
-    {(verification.githubUrl || verification.portfolioUrl) && (
-      <div className="svd-skill-block__links">
-        {verification.githubUrl && (
-          <a
-            href={verification.githubUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="svd-skill-block__link-chip svd-skill-block__link-chip--github"
+      {/* Lightbox for inspecting submitted certificate/file images */}
+      {zoomedImage && (
+        <div
+          className="svd-lightbox-backdrop"
+          onClick={() => setZoomedImage(null)}
+          role="dialog"
+          aria-modal="true"
+        >
+          <div
+            className="svd-lightbox-box"
+            onClick={(e) => e.stopPropagation()}
           >
-            <Github size={14} />
-            <span>
-              GitHub
-              <small>{verification.githubUrl}</small>
-            </span>
-          </a>
-        )}
-        {verification.portfolioUrl && (
-          <a
-            href={verification.portfolioUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="svd-skill-block__link-chip svd-skill-block__link-chip--portfolio"
-          >
-            <Globe size={14} />
-            <span>
-              Portfolio
-              <small>{verification.portfolioUrl}</small>
-            </span>
-          </a>
-        )}
-      </div>
-    )}
-
-    {/* Additional notes */}
-    {verification.additionalNotes && (
-      <div className="svd-skill-block__notes">
-        <p className="svd-skill-block__notes-label">
-          <FileText size={13} />
-          Mô tả kinh nghiệm
-        </p>
-        <div className="svd-evidence-markdown">
-           <ReactMarkdown components={{ a: MarkdownLinkRender }}>
-              {verification.additionalNotes}
-           </ReactMarkdown>
+            <div className="svd-lightbox-top">
+              <strong>{zoomedImage.title}</strong>
+              <button
+                type="button"
+                className="svd-lightbox-close"
+                onClick={() => setZoomedImage(null)}
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <img
+              src={zoomedImage.src}
+              alt={zoomedImage.title}
+              className="svd-lightbox-img"
+            />
+          </div>
         </div>
-      </div>
-    )}
-
-    {/* Admin review note */}
-    {verification.reviewNote && (
-      <div className="svd-skill-block__review-note">
-        <p className="svd-skill-block__review-note-label">
-          <CheckCircle2 size={13} />
-          Nhận xét của Admin
-        </p>
-        <p className="svd-skill-block__review-note-text">
-          {verification.reviewNote}
-        </p>
-      </div>
-    )}
-
-    {/* Evidences */}
-    <div className="svd-skill-block__evidence-section">
-      <h3 className="svd-skill-block__evidence-title">
-        Bằng chứng đã nộp ({verification.evidences?.length ?? 0})
-      </h3>
-      {verification.evidences && verification.evidences.length > 0 ? (
-        <div className="svd-skill-block__evidence-grid">
-          {verification.evidences.map((ev, idx) => (
-            <EvidenceCard key={ev.id} evidence={ev} index={idx} />
-          ))}
-        </div>
-      ) : (
-        <p className="svd-skill-block__no-evidence">
-          Không có bằng chứng đính kèm.
-        </p>
       )}
     </div>
-  </div>
-);
+  );
+};
 
 // ── Journey Verification Block ─────────────────────────────────────────────────
 
@@ -334,15 +421,15 @@ const JourneyVerificationBlock: React.FC<{
               {(data.mentorProfileSlug || data.mentorId) && (
                 <a
                   href={data.mentorProfileSlug
-                    ? `/portfolio/${data.mentorProfileSlug}`
-                    : `/portfolio/user/${data.mentorId}`
+                    ? `/mentors/${data.mentorProfileSlug}`
+                    : `/mentors/${data.mentorId}`
                   }
                   target="_blank"
                   rel="noopener noreferrer"
                   className="svd-mentor-portfolio-btn"
                 >
                   <ExternalLink size={13} />
-                  Xem hồ sơ Mentor
+                  Xem thương hiệu Mentor
                 </a>
               )}
             </div>
@@ -722,7 +809,13 @@ const SkillVerificationDetailPage: React.FC = () => {
             {activeTab === 'admin' && adminVerifications.length > 0 && (
                <div className="svd-page__verifications">
                  {adminVerifications.map((v) => (
-                   <AdminVerificationBlock key={v.id} verification={v} />
+                   <AdminVerificationBlock
+                     key={v.id}
+                     verification={v}
+                     ownerName={ownerName}
+                     ownerAvatar={ownerAvatar}
+                     isStudentContext={isStudentContext}
+                   />
                  ))}
                </div>
             )}

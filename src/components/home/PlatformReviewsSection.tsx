@@ -357,7 +357,7 @@ const PlatformReviewsSection: React.FC = () => {
           id="sv-platform-reviews-heading"
           indexLabel="04"
           eyebrow="TIẾNG NÓI TỪ CỘNG ĐỒNG"
-          titlePrefix="Đánh Giá Về"
+          titlePrefix="Đánh giá về"
           titleHighlight="SkillVerse"
           icon={<MessageSquareHeart size={26} />}
           microNote="Những chia sẻ thực tế từ học viên, Mentor và doanh nghiệp đã trải nghiệm hệ sinh thái định hướng nghề nghiệp AI của SkillVerse."
@@ -417,7 +417,7 @@ const PlatformReviewsSection: React.FC = () => {
             </p>
             <div className="sv-pr-cta-actions">
               <Link to="/reviews?compose=1" className="sv-pr-cta-primary">
-                <span>Đánh Giá SkillVerse Ngay</span>
+                <span>Đánh giá SkillVerse ngay</span>
                 <ArrowRight size={18} />
               </Link>
               <Link to="/reviews" className="sv-pr-cta-secondary">
@@ -457,7 +457,7 @@ const PlatformReviewsSection: React.FC = () => {
               Hãy chia sẻ cảm nhận từ 1 đến 5 sao về trải nghiệm học tập, lộ trình AI hoặc Mentor của bạn trên SkillVerse.
             </p>
             <Link to="/reviews?compose=1" className="sv-pr-cta-primary">
-              <span>Gửi Đánh Giá Đầu Tiên</span>
+              <span>Gửi đánh giá đầu tiên</span>
               <ArrowRight size={18} />
             </Link>
           </div>

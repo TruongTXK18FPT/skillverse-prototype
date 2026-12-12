@@ -1,35 +1,62 @@
-import React from 'react';
-import { User } from 'lucide-react';
-import MeowlKuruLoader from '../kuru-loader/MeowlKuruLoader';
-import './uplink-styles.css';
+import React from "react";
+import { RotateCcw, Users } from "lucide-react";
+import MeowlKuruLoader from "../kuru-loader/MeowlKuruLoader";
+import "./mentorship-modern.css";
 
 interface UplinkGridProps {
   loading: boolean;
   isEmpty: boolean;
+  onResetFilters?: () => void;
+  hasActiveFilters?: boolean;
   children: React.ReactNode;
 }
 
-const UplinkGrid: React.FC<UplinkGridProps> = ({ loading, isEmpty, children }) => {
+const UplinkGrid: React.FC<UplinkGridProps> = ({
+  loading,
+  isEmpty,
+  onResetFilters,
+  hasActiveFilters = false,
+  children,
+}) => {
   if (loading) {
     return (
-      <div className="uplink-loading">
+      <div className="ms-state-box" role="status" aria-live="polite">
         <MeowlKuruLoader size="medium" text="" />
-        <p className="uplink-loading-text">Đang tải danh sách mentor...</p>
+        <p>Đang tải danh sách chuyên gia cố vấn...</p>
       </div>
     );
   }
 
   if (isEmpty) {
     return (
-      <div className="uplink-empty">
-        <User className="uplink-empty-icon" size={64} />
-        <h3 className="uplink-empty-title">Không tìm thấy mentor</h3>
-        <p className="uplink-empty-text">Hãy thử thay đổi bộ lọc hoặc từ khóa tìm kiếm.</p>
+      <div className="ms-state-box">
+        <div className="ms-state-icon">
+          <Users size={28} />
+        </div>
+        <h3>Chưa tìm thấy mentor phù hợp</h3>
+        <p>
+          Thử đổi từ khóa tìm kiếm, mở rộng lĩnh vực chuyên môn hoặc tắt bớt bộ
+          lọc để xem thêm các mentor sẵn sàng đồng hành.
+        </p>
+        {hasActiveFilters && onResetFilters && (
+          <button
+            type="button"
+            className="ms-btn-secondary ms-state-reset-btn"
+            onClick={onResetFilters}
+          >
+            <RotateCcw size={14} />
+            <span>Xem tất cả Mentor</span>
+          </button>
+        )}
       </div>
     );
   }
 
-  return <div className="uplink-grid">{children}</div>;
+  return (
+    <section className="ms-grid" aria-label="Danh sách Mentor">
+      {children}
+    </section>
+  );
 };
 
 export default UplinkGrid;

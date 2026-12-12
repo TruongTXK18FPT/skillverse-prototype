@@ -1,0 +1,1679 @@
+/* ============================================================================
+   MENTORSHIP DIRECTORY — VIBRANT SAPPHIRE BLUE EDITORIAL UI
+   Prefix: ms- (completely isolated from legacy uplink- styles)
+   ============================================================================ */
+
+.ms-scroll-lock {
+  overflow: hidden !important;
+}
+
+.ms-page {
+  min-height: 100vh;
+  background-color: #071329;
+  background-image: linear-gradient(180deg, #091733 0%, #071226 100%);
+  color: #e8f1ff;
+  padding: 0 0 4rem;
+}
+
+.ms-container {
+  width: 100%;
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 1.5rem 2rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* ── Full-Bleed Cinematic Constellation Hero Banner ──────────────────────── */
+.ms-header-shell {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.ms-hero-banner {
+  position: relative;
+  width: 100%;
+  padding: 5.5rem 0 3.15rem;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(125, 211, 252, 0.22);
+  background: linear-gradient(
+    112deg,
+    #06293d 0%,
+    #0c224c 48%,
+    #281454 100%
+  );
+}
+
+.ms-hero-inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+.ms-filter-container {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  max-width: 1380px;
+  margin: -1.85rem auto 0;
+  padding: 0 2rem;
+  box-sizing: border-box;
+}
+
+.ms-hero-aurora {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      480px 260px at 12% 35%,
+      rgba(34, 211, 238, 0.22),
+      transparent 70%
+    ),
+    radial-gradient(
+      520px 280px at 54% 52%,
+      rgba(56, 189, 248, 0.24),
+      transparent 68%
+    ),
+    radial-gradient(
+      460px 280px at 90% 28%,
+      rgba(168, 85, 247, 0.28),
+      transparent 68%
+    );
+}
+
+.ms-hero-constellation-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.92;
+}
+
+.ms-hero-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(240px, 1fr) minmax(360px, 440px) auto;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.ms-hero-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+.ms-breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  color: #93c5fd;
+}
+
+.ms-breadcrumb-link {
+  color: #bae6fd;
+  text-decoration: none;
+  opacity: 0.85;
+  transition: opacity 0.15s ease, color 0.15s ease;
+}
+
+.ms-breadcrumb-link:hover {
+  opacity: 1;
+  color: #ffffff;
+}
+
+.ms-breadcrumb-sep {
+  color: #60a5fa;
+  opacity: 0.65;
+}
+
+.ms-breadcrumb-current {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.ms-hero-copy h1 {
+  margin: 0;
+  font-size: clamp(1.75rem, 2.5vw, 2.3rem);
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.025em;
+  line-height: 1.14;
+  text-shadow: 0 4px 20px rgba(6, 182, 212, 0.24);
+}
+
+.ms-hero-copy p {
+  margin: 0.1rem 0 0;
+  font-size: 0.92rem;
+  color: #dbeafe;
+  line-height: 1.5;
+  max-width: 38ch;
+}
+
+/* ── Center Orbital Mentor Hub (Streamlined) ──────────────────────────────── */
+.ms-orbit-stage {
+  position: relative;
+  height: 184px;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.ms-orbit-core-wrap {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 164px;
+  height: 164px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.ms-orbit-ring {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.ms-orbit-ring--outer {
+  width: 164px;
+  height: 164px;
+  border: 1px dashed rgba(125, 211, 252, 0.34);
+  animation: ms-spin-cw 34s linear infinite;
+}
+
+.ms-orbit-ring--inner {
+  width: 104px;
+  height: 104px;
+  border: 1px solid rgba(167, 139, 250, 0.42);
+  box-shadow:
+    0 0 24px rgba(56, 189, 248, 0.24),
+    inset 0 0 18px rgba(129, 140, 248, 0.2);
+  animation: ms-spin-ccw 24s linear infinite;
+}
+
+.ms-orbit-core {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 30%,
+    #7dd3fc 0%,
+    #0ea5e9 52%,
+    #6366f1 100%
+  );
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    0 0 22px rgba(56, 189, 248, 0.72),
+    0 0 48px rgba(99, 102, 241, 0.48);
+  animation: ms-pulse-core 3.6s ease-in-out infinite;
+}
+
+@keyframes ms-spin-cw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ms-spin-ccw {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes ms-pulse-core {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow:
+      0 0 22px rgba(56, 189, 248, 0.68),
+      0 0 46px rgba(99, 102, 241, 0.44);
+  }
+  50% {
+    transform: scale(1.07);
+    box-shadow:
+      0 0 32px rgba(56, 189, 248, 0.88),
+      0 0 64px rgba(139, 92, 246, 0.56);
+  }
+}
+
+@keyframes ms-float-a {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes ms-float-b {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(5px);
+  }
+}
+
+/* Floating Micro Feature Pills */
+.ms-float-tag {
+  position: absolute;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.22rem 0.54rem;
+  border-radius: 999px;
+  background: rgba(10, 26, 56, 0.82);
+  border: 1px solid rgba(125, 211, 252, 0.34);
+  backdrop-filter: blur(8px);
+  color: #bae6fd;
+  font-size: 0.66rem;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.ms-float-tag--1 {
+  top: 4px;
+  left: 34%;
+  animation: ms-float-b 5.5s ease-in-out infinite;
+}
+
+.ms-float-tag--2 {
+  bottom: 12px;
+  left: 6%;
+  animation: ms-float-a 6.2s ease-in-out infinite;
+}
+
+.ms-float-tag--3 {
+  bottom: 18px;
+  right: 2%;
+  border-color: rgba(167, 139, 250, 0.4);
+  color: #ddd6fe;
+  animation: ms-float-b 5.8s ease-in-out infinite;
+}
+
+/* Orbiting Mini Mentor Cards */
+.ms-orbit-card {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.44rem 0.62rem;
+  width: 184px;
+  border-radius: 13px;
+  background: rgba(12, 27, 58, 0.86);
+  border: 1px solid rgba(125, 211, 252, 0.34);
+  backdrop-filter: blur(12px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 10px 24px rgba(3, 10, 30, 0.48);
+  text-decoration: none;
+  color: #f8fafc;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.ms-orbit-card:hover {
+  z-index: 5;
+  border-color: #7dd3fc;
+  background: rgba(16, 38, 80, 0.96);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 14px 30px rgba(14, 165, 233, 0.35);
+}
+
+.ms-orbit-card--1 {
+  top: 12px;
+  left: 0;
+  animation: ms-float-a 5.4s ease-in-out infinite;
+}
+
+.ms-orbit-card--2 {
+  top: 8px;
+  right: 0;
+  border-color: rgba(167, 139, 250, 0.38);
+  animation: ms-float-b 6s ease-in-out infinite;
+}
+
+.ms-orbit-card--3 {
+  bottom: 4px;
+  left: 50%;
+  margin-left: -92px;
+  animation: ms-float-a 6.6s ease-in-out infinite;
+}
+
+.ms-orbit-avatar-wrap {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+}
+
+.ms-orbit-avatar,
+.ms-orbit-monogram {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 20%;
+  border: 1.5px solid rgba(56, 189, 248, 0.65);
+  background: #102a56;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #e0f2fe;
+}
+
+.ms-orbit-online-dot {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #22c55e;
+  border: 2px solid #0c1b3a;
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.8);
+}
+
+.ms-orbit-card-info {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.ms-orbit-card-top {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.ms-orbit-card-name {
+  font-size: 0.77rem;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ms-orbit-verified-icon {
+  color: #34d399;
+  flex-shrink: 0;
+}
+
+.ms-orbit-card-role {
+  font-size: 0.67rem;
+  color: #93c5fd;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ms-orbit-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.08rem;
+}
+
+.ms-orbit-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.18rem;
+  color: #fbbf24;
+  font-size: 0.67rem;
+  font-weight: 700;
+}
+
+.ms-orbit-skill-mini {
+  padding: 0.06rem 0.36rem;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.16);
+  color: #bae6fd;
+  font-size: 0.62rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 82px;
+}
+
+/* ── Right Zone: Become Mentor CTA + Live Trust Stats ────────────────────── */
+.ms-hero-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.72rem;
+}
+
+.ms-become-mentor-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.62rem 1.15rem;
+  border-radius: 13px;
+  border: 1px solid rgba(125, 211, 252, 0.58);
+  background: linear-gradient(
+    135deg,
+    rgba(37, 99, 235, 0.42) 0%,
+    rgba(14, 165, 233, 0.32) 55%,
+    rgba(124, 58, 237, 0.36) 100%
+  );
+  backdrop-filter: blur(10px);
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 8px 24px rgba(14, 165, 233, 0.28);
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+
+.ms-become-mentor-btn:hover {
+  border-color: #bae6fd;
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 12px 28px rgba(56, 189, 248, 0.42);
+}
+
+.ms-hero-stats {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.ms-stat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.44rem 0.82rem;
+  border-radius: 999px;
+  background: rgba(12, 27, 58, 0.84);
+  border: 1px solid rgba(125, 211, 252, 0.32);
+  backdrop-filter: blur(8px);
+  color: #7dd3fc;
+  font-size: 0.79rem;
+  white-space: nowrap;
+}
+
+.ms-stat-chip strong {
+  color: #ffffff;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.ms-stat-chip span {
+  color: #dbeafe;
+  font-weight: 600;
+}
+
+.ms-stat-chip--verified {
+  border-color: rgba(52, 211, 153, 0.45);
+  background: rgba(6, 62, 66, 0.78);
+  color: #34d399;
+}
+
+/* ── Compact Filter Panel (Vibrant Blue Glass, Zero Scrollbars) ──────────── */
+.ms-filter-panel {
+  border-radius: 18px;
+  padding: 1.05rem 1.25rem;
+  background: rgba(16, 34, 68, 0.9);
+  border: 1px solid rgba(96, 165, 250, 0.26);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 14px 36px rgba(4, 12, 32, 0.4);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+/* Row 1: Status Tabs + Search + Sort */
+.ms-toolbar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.ms-status-segment {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 12px;
+  background: rgba(9, 20, 44, 0.82);
+  border: 1px solid rgba(96, 165, 250, 0.2);
+  flex-wrap: wrap;
+}
+
+.ms-seg-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.48rem 0.82rem;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #bfdbfe;
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.ms-seg-btn:hover {
+  color: #ffffff;
+  background: rgba(56, 189, 248, 0.12);
+}
+
+.ms-seg-btn.is-active {
+  background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%);
+  border-color: rgba(125, 211, 252, 0.5);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+}
+
+.ms-seg-btn--verified.is-active {
+  background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+  border-color: rgba(110, 231, 183, 0.55);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.28);
+}
+
+.ms-seg-btn--fav.is-active {
+  background: linear-gradient(135deg, #e11d48 0%, #f43f5e 100%);
+  border-color: rgba(253, 164, 175, 0.5);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(244, 63, 94, 0.28);
+}
+
+.ms-seg-count {
+  padding: 0.06rem 0.4rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  font-size: 0.71rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ms-toolbar-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex: 1;
+  min-width: 260px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+.ms-search-box {
+  position: relative;
+  flex: 1;
+  min-width: 210px;
+  max-width: 420px;
+}
+
+.ms-search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #7dd3fc;
+  pointer-events: none;
+}
+
+.ms-search-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.62rem 2.25rem 0.62rem 2.4rem;
+  border-radius: 11px;
+  border: 1px solid rgba(96, 165, 250, 0.28);
+  background: rgba(9, 20, 44, 0.85);
+  color: #ffffff;
+  font-size: 0.86rem;
+  font-family: inherit;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.ms-search-input::placeholder {
+  color: #93c5fd;
+  opacity: 0.65;
+}
+
+.ms-search-input:focus {
+  outline: none;
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+}
+
+.ms-search-clear {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(96, 165, 250, 0.22);
+  color: #e0f2fe;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.ms-sort-select {
+  padding: 0.62rem 1.8rem 0.62rem 0.85rem;
+  border-radius: 11px;
+  border: 1px solid rgba(96, 165, 250, 0.28);
+  background-color: rgba(9, 20, 44, 0.88);
+  color: #f0f9ff;
+  font-size: 0.83rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.ms-sort-select:focus {
+  outline: none;
+  border-color: #38bdf8;
+}
+
+/* Row 2: Compact Domain + Quick Skills + Drawer Trigger */
+.ms-compact-filter-row {
+  padding-top: 0.8rem;
+  border-top: 1px solid rgba(96, 165, 250, 0.16);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.ms-domain-select-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.ms-domain-select-icon {
+  position: absolute;
+  left: 10px;
+  color: #38bdf8;
+  pointer-events: none;
+}
+
+.ms-domain-select {
+  padding: 0.44rem 1.75rem 0.44rem 2rem;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.34);
+  background-color: rgba(14, 38, 78, 0.92);
+  color: #f0f9ff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.ms-domain-select:focus {
+  outline: none;
+  border-color: #7dd3fc;
+}
+
+.ms-quick-skills-inline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  flex: 1;
+}
+
+.ms-skill-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.36rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid rgba(96, 165, 250, 0.24);
+  background: rgba(11, 25, 54, 0.78);
+  color: #dbeafe;
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.ms-skill-filter-chip:hover {
+  border-color: #38bdf8;
+  color: #ffffff;
+  background: rgba(14, 165, 233, 0.2);
+}
+
+.ms-skill-filter-chip.is-verified .ms-skill-shield {
+  color: #34d399;
+}
+
+.ms-skill-filter-chip.is-active {
+  background: #38bdf8;
+  border-color: #7dd3fc;
+  color: #06213b;
+  font-weight: 800;
+}
+
+.ms-skill-filter-chip.is-active .ms-skill-shield {
+  color: #064e3b;
+}
+
+.ms-skill-chip-count {
+  font-size: 0.7rem;
+  opacity: 0.78;
+  font-variant-numeric: tabular-nums;
+}
+
+.ms-skill-drawer-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.42rem 0.78rem;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: rgba(14, 165, 233, 0.14);
+  color: #bae6fd;
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.ms-skill-drawer-btn:hover,
+.ms-skill-drawer-btn.is-open {
+  background: rgba(14, 165, 233, 0.26);
+  border-color: #7dd3fc;
+  color: #ffffff;
+}
+
+/* Collapsible Skill Directory Panel */
+.ms-skill-drawer {
+  padding: 0.9rem 1rem;
+  border-radius: 14px;
+  background: rgba(9, 20, 44, 0.86);
+  border: 1px solid rgba(96, 165, 250, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.ms-skill-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.ms-skill-scope-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem;
+  border-radius: 9px;
+  background: rgba(16, 34, 68, 0.9);
+  border: 1px solid rgba(96, 165, 250, 0.2);
+  gap: 0.18rem;
+}
+
+.ms-scope-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.28rem 0.65rem;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  color: #93c5fd;
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.ms-scope-btn.is-active {
+  background: rgba(56, 189, 248, 0.24);
+  color: #ffffff;
+}
+
+.ms-scope-btn--verified.is-active {
+  background: rgba(16, 185, 129, 0.24);
+  color: #6ee7b7;
+}
+
+.ms-skill-quick-find {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.32rem 0.65rem;
+  border-radius: 9px;
+  background: rgba(16, 34, 68, 0.88);
+  border: 1px solid rgba(96, 165, 250, 0.25);
+  color: #7dd3fc;
+  width: 215px;
+}
+
+.ms-skill-quick-find input {
+  border: none;
+  background: transparent;
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-family: inherit;
+  width: 100%;
+  outline: none;
+}
+
+.ms-skill-quick-find input::placeholder {
+  color: #93c5fd;
+  opacity: 0.65;
+}
+
+.ms-skill-quick-find button {
+  border: none;
+  background: transparent;
+  color: #bfdbfe;
+  cursor: pointer;
+  padding: 0;
+  display: inline-flex;
+}
+
+.ms-skills-wrap-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+}
+
+.ms-skills-empty-note {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #93c5fd;
+}
+
+/* Active Filters Summary Bar */
+.ms-active-filters-bar {
+  padding-top: 0.72rem;
+  border-top: 1px solid rgba(96, 165, 250, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.ms-active-filters-list {
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+  flex-wrap: wrap;
+}
+
+.ms-active-summary-text {
+  font-size: 0.79rem;
+  color: #93c5fd;
+  margin-right: 0.25rem;
+}
+
+.ms-active-summary-text strong {
+  color: #ffffff;
+}
+
+.ms-active-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.24rem 0.58rem;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  background: rgba(14, 165, 233, 0.18);
+  color: #e0f2fe;
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.ms-active-tag:hover {
+  background: rgba(14, 165, 233, 0.3);
+}
+
+.ms-reset-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.32rem 0.7rem;
+  border-radius: 9px;
+  border: 1px solid rgba(96, 165, 250, 0.28);
+  background: transparent;
+  color: #bfdbfe;
+  font-size: 0.76rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.ms-reset-btn:hover {
+  border-color: #7dd3fc;
+  color: #ffffff;
+  background: rgba(56, 189, 248, 0.14);
+}
+
+/* ── Mentor Cards Grid ────────────────────────────────────────────────────── */
+.ms-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.45rem;
+}
+
+/* ── Editorial Mentor Card with Crisp, Bright Background Stage ────────────── */
+.ms-card {
+  --card-accent: #38bdf8;
+  position: relative;
+  border-radius: 22px;
+  background: #102140;
+  border: 1px solid rgba(96, 165, 250, 0.24);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 14px 34px rgba(4, 12, 32, 0.42);
+  transition:
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.22s ease,
+    box-shadow 0.24s ease;
+}
+
+.ms-card:hover {
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--card-accent) 62%, #60a5fa);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 22px 46px rgba(4, 14, 40, 0.6),
+    0 0 0 1px color-mix(in srgb, var(--card-accent) 28%, transparent);
+}
+
+/* Visual Portrait / Cutout Stage — Bright & Crystal Clear Background */
+.ms-card-stage {
+  position: relative;
+  height: 232px;
+  background:
+    radial-gradient(
+      circle at 50% 82%,
+      color-mix(in srgb, var(--card-accent) 34%, rgba(56, 189, 248, 0.22)) 0%,
+      transparent 66%
+    ),
+    linear-gradient(145deg, #163366 0%, #10264f 52%, #0d1d3d 100%);
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  border-bottom: 1px solid rgba(96, 165, 250, 0.2);
+}
+
+/* Crisp Architectural Grid Pattern when no cover photo is set */
+.ms-card-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(125, 211, 252, 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(125, 211, 252, 0.09) 1px, transparent 1px);
+  background-size: 28px 28px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Mentor Chosen Cover Background — Sharp, Unblurred, Clearly Visible! */
+.ms-stage-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background-size: cover;
+  background-position: center;
+  opacity: 0.92;
+  transition: transform 0.35s ease;
+}
+
+.ms-card:hover .ms-stage-cover {
+  transform: scale(1.04);
+}
+
+/* Light directional scrim only so cover photo stays vibrant & visible */
+.ms-stage-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    180deg,
+    rgba(10, 23, 48, 0.14) 0%,
+    rgba(10, 23, 48, 0.1) 48%,
+    rgba(16, 33, 64, 0.78) 100%
+  );
+  pointer-events: none;
+}
+
+.ms-stage-glow {
+  position: absolute;
+  bottom: -22px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 240px;
+  height: 150px;
+  border-radius: 50%;
+  z-index: 1;
+  background: color-mix(in srgb, var(--card-accent) 34%, transparent);
+  filter: blur(40px);
+  opacity: 0.65;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.ms-card:hover .ms-stage-glow {
+  opacity: 0.9;
+}
+
+/* Top Floating Controls on Stage */
+.ms-stage-topbar {
+  position: absolute;
+  top: 0.85rem;
+  left: 0.9rem;
+  right: 0.9rem;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.ms-stage-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.68rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  backdrop-filter: blur(10px);
+}
+
+.ms-stage-badge--verified {
+  background: rgba(6, 78, 59, 0.84);
+  border: 1px solid rgba(52, 211, 153, 0.58);
+  color: #a7f3d0;
+}
+
+.ms-stage-badge--open {
+  background: rgba(12, 28, 58, 0.82);
+  border: 1px solid rgba(125, 211, 252, 0.4);
+  color: #f0f9ff;
+}
+
+.ms-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.85);
+}
+
+.ms-fav-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  border: 1px solid rgba(191, 219, 254, 0.32);
+  background: rgba(10, 23, 48, 0.74);
+  backdrop-filter: blur(10px);
+  color: #e0f2fe;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.ms-fav-btn:hover {
+  border-color: rgba(244, 63, 94, 0.7);
+  color: #fda4af;
+  background: rgba(244, 63, 94, 0.22);
+}
+
+.ms-fav-btn.is-active {
+  background: rgba(244, 63, 94, 0.28);
+  border-color: rgba(244, 63, 94, 0.7);
+  color: #fb7185;
+}
+
+/* Mentor Image Area */
+.ms-stage-media-link {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.ms-stage-cutout {
+  max-height: 218px;
+  max-width: 86%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  object-position: bottom center;
+  display: block;
+  filter: drop-shadow(0 14px 22px rgba(4, 10, 26, 0.65))
+    drop-shadow(0 0 18px color-mix(in srgb, var(--card-accent) 26%, transparent));
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ms-card:hover .ms-stage-cutout {
+  transform: scale(1.04) translateY(-2px);
+}
+
+.ms-stage-portrait-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.ms-stage-portrait {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  display: block;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ms-card:hover .ms-stage-portrait {
+  transform: scale(1.04);
+}
+
+.ms-stage-monogram {
+  width: 96px;
+  height: 96px;
+  margin: auto;
+  border-radius: 26px;
+  background: rgba(16, 38, 78, 0.92);
+  border: 1.5px solid color-mix(in srgb, var(--card-accent) 65%, #7dd3fc);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  font-weight: 800;
+}
+
+.ms-stage-fade {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 62px;
+  z-index: 3;
+  background: linear-gradient(
+    180deg,
+    rgba(16, 33, 64, 0) 0%,
+    rgba(16, 33, 64, 0.62) 60%,
+    #102140 100%
+  );
+  pointer-events: none;
+}
+
+/* Compact Story Pill */
+.ms-story-pill {
+  position: absolute;
+  bottom: 0.72rem;
+  left: 0.9rem;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36rem;
+  padding: 0.34rem 0.72rem;
+  border-radius: 999px;
+  background: rgba(11, 27, 56, 0.86);
+  border: 1px solid rgba(125, 211, 252, 0.38);
+  backdrop-filter: blur(10px);
+  color: #f0f9ff;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: all 0.18s ease;
+}
+
+.ms-story-pill:hover {
+  border-color: color-mix(in srgb, var(--card-accent) 80%, #ffffff);
+  background: rgba(14, 42, 86, 0.96);
+  color: #ffffff;
+}
+
+.ms-story-pill .ms-story-arrow {
+  color: #38bdf8;
+  transition: transform 0.18s ease;
+}
+
+.ms-story-pill:hover .ms-story-arrow {
+  transform: translateX(2px);
+}
+
+/* Card Body */
+.ms-card-body {
+  padding: 1.1rem 1.3rem 1.3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.88rem;
+  flex: 1;
+}
+
+.ms-identity-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+}
+
+.ms-name {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+
+.ms-name-link {
+  color: #ffffff;
+  text-decoration: none;
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 0.16s ease;
+}
+
+.ms-name-link:hover {
+  color: #7dd3fc;
+}
+
+.ms-role {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #7dd3fc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ms-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.18rem;
+  font-size: 0.78rem;
+  color: #bfdbfe;
+  flex-wrap: wrap;
+}
+
+.ms-rating-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: #fbbf24;
+}
+
+.ms-rating-pill strong {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.ms-review-cnt {
+  color: #93c5fd;
+  font-weight: 500;
+}
+
+.ms-meta-sep {
+  color: #60a5fa;
+  opacity: 0.55;
+}
+
+.ms-exp-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  color: #bfdbfe;
+}
+
+/* Bio */
+.ms-bio {
+  margin: 0;
+  font-size: 0.84rem;
+  color: #cbd5e1;
+  line-height: 1.55;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.6em;
+}
+
+/* Skills Chips on Card */
+.ms-skills-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.38rem;
+}
+
+.ms-skill-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 8px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  font-family: inherit;
+  background: rgba(11, 25, 54, 0.85);
+  border: 1px solid rgba(96, 165, 250, 0.22);
+  color: #dbeafe;
+  text-decoration: none;
+}
+
+.ms-skill-chip--verified {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(52, 211, 153, 0.42);
+  color: #6ee7b7;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.ms-skill-chip--verified:hover {
+  background: rgba(16, 185, 129, 0.26);
+  border-color: #6ee7b7;
+  color: #ffffff;
+}
+
+.ms-skill-chip--more {
+  color: #7dd3fc;
+  border-color: rgba(56, 189, 248, 0.34);
+}
+
+/* Pricing Box */
+.ms-pricing-box {
+  margin-top: auto;
+  padding: 0.74rem 0.92rem;
+  border-radius: 13px;
+  background: rgba(9, 20, 44, 0.72);
+  border: 1px solid rgba(96, 165, 250, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+}
+
+.ms-price-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+}
+
+.ms-price-label {
+  color: #93c5fd;
+  font-weight: 500;
+}
+
+.ms-price-val {
+  color: #ffffff;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.ms-price-val--accent {
+  color: #38bdf8;
+}
+
+/* Action Row */
+.ms-action-row {
+  display: flex;
+  gap: 0.55rem;
+}
+
+.ms-btn-primary {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42rem;
+  padding: 0.68rem 0.9rem;
+  border-radius: 12px;
+  border: none;
+  background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 60%, #22d3ee 100%);
+  color: #ffffff;
+  font-size: 0.84rem;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(14, 165, 233, 0.34);
+  transition: filter 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.ms-btn-primary:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(14, 165, 233, 0.45);
+}
+
+.ms-btn-secondary {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.66rem 0.85rem;
+  border-radius: 12px;
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  background: rgba(14, 165, 233, 0.14);
+  color: #e0f2fe;
+  font-size: 0.83rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.ms-btn-secondary:hover {
+  border-color: #7dd3fc;
+  background: rgba(14, 165, 233, 0.24);
+  color: #ffffff;
+}
+
+/* ── Loading & Empty States ───────────────────────────────────────────────── */
+.ms-state-box {
+  border-radius: 20px;
+  padding: 3.5rem 2rem;
+  background: rgba(16, 34, 68, 0.85);
+  border: 1px solid rgba(96, 165, 250, 0.24);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.8rem;
+}
+
+.ms-state-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.34);
+  color: #7dd3fc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ms-state-box h3 {
+  margin: 0;
+  font-size: 1.18rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.ms-state-box p {
+  margin: 0;
+  color: #bfdbfe;
+  max-width: 46ch;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.ms-state-reset-btn {
+  flex: 0 0 auto;
+  padding: 0.62rem 1.2rem;
+  margin-top: 0.3rem;
+}
+
+/* ── Responsive ───────────────────────────────────────────────────────────── */
+@media (max-width: 1180px) {
+  .ms-hero-grid {
+    grid-template-columns: 1fr auto;
+    row-gap: 1.25rem;
+  }
+
+  .ms-orbit-stage {
+    grid-column: 1 / -1;
+    order: 3;
+    max-width: 560px;
+  }
+}
+
+@media (max-width: 1120px) {
+  .ms-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .ms-page {
+    padding: 0 0 3rem;
+  }
+
+  .ms-hero-banner {
+    padding: 4.85rem 0 2.5rem;
+  }
+
+  .ms-hero-inner,
+  .ms-filter-container {
+    padding: 0 1rem;
+  }
+
+  .ms-container {
+    padding: 1.2rem 1rem 0;
+    gap: 1.2rem;
+  }
+
+  .ms-hero-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .ms-hero-right {
+    align-items: flex-start;
+  }
+
+  .ms-hero-stats {
+    justify-content: flex-start;
+  }
+
+  .ms-orbit-stage {
+    display: none;
+  }
+
+  .ms-filter-panel {
+    padding: 1rem;
+  }
+
+  .ms-toolbar-controls {
+    min-width: 100%;
+    justify-content: stretch;
+  }
+
+  .ms-search-box {
+    max-width: none;
+  }
+
+  .ms-sort-select,
+  .ms-domain-select-wrap,
+  .ms-domain-select,
+  .ms-skill-quick-find {
+    width: 100%;
+  }
+
+  .ms-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ms-card-stage {
+    height: 215px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ms-orbit-ring--outer,
+  .ms-orbit-ring--inner,
+  .ms-orbit-core,
+  .ms-orbit-card,
+  .ms-float-tag {
+    animation: none !important;
+  }
+}

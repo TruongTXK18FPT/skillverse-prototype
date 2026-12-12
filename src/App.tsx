@@ -37,12 +37,10 @@ import CareerChatPage from "./pages/navbar/CareerChatPage";
 import CareerChatLanding from "./pages/navbar/CareerChatLanding";
 import ExpertChatPage from "./pages/navbar/ExpertChatPage";
 import Gamification from "./pages/navbar/Gamification";
-// import PortfolioPage from './pages/navbar/PortfolioPage';  // OLD - Backup
-import TacticalDossierPortfolio from "./components/portfolio-hud/TacticalDossierPortfolio"; // NEW - Mothership Theme
+import TacticalDossierPortfolio from "./components/portfolio-hud/TacticalDossierPortfolio";
 import DossierCreatePortfolioPage from "./components/portfolio-hud/DossierCreatePortfolioPage";
-// import CVPage from './pages/navbar/CV';  // OLD - Backup
-import DataCompilerPreview from "./components/portfolio-hud/DataCompilerPreview"; // NEW - Mothership Theme
-import CVBuilderPage from "./pages/portfolio/CVBuilderPage"; // CV Builder for manual editing
+import DataCompilerPreview from "./components/portfolio-hud/DataCompilerPreview";
+import CVBuilderPage from "./pages/portfolio/CVBuilderPage";
 import ElevatorLoginPage from "./pages/auth/ElevatorLoginPage";
 import ElevatorPersonalRegisterPage from "./pages/auth/ElevatorPersonalRegisterPage";
 import ElevatorBusinessRegisterPage from "./pages/auth/ElevatorBusinessRegisterPage";
@@ -68,6 +66,8 @@ import HelpCenter from "./pages/footer/HelpCenter";
 import BusinessPage from "./pages/main/BusinessPage";
 // Mentor pages - organized in /pages/mentor/
 import MentorDashboard from "./pages/mentor/MentorDashboard";
+import MentorBrandPage from "./pages/mentor/MentorBrandPage";
+import MentorBrandStudio from "./pages/mentor/MentorBrandStudio";
 import SkillVerificationDetailPage from "./pages/mentor/SkillVerificationDetailPage";
 import StudentSkillVerificationPage from "./pages/student/StudentSkillVerificationPage";
 import AllBadgesPage from "./pages/mentor/AllBadgesPage";
@@ -251,6 +251,7 @@ const AppContents = () => {
               }
             />
             <Route path="/mentorship" element={<MentorshipPage />} />
+            <Route path="/mentors/:slug" element={<MentorBrandPage />} />
             <Route
               path="/mentors/:mentorId/verified-skills/:skillName"
               element={<SkillVerificationDetailPage />}
@@ -313,13 +314,10 @@ const AppContents = () => {
               path="/gamification/meowl-adventure"
               element={<MeowlAdventure />}
             />
-            {/* <Route path="/portfolio" element={<PortfolioPage />} /> */}{" "}
-            {/* BACKUP - Old Portfolio */}
             <Route
               path="/portfolio"
               element={<TacticalDossierPortfolio />}
-            />{" "}
-            {/* ACTIVE - Mothership Theme */}
+            />
             <Route
               path="/portfolio/create"
               element={<DossierCreatePortfolioPage />}
@@ -328,8 +326,6 @@ const AppContents = () => {
               path="/portfolio/:slug"
               element={<TacticalDossierPortfolio />}
             />
-            {/* <Route path="/cv" element={<CVPage />} /> */}{" "}
-            {/* BACKUP - Old CV Page */}
             <Route
               path="/cv"
               element={
@@ -559,6 +555,16 @@ const AppContents = () => {
                 </MentorRoute>
               }
             />
+            <Route
+              path="/mentor/brand-studio"
+              element={
+                <MentorRoute>
+                  <MentorNoticeProvider>
+                    <MentorBrandStudio />
+                  </MentorNoticeProvider>
+                </MentorRoute>
+              }
+            />
             {/* Course Builder Routes */}
             <Route
               path="/mentor/courses/create"
@@ -714,6 +720,7 @@ const fullScreenRoutes = new Set<string>([
 // Routes that only hide footer (keep header visible)
 const hideFooterOnlyRoutes = new Set<string>([
   "/dashboard",
+  "/mentorship",
   "/choose-role",
   "/chatbot",
   "/chatbot/general",
@@ -813,6 +820,11 @@ const isMentorRoute = (pathname: string) => {
   return pathname === "/mentor" || pathname.startsWith("/mentor/");
 };
 
+// Check if path is public mentor personal brand page (/mentors/:slug)
+const isMentorBrandRoute = (pathname: string) => {
+  return /^\/mentors\/[^/]+$/.test(pathname);
+};
+
 // Check if path is job detail route
 const isJobDetailRoute = (pathname: string) => {
   return (
@@ -845,6 +857,7 @@ const FooterVisibilityWrapper = () => {
     isCourseLearningRoute(location.pathname) ||
     isAdminRoute(location.pathname) ||
     isMentorRoute(location.pathname) ||
+    isMentorBrandRoute(location.pathname) ||
     isCertificateRoute(location.pathname) ||
     isAssignmentRoute(location.pathname) ||
     isQuizAttemptRoute(location.pathname) ||

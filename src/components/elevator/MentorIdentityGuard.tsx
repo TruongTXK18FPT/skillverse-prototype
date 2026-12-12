@@ -1,41 +1,148 @@
-import React from 'react';
-import { useAuth } from '../../context/AuthContext';
-import MissingCccdModal from './MissingCccdModal';
-import { useLocation } from 'react-router-dom';
+import React, { useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
+import { getMyMentorProfile } from "../../services/mentorProfileService";
+import MissingCccdModal from "./MissingCccdModal";
+import MentorBrandOnboardingModal from "./MentorBrandOnboardingModal";
+
+const BRAND_REMIND_KEY = "sv_mentor_brand_onboarding_dismissed";
 
 const MentorIdentityGuard: React.FC = () => {
-  const { user, isAuthenticated, logout, checkAuth } = useAuth();
+  const { user, isAuthenticated, logout, updateUser } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
 
-  // Don't show modal on these routes to avoid blocking registration/login flows
-  const publicRoutes = ['/login', '/register', '/verify-otp'];
-  const isPublicRoute = publicRoutes.some(route => location.pathname.startsWith(route));
+  const checkedUserIdRef = useRef<number | null>(null);
+  const [dismissedThisSession, setDismissedThisSession] = useState<boolean>(
+    () => sessionStorage.getItem(BRAND_REMIND_KEY) === "1",
+  );
 
-  if (!isAuthenticated || !user || isPublicRoute) {
+  // Don't show onboarding/verification modals on auth routes
+  const publicRoutes = ["/login", "/register", "/verify-otp"];
+  const isPublicRoute = publicRoutes.some((route) =>
+    location.pathname.startsWith(route),
+  );
+
+  const isMentor = Boolean(
+    user &&
+      (Array.isArray(user.roles)
+        ? user.roles.includes("MENTOR")
+        : user.roles === "MENTOR" || user.primaryRole === "MENTOR"),
+  );
+
+  // Reset guard tracking when user switches or logs out
+  useEffect(() => {
+    if (!user?.id) {
+      checkedUserIdRef.current = null;
+      sessionStorage.removeItem(BRAND_REMIND_KEY);
+      setDismissedThisSession(false);
+    }
+  }, [user?.id]);
+
+  // Only fetch MentorProfile if session is missing identityVerified or brandSetupCompleted
+  useEffect(() => {
+    if (!isAuthenticated || !user || !isMentor || isPublicRoute) {
+      return;
+    }
+    const missingFlags =
+      typeof user.identityVerified !== "boolean" ||
+      typeof user.brandSetupCompleted !== "boolean";
+    if (!missingFlags || checkedUserIdRef.current === user.id) {
+      return;
+    }
+
+    checkedUserIdRef.current = user.id;
+    let cancelled = false;
+
+    getMyMentorProfile()
+      .then((profile) => {
+        if (cancelled) return;
+        const verified = Boolean(profile.identityVerified);
+        const brandDone = Boolean(profile.brandSetupCompleted);
+        if (
+          user.identityVerified !== verified ||
+          user.brandSetupCompleted !== brandDone
+        ) {
+          updateUser({
+            identityVerified: verified,
+            brandSetupCompleted: brandDone,
+          });
+        }
+      })
+      .catch(() => {
+        // Keep current auth state on transient error
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    isAuthenticated,
+    user,
+    isMentor,
+    isPublicRoute,
+    updateUser,
+  ]);
+
+  if (!isAuthenticated || !user || isPublicRoute || !isMentor) {
     return null;
   }
 
-  // Check if user is a mentor and has NOT verified identity
-  const isMentor = Array.isArray(user.roles) ? user.roles.includes('MENTOR') : user.roles === 'MENTOR';
-  const needsIdentityVerification = isMentor && user.identityVerified === false;
+  const needsIdentityVerification = user.identityVerified === false;
+  const isAlreadyInBrandStudio = location.pathname.startsWith(
+    "/mentor/brand-studio",
+  );
 
-  const handleSuccess = async () => {
-    // Refresh auth state to get updated identityVerified flag
-    await checkAuth();
-    // In a real app, the token would be updated by the backend, or we force relogin
-    // For now, checkAuth will re-fetch /api/users/me and update the state
+  // Step 2 after CCCD approved: prompt Mentor to build their Personal Brand Landing Page
+  const needsBrandOnboarding =
+    user.identityVerified === true &&
+    user.brandSetupCompleted === false &&
+    !isAlreadyInBrandStudio &&
+    !dismissedThisSession;
+
+  const handleCccdSuccess = async () => {
+    try {
+      const profile = await getMyMentorProfile();
+      updateUser({
+        identityVerified: Boolean(profile.identityVerified),
+        brandSetupCompleted: Boolean(profile.brandSetupCompleted),
+      });
+    } catch {
+      // Fallback: keep current state
+    }
   };
 
   const handleLogout = () => {
+    sessionStorage.removeItem(BRAND_REMIND_KEY);
     logout();
   };
 
+  const handleStartBrandSetup = () => {
+    setDismissedThisSession(true);
+    sessionStorage.setItem(BRAND_REMIND_KEY, "1");
+    navigate("/mentor/brand-studio");
+  };
+
+  const handleRemindLater = () => {
+    setDismissedThisSession(true);
+    sessionStorage.setItem(BRAND_REMIND_KEY, "1");
+  };
+
   return (
-    <MissingCccdModal 
-      isOpen={needsIdentityVerification} 
-      onSuccess={handleSuccess} 
-      onLogout={handleLogout} 
-    />
+    <>
+      <MissingCccdModal
+        isOpen={needsIdentityVerification}
+        onSuccess={handleCccdSuccess}
+        onLogout={handleLogout}
+      />
+
+      <MentorBrandOnboardingModal
+        isOpen={needsBrandOnboarding}
+        mentorName={user.fullName}
+        onStartSetup={handleStartBrandSetup}
+        onRemindLater={handleRemindLater}
+      />
+    </>
   );
 };
 

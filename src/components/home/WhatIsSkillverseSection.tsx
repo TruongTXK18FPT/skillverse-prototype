@@ -59,7 +59,7 @@ const WhatIsSkillverseSection: React.FC = () => {
           </div>
 
           <h2 id="what-is-sv-heading" className="what-is-sv-title">
-            <span className="what-is-sv-title-neon">SKILLVERSE</span> LÀ GÌ?
+            <span className="what-is-sv-title-neon">SkillVerse</span> là gì?
           </h2>
 
           <p className="what-is-sv-tagline-en">

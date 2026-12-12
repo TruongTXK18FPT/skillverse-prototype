@@ -52,6 +52,7 @@ export interface UserDto {
   authProvider: string; // 'LOCAL' or 'GOOGLE'
   googleLinked: boolean; // Whether user has linked Google account
   identityVerified?: boolean; // Whether mentor identity is verified
+  brandSetupCompleted?: boolean; // Whether mentor completed Personal Brand page setup
 }
 
 // Google Auth Request DTO

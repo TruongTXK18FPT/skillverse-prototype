@@ -1,14 +1,24 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
+import { Link } from "react-router-dom";
 import {
-  X,
-  Wallet,
-  CheckCircle,
+  AlertCircle,
+  ArrowLeft,
+  ArrowRight,
+  Briefcase,
+  Calendar,
+  Check,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  Lock,
-  Target,
+  Clock,
   Layers,
-  Briefcase,
+  Lock,
+  Moon,
+  Sun,
+  Sunset,
+  Target,
+  Wallet,
+  X,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import walletService from "../../services/walletService";
@@ -23,8 +33,11 @@ import journeyService from "../../services/journeyService";
 import { JourneySummaryResponse } from "../../types/Journey";
 import { mentorEligibilityService } from "../../services/mentorEligibilityService";
 import type { MentorTeachingEligibilityResponse } from "../../types/mentorEligibility";
-import { getEligibilityDisplayInfo, getMissingSkillsText } from "../../utils/mentorEligibilityHelper";
-import "./uplink-styles.css";
+import {
+  getEligibilityDisplayInfo,
+  getMissingSkillsText,
+} from "../../utils/mentorEligibilityHelper";
+import "./BookingModal.css";
 
 interface JourneyContext {
   journeyId?: number;
@@ -42,6 +55,8 @@ interface BookingModalProps {
   onClose: () => void;
   mentorId: string;
   mentorName: string;
+  mentorAvatar?: string;
+  mentorTitle?: string;
   hourlyRate: number; // VND
   roadmapMentoringPrice?: number; // VND
   journeyContext?: JourneyContext;
@@ -51,9 +66,117 @@ interface BookableSlot {
   id: string;
   startTime: Date;
   endTime: Date;
-  /** Original VN timezone string from backend (e.g. "2026-03-27T02:00:00.000+07:00") — used for reliable timezone-safe serialization */
+  /** Original VN timezone string from backend — used for reliable timezone-safe serialization */
   startTimeRaw: string;
   endTimeRaw: string;
+}
+
+function getStartOfDay(d: Date): Date {
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+}
+
+function isSameDay(a: Date, b: Date): boolean {
+  return (
+    a.getDate() === b.getDate() &&
+    a.getMonth() === b.getMonth() &&
+    a.getFullYear() === b.getFullYear()
+  );
+}
+
+function getInitials(name: string): string {
+  const parts = (name || "M").trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0] || ""}${parts[parts.length - 1][0] || ""}`.toUpperCase();
+}
+
+function extractBookingErrorMessage(
+  error: any,
+  context: {
+    isRoadmapMentoring: boolean;
+    hasActiveMentorBooking?: boolean;
+  },
+): { title: string; message: string } {
+  const status = error?.response?.status;
+  const data = error?.response?.data;
+  const rawMessage =
+    (typeof data === "string" ? data : data?.message || data?.error || "") ||
+    error?.message ||
+    "";
+
+  const trimmed = String(rawMessage).trim();
+  const isGenericUnexpected =
+    !trimmed ||
+    /unexpected error/i.test(trimmed) ||
+    /internal server error/i.test(trimmed) ||
+    /request failed with status code/i.test(trimmed);
+
+  if (!isGenericUnexpected) {
+    // Map specific conflict/validation errors with clear headings
+    if (
+      /đã có.*booking|đã có lịch đồng hành|already.*booking/i.test(trimmed)
+    ) {
+      return {
+        title: "Lộ trình đã có Mentor đồng hành",
+        message: trimmed,
+      };
+    }
+    if (/trùng giờ|overlap|conflict/i.test(trimmed)) {
+      return {
+        title: "Khung giờ bị trùng lịch",
+        message: trimmed,
+      };
+    }
+    if (/không đủ|số dư|insufficient/i.test(trimmed)) {
+      return {
+        title: "Số dư ví không đủ",
+        message: trimmed,
+      };
+    }
+    return {
+      title: "Không thể hoàn tất đặt lịch",
+      message: trimmed,
+    };
+  }
+
+  if (context.isRoadmapMentoring && context.hasActiveMentorBooking) {
+    return {
+      title: "Lộ trình đã có Mentor đồng hành",
+      message:
+        "Lộ trình này hiện đã có lịch đồng hành đang hoạt động. Bạn không thể đặt thêm Mentor khác cho cùng lộ trình này.",
+    };
+  }
+
+  if (status === 409) {
+    return {
+      title: "Lịch đặt bị xung đột",
+      message: context.isRoadmapMentoring
+        ? "Lộ trình này đã có lịch đồng hành đang hoạt động hoặc mentor chưa mở gói đồng hành."
+        : "Khung giờ này đã có người đặt hoặc trùng với lịch hẹn khác của bạn. Vui lòng chọn khung giờ khác.",
+    };
+  }
+
+  if (status === 400) {
+    return {
+      title: "Thông tin đặt lịch chưa hợp lệ",
+      message:
+        "Vui lòng kiểm tra lại hành trình, khung giờ hoặc tải lại trang để cập nhật học phí mới nhất của Mentor.",
+    };
+  }
+
+  if (status === 401 || status === 403) {
+    return {
+      title: "Phiên đăng nhập không hợp lệ",
+      message:
+        "Tài khoản của bạn không có quyền thực hiện thao tác này hoặc phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+    };
+  }
+
+  return {
+    title: "Không thể hoàn tất đặt lịch",
+    message: context.isRoadmapMentoring
+      ? "Không thể tạo gói đồng hành cho lộ trình này (có thể lộ trình đã có lịch đồng hành đang hoạt động hoặc chưa đủ điều kiện). Vui lòng kiểm tra lại và thử lại."
+      : "Hệ thống chưa thể xác nhận khung giờ này lúc này. Vui lòng kiểm tra lại lịch trống hoặc số dư ví và thử lại.",
+  };
 }
 
 const BookingModal: React.FC<BookingModalProps> = ({
@@ -61,6 +184,8 @@ const BookingModal: React.FC<BookingModalProps> = ({
   onClose,
   mentorId,
   mentorName,
+  mentorAvatar,
+  mentorTitle,
   hourlyRate,
   roadmapMentoringPrice,
   journeyContext,
@@ -69,8 +194,7 @@ const BookingModal: React.FC<BookingModalProps> = ({
   const isRoadmapMentoring =
     journeyContext?.bookingType === "ROADMAP_MENTORING";
 
-  // Determine initial step
-  const getInitialStep = () => {
+  const getInitialStep = (): "journey" | "schedule" | "payment" => {
     if (isRoadmapMentoring) {
       return journeyContext?.journeyId ? "payment" : "journey";
     }
@@ -80,7 +204,12 @@ const BookingModal: React.FC<BookingModalProps> = ({
   const [step, setStep] = useState<"journey" | "schedule" | "payment">(
     getInitialStep(),
   );
-  const [selectedDate, setSelectedDate] = useState<Date>(new Date());
+  const [selectedDate, setSelectedDate] = useState<Date>(() =>
+    getStartOfDay(new Date()),
+  );
+  const [calendarStartDate, setCalendarStartDate] = useState<Date>(() =>
+    getStartOfDay(new Date()),
+  );
   const [selectedSlot, setSelectedSlot] = useState<BookableSlot | null>(null);
   const [availableSlots, setAvailableSlots] = useState<BookableSlot[]>([]);
   const [loadingSlots, setLoadingSlots] = useState(false);
@@ -90,7 +219,7 @@ const BookingModal: React.FC<BookingModalProps> = ({
     useState(false);
   const { toast, showSuccess, showError, showWarning, hideToast } =
     usePaymentToast();
-  const [bookedSlots, setBookedSlots] = useState<Set<string>>(new Set()); // Set of slot IDs that are booked
+  const [bookedSlots, setBookedSlots] = useState<Set<string>>(new Set());
 
   // Journey selection state
   const [userJourneys, setUserJourneys] = useState<JourneySummaryResponse[]>(
@@ -104,9 +233,22 @@ const BookingModal: React.FC<BookingModalProps> = ({
     useState<MentorTeachingEligibilityResponse | null>(null);
   const [eligibilityLoading, setEligibilityLoading] = useState(false);
   const [eligibilityError, setEligibilityError] = useState<string | null>(null);
+  const [modalError, setModalError] = useState<{
+    title: string;
+    message: string;
+  } | null>(null);
+  const bodyRef = useRef<HTMLDivElement | null>(null);
 
-  // Calendar state
-  const [calendarStartDate, setCalendarStartDate] = useState(new Date());
+  const reportModalError = (title: string, message: string, withToast = true) => {
+    setModalError({ title, message });
+    setCloseModalOnToastDismiss(false);
+    if (bodyRef.current) {
+      bodyRef.current.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    if (withToast) {
+      showError(title, message);
+    }
+  };
 
   const selectedJourney = userJourneys.find((j) => j.id === selectedJourneyId);
   const effectiveEligibilityJourneyId =
@@ -120,49 +262,58 @@ const BookingModal: React.FC<BookingModalProps> = ({
       ? roadmapMentoringPrice
       : hourlyRate;
 
+  const isInsufficientBalance =
+    walletBalance !== null && walletBalance < priceVND;
+  const shortfallVND =
+    walletBalance !== null ? Math.max(0, priceVND - walletBalance) : 0;
+
   const getJourneySkills = (journey: JourneySummaryResponse): string[] => {
     const skills = [
       journey.skillName,
       ...(Array.isArray(journey.skills) ? journey.skills : []),
     ].filter((skill): skill is string => Boolean(skill?.trim()));
-
     return Array.from(new Set(skills.map((skill) => skill.trim()))).slice(0, 6);
   };
 
-  const getJourneyProgressClass = (progress?: number): string => {
-    const normalized = Math.min(Math.max(progress || 0, 0), 100);
-    if (normalized >= 100) return "booking-journey-card__progressfill--100";
-    if (normalized >= 75) return "booking-journey-card__progressfill--75";
-    if (normalized >= 50) return "booking-journey-card__progressfill--50";
-    if (normalized >= 25) return "booking-journey-card__progressfill--25";
-    return "booking-journey-card__progressfill--10";
-  };
+  // Close with Escape key
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !isProcessing) {
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, isProcessing, onClose]);
 
   useEffect(() => {
     if (isOpen) {
+      const today = getStartOfDay(new Date());
       setStep(getInitialStep());
+      setSelectedDate(today);
+      setCalendarStartDate(today);
       setSelectedSlot(null);
       setSelectedJourneyId(null);
       setEligibility(null);
       setEligibilityError(null);
-      // Payment always WALLET - no PayOS option
+      setModalError(null);
       setCloseModalOnToastDismiss(false);
       fetchWalletBalance();
       if (!isRoadmapMentoring) {
-        fetchAvailableSlots();
+        fetchAvailableSlots(true);
       } else if (!journeyContext?.journeyId) {
         fetchActiveJourneys();
       }
-      // Lock scroll
-      document.body.classList.add("uplink-scroll-lock");
+      document.body.classList.add("ms-scroll-lock");
     } else {
-      // Unlock scroll
-      document.body.classList.remove("uplink-scroll-lock");
+      document.body.classList.remove("ms-scroll-lock");
     }
     return () => {
-      document.body.classList.remove("uplink-scroll-lock");
+      document.body.classList.remove("ms-scroll-lock");
     };
-  }, [isOpen, mentorId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, mentorId, journeyContext?.bookingType, journeyContext?.journeyId]);
 
   useEffect(() => {
     const shouldCheck =
@@ -196,7 +347,8 @@ const BookingModal: React.FC<BookingModalProps> = ({
         if (!cancelled) {
           setEligibility(null);
           setEligibilityError(
-            error?.response?.data?.message || "Khong the kiem tra dieu kien mentor.",
+            error?.response?.data?.message ||
+              "Không thể kiểm tra mức độ phù hợp của mentor lúc này.",
           );
         }
       })
@@ -231,8 +383,6 @@ const BookingModal: React.FC<BookingModalProps> = ({
     setLoadingJourneys(true);
     try {
       const journeys = await journeyService.getActiveJourneys();
-      // Lọc các hành trình đã hoàn thành hoặc có sẵn roadmap?
-      // Tuỳ logic, ở đây lấy tất cả active.
       setUserJourneys(journeys);
     } catch (error) {
       console.error("Failed to fetch active journeys", error);
@@ -241,10 +391,9 @@ const BookingModal: React.FC<BookingModalProps> = ({
     }
   };
 
-  const fetchAvailableSlots = async () => {
+  const fetchAvailableSlots = async (autoJumpToFirstFreeDay = false) => {
     setLoadingSlots(true);
     try {
-      // Fetch slots for next 30 days
       const from = new Date().toISOString();
       const to = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
       const [rawSlots, activeBookings] = await Promise.all([
@@ -252,11 +401,8 @@ const BookingModal: React.FC<BookingModalProps> = ({
         getMentorActiveBookings(Number(mentorId), from, to),
       ]);
 
-      // Build a set of booked slot IDs from active bookings
-      // A slot is booked if it overlaps with a booking's time range
       const booked = new Set<string>();
       activeBookings.forEach((booking) => {
-        // Treat as VN wall-clock time — append +07:00 so JS displays correctly in VN
         const bStartStr =
           booking.startTime.endsWith("Z") ||
           booking.startTime.includes("+07:00")
@@ -269,7 +415,6 @@ const BookingModal: React.FC<BookingModalProps> = ({
         const bStart = new Date(bStartStr);
         const bEnd = new Date(bEndStr);
 
-        // Mark all hourly chunks within the booking range as booked
         const totalHours = Math.floor(
           (bEnd.getTime() - bStart.getTime()) / (60 * 60 * 1000),
         );
@@ -280,15 +425,9 @@ const BookingModal: React.FC<BookingModalProps> = ({
       });
       setBookedSlots(booked);
 
-      // Process slots: Split into 1-hour chunks
-      // Backend stores times in VN timezone (+07:00). Handle both old (UTC/Z) and new (VN offset) formats.
       const processed: BookableSlot[] = [];
+      const now = new Date();
       rawSlots.forEach((slot) => {
-        // If already has Z (old UTC data), keep as-is. If has +07:00 (new VN data), keep as-is.
-        // No longer append 'Z' blindly — it breaks VN-offset strings.
-        // Backend returns LocalDateTime without timezone (e.g. "2026-03-26T09:00:00").
-        // We treat these as VN wall-clock time. Append +07:00 so JavaScript parses
-        // them as UTC+7, which displays correctly in the VN browser.
         const startStr =
           slot.startTime.endsWith("Z") || slot.startTime.includes("+07:00")
             ? slot.startTime
@@ -300,23 +439,21 @@ const BookingModal: React.FC<BookingModalProps> = ({
 
         const start = new Date(startStr);
         const end = new Date(endStr);
-        const durationMs = end.getTime() - start.getTime();
-        const hours = Math.floor(durationMs / (1000 * 60 * 60));
+        const hours = Math.floor(
+          (end.getTime() - start.getTime()) / (1000 * 60 * 60),
+        );
 
         for (let i = 0; i < hours; i++) {
-          // Calculate slot boundaries by adding i hours to the raw start/end strings
           const slotStartMs = start.getTime() + i * 60 * 60 * 1000;
           const slotEndMs = slotStartMs + 60 * 60 * 1000;
           const slotStart = new Date(slotStartMs);
           const slotEnd = new Date(slotEndMs);
 
-          // Only add if it's in the future
-          if (slotStart > new Date()) {
+          if (slotStart > now) {
             processed.push({
               id: `${slot.id}_${i}`,
               startTime: slotStart,
               endTime: slotEnd,
-              // Preserve raw VN string for safe serialization (timezone-independent)
               startTimeRaw: slot.startTime,
               endTimeRaw: slot.endTime,
             });
@@ -324,9 +461,26 @@ const BookingModal: React.FC<BookingModalProps> = ({
         }
       });
 
-      // Sort by time
       processed.sort((a, b) => a.startTime.getTime() - b.startTime.getTime());
       setAvailableSlots(processed);
+
+      // Automatically jump to the earliest date with a free slot so user never stares at an empty day!
+      if (autoJumpToFirstFreeDay) {
+        const firstFree = processed.find(
+          (s) => !booked.has(`booked-${s.startTime.getTime()}`),
+        );
+        if (firstFree) {
+          const freeDay = getStartOfDay(firstFree.startTime);
+          setSelectedDate(freeDay);
+          const today = getStartOfDay(new Date());
+          const diffDays = Math.floor(
+            (freeDay.getTime() - today.getTime()) / (24 * 60 * 60 * 1000),
+          );
+          if (diffDays >= 7) {
+            setCalendarStartDate(freeDay);
+          }
+        }
+      }
     } catch (error) {
       console.error("Failed to fetch slots", error);
     } finally {
@@ -334,79 +488,132 @@ const BookingModal: React.FC<BookingModalProps> = ({
     }
   };
 
-  const getDaysArray = () => {
-    const days = [];
+  const days = useMemo(() => {
+    const arr: Date[] = [];
     for (let i = 0; i < 7; i++) {
       const d = new Date(calendarStartDate);
       d.setDate(d.getDate() + i);
-      days.push(d);
+      arr.push(d);
     }
-    return days;
-  };
+    return arr;
+  }, [calendarStartDate]);
+
+  const todayStart = useMemo(() => getStartOfDay(new Date()), []);
+  const canGoPrevWeek = calendarStartDate.getTime() > todayStart.getTime();
 
   const handlePrevWeek = () => {
-    const newDate = new Date(calendarStartDate);
-    newDate.setDate(newDate.getDate() - 7);
-    if (newDate >= new Date()) {
-      setCalendarStartDate(newDate);
+    const prev = new Date(calendarStartDate);
+    prev.setDate(prev.getDate() - 7);
+    if (prev.getTime() >= todayStart.getTime()) {
+      setCalendarStartDate(prev);
     } else {
-      setCalendarStartDate(new Date());
+      setCalendarStartDate(todayStart);
     }
   };
 
   const handleNextWeek = () => {
-    const newDate = new Date(calendarStartDate);
-    newDate.setDate(newDate.getDate() + 7);
-    setCalendarStartDate(newDate);
+    const next = new Date(calendarStartDate);
+    next.setDate(next.getDate() + 7);
+    setCalendarStartDate(next);
   };
 
-  const getSlotsForDate = (date: Date) => {
-    return availableSlots.filter(
+  const getFreeCountForDate = (date: Date) =>
+    availableSlots.filter(
       (slot) =>
-        slot.startTime.getDate() === date.getDate() &&
-        slot.startTime.getMonth() === date.getMonth() &&
-        slot.startTime.getFullYear() === date.getFullYear(),
+        isSameDay(slot.startTime, date) &&
+        !bookedSlots.has(`booked-${slot.startTime.getTime()}`),
+    ).length;
+
+  const currentSlots = useMemo(
+    () => availableSlots.filter((slot) => isSameDay(slot.startTime, selectedDate)),
+    [availableSlots, selectedDate],
+  );
+
+  // Earliest available date across the next 30 days (for 1-click jump if chosen day is empty)
+  const nextAvailableDate = useMemo(() => {
+    const first = availableSlots.find(
+      (s) => !bookedSlots.has(`booked-${s.startTime.getTime()}`),
     );
-  };
+    return first ? getStartOfDay(first.startTime) : null;
+  }, [availableSlots, bookedSlots]);
+
+  // Group slots into Sáng (<12h), Chiều (12h-18h), Tối (>=18h)
+  const groupedSlots = useMemo(() => {
+    const morning: BookableSlot[] = [];
+    const afternoon: BookableSlot[] = [];
+    const evening: BookableSlot[] = [];
+    currentSlots.forEach((slot) => {
+      const hour = slot.startTime.getHours();
+      if (hour < 12) morning.push(slot);
+      else if (hour < 18) afternoon.push(slot);
+      else evening.push(slot);
+    });
+    return [
+      { id: "morning", label: "Buổi sáng", icon: Sun, slots: morning },
+      { id: "afternoon", label: "Buổi chiều", icon: Sunset, slots: afternoon },
+      { id: "evening", label: "Buổi tối", icon: Moon, slots: evening },
+    ].filter((g) => g.slots.length > 0);
+  }, [currentSlots]);
+
+  const formatTimeRange = (start: Date, end: Date) =>
+    `${start.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })} – ${end.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}`;
 
   const handleScheduleConfirm = () => {
     if (!selectedSlot) {
       setCloseModalOnToastDismiss(false);
+      setModalError({
+        title: "Chưa chọn khung giờ",
+        message: "Vui lòng chọn một khung giờ còn trống trước khi tiếp tục.",
+      });
       showWarning(
         "Chưa chọn khung giờ",
-        "Vui lòng chọn một khung giờ trước khi tiếp tục.",
+        "Vui lòng chọn một khung giờ phù hợp trước khi tiếp tục.",
       );
       return;
     }
+    setModalError(null);
     setStep("payment");
   };
 
   const handlePayment = async () => {
+    setModalError(null);
+
     if (String(user?.id) === mentorId) {
-      setCloseModalOnToastDismiss(false);
-      showError(
+      reportModalError(
         "Không thể tự đặt lịch",
         "Bạn không thể đặt lịch mentorship với chính tài khoản của mình.",
       );
       return;
     }
 
-    if (walletBalance === null) {
-      setCloseModalOnToastDismiss(false);
-      showError("Lỗi", "Không thể tải thông tin ví.");
+    if (isRoadmapMentoring && selectedJourney?.hasActiveMentorBooking) {
+      reportModalError(
+        "Lộ trình đã có Mentor đồng hành",
+        "Lộ trình này hiện đã có lịch đồng hành đang hoạt động. Bạn không thể đặt thêm Mentor khác cho cùng lộ trình này.",
+      );
       return;
     }
+
+    if (walletBalance === null) {
+      reportModalError(
+        "Không thể tải thông tin ví",
+        "Không thể đọc số dư ví SkillVerse lúc này. Vui lòng thử lại sau giây lát.",
+      );
+      return;
+    }
+
     if (walletBalance < priceVND) {
-      setCloseModalOnToastDismiss(false);
-      showError("Số dư không đủ", "Vui lòng nạp thêm tiền vào ví.");
+      reportModalError(
+        "Số dư ví chưa đủ",
+        `Bạn cần nạp thêm ${shortfallVND.toLocaleString("vi-VN")} đ vào ví SkillVerse để hoàn tất đặt lịch.`,
+      );
       return;
     }
 
     if (eligibilityBlocking) {
-      setCloseModalOnToastDismiss(false);
-      showError(
-        "Mentor chua du dieu kien",
-        "Mentor dang thieu verified skill bat buoc cho node/roadmap nay.",
+      reportModalError(
+        "Mentor chưa đủ điều kiện",
+        "Mentor hiện thiếu kỹ năng đã xác thực bắt buộc cho lộ trình/node này.",
       );
       return;
     }
@@ -416,23 +623,14 @@ const BookingModal: React.FC<BookingModalProps> = ({
     try {
       if (!isRoadmapMentoring && !selectedSlot) return;
 
-      // Build the booking start time string.
-      // We parse the raw slot start time and add 'idx' hours to it.
-      // Handle day/month rollover when hour crosses midnight.
-      // The block index is extracted from the slot id: `${slot.id}_${i}` → parse i from id suffix.
       const buildSlotTimeStr = (rawSlotStr: string, slotId: string): string => {
-        // Accept both formats:
-        //   "2026-03-27T02:00:00"         (LocalDateTime, no TZ — assume VN)
-        //   "2026-03-27T02:00:00.000+07:00" (with ms and TZ)
         const m = rawSlotStr.match(
           /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{3}))?(?:([+-]\d{2}:\d{2}))?$/,
         );
         if (!m) throw new Error("Invalid raw slot time: " + rawSlotStr);
         const [, year, month, day, hour, minute, second] = m;
 
-        // Extract chunk index from slot id: "slot-id_0", "slot-id_7", etc.
         const idx = parseInt(slotId.split("_").pop() ?? "0", 10);
-
         let h = parseInt(hour, 10) + idx;
         let d = parseInt(day, 10);
         let mo = parseInt(month, 10);
@@ -441,7 +639,6 @@ const BookingModal: React.FC<BookingModalProps> = ({
         if (h >= 24) {
           h -= 24;
           d += 1;
-          // Handle month overflow (simplified)
           const daysInMonth = new Date(y, mo, 0).getDate();
           if (d > daysInMonth) {
             d = 1;
@@ -454,22 +651,17 @@ const BookingModal: React.FC<BookingModalProps> = ({
         }
 
         const pad = (n: number) => String(n).padStart(2, "0");
-        // Always output LocalDateTime format with .000+07:00 for the backend
         return `${y}-${pad(mo)}-${pad(d)}T${pad(h)}:${minute}:${second}.000+07:00`;
       };
 
       const startTimeStr = isRoadmapMentoring
         ? (() => {
-            // Use current VN time + 5 minutes to safely pass the future-time guard.
-            // Backend skips this check for ROADMAP_MENTORING, but a future value avoids
-            // any race-condition edge case when the check is present.
             const future = new Date(Date.now() + 5 * 60 * 1000);
-            const vnOffset = "+07:00";
             const vnTime = new Date(future.getTime() + 7 * 60 * 60 * 1000);
             const pad = (n: number) => String(n).padStart(2, "0");
             return (
               `${vnTime.getUTCFullYear()}-${pad(vnTime.getUTCMonth() + 1)}-${pad(vnTime.getUTCDate())}` +
-              `T${pad(vnTime.getUTCHours())}:${pad(vnTime.getUTCMinutes())}:00.000${vnOffset}`
+              `T${pad(vnTime.getUTCHours())}:${pad(vnTime.getUTCMinutes())}:00.000+07:00`
             );
           })()
         : buildSlotTimeStr(selectedSlot!.startTimeRaw, selectedSlot!.id);
@@ -500,36 +692,33 @@ const BookingModal: React.FC<BookingModalProps> = ({
       };
 
       const booking = await createBookingWithWallet(bookingPayload);
-
       const link = booking.meetingLink;
+
       setCloseModalOnToastDismiss(true);
-      // Refresh slots so the newly booked slot shows as booked
-      fetchAvailableSlots();
+      if (!isRoadmapMentoring) {
+        fetchAvailableSlots(false);
+      }
       showSuccess(
         "Đặt lịch thành công!",
         link
-          ? `Bạn đã đặt lịch với ${mentorName}. Phòng họp đã sẵn sàng.`
-          : `Bạn đã đặt lịch với ${mentorName}. Link phòng họp đang tạo...`,
+          ? `Bạn đã đặt lịch cùng ${mentorName}. Phòng họp trực tuyến đã sẵn sàng.`
+          : `Bạn đã đặt lịch cùng ${mentorName}. Lịch hẹn đã được ghi nhận trong mục Lịch của tôi.`,
         {
-          text: "Đóng",
+          text: "Hoàn tất",
           onClick: handleToastDismiss,
         },
         true,
       );
     } catch (error: any) {
       console.error(error);
-      setCloseModalOnToastDismiss(false);
-      showError(
-        "Đặt lịch thất bại",
-        error.response?.data?.message || "Có lỗi xảy ra khi đặt lịch.",
-      );
+      const parsed = extractBookingErrorMessage(error, {
+        isRoadmapMentoring,
+        hasActiveMentorBooking: selectedJourney?.hasActiveMentorBooking,
+      });
+      reportModalError(parsed.title, parsed.message, true);
     } finally {
       setIsProcessing(false);
     }
-  };
-
-  const formatTimeRange = (start: Date, end: Date) => {
-    return `${start.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })} - ${end.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}`;
   };
 
   const handleToastDismiss = () => {
@@ -541,313 +730,527 @@ const BookingModal: React.FC<BookingModalProps> = ({
 
   if (!isOpen) return null;
 
-  const days = getDaysArray();
-  const currentSlots = getSlotsForDate(selectedDate);
+  const serviceBadgeText = isRoadmapMentoring
+    ? "Gói Đồng hành Lộ trình"
+    : journeyContext?.bookingType === "JOURNEY_MENTORING"
+      ? "Buổi Kick-off Hành trình"
+      : "Cố vấn 1:1 · 60 phút";
+
+  const stepOneLabel = isRoadmapMentoring ? "Chọn hành trình" : "Chọn thời gian";
+  const showTwoSteps = !(isRoadmapMentoring && journeyContext?.journeyId);
+  const monthLabel = calendarStartDate.toLocaleDateString("vi-VN", {
+    month: "long",
+    year: "numeric",
+  });
 
   return (
-    <div className="uplink-modal-overlay" onClick={onClose}>
-      <div
-        className="uplink-chat-window booking-variant"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="uplink-chat-header">
-          <div>
-            <p className="chat-protocol-label">MENTOR_BOOKING_PROTOCOL</p>
-            <h3 className="uplink-chat-name">
-              {step === "schedule"
-                ? journeyContext?.bookingType === "JOURNEY_MENTORING"
-                  ? "Đặt lịch buổi kick-off"
-                  : "Đặt lịch hẹn"
-                : isRoadmapMentoring
-                  ? "Thanh toán Gói Roadmap"
-                  : "Thanh toán bằng ví"}
-            </h3>
-          </div>
-          <button className="uplink-close-btn" onClick={onClose}>
-            <X size={20} />
-          </button>
-        </div>
+    <div
+      className="bm-overlay"
+      onClick={() => !isProcessing && onClose()}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="bm-modal-title"
+    >
+      <div className="bm-dialog" onClick={(e) => e.stopPropagation()}>
+        {/* Header with Mentor Identity & Stepper */}
+        <div className="bm-header">
+          <div className="bm-header-top">
+            <div className="bm-mentor-summary">
+              {mentorAvatar ? (
+                <img
+                  src={mentorAvatar}
+                  alt={mentorName}
+                  className="bm-mentor-avatar"
+                />
+              ) : (
+                <div className="bm-mentor-monogram" aria-hidden="true">
+                  {getInitials(mentorName)}
+                </div>
+              )}
 
-        <div className="uplink-chat-messages booking-flow-shell">
-          {step === "journey" ? (
-            <div className="booking-form">
-              <div className="booking-panel">
-                <label className="booking-label">
-                  Chọn Hành Trình Đồng Hành
-                </label>
-                <p className="booking-sub-label">
-                  Journey Mentoring yêu cầu bạn gắn với một hành trình hiện tại.
-                  Mentor sẽ theo sát và cập nhật Roadmap cho hành trình này.
-                </p>
-
-                {loadingJourneys ? (
-                  <div className="booking-state-message">
-                    Đang tải danh sách hành trình...
-                  </div>
-                ) : userJourneys.length === 0 ? (
-                  <div className="booking-state-message booking-state-empty">
-                    Bạn chưa có hành trình nào đang hoạt động. Vui lòng tạo hành
-                    trình trước khi đặt lịch Roadmap.
-                  </div>
-                ) : (
-                  <div className="booking-journey-list">
-                    {userJourneys.map((journey) => {
-                      const journeySkills = getJourneySkills(journey);
-                      return (
-                        <button
-                          type="button"
-                          key={journey.id}
-                          onClick={() => setSelectedJourneyId(journey.id)}
-                          className={`booking-journey-card ${selectedJourneyId === journey.id ? "active" : ""}`}
-                        >
-                          <div className="booking-journey-card__header">
-                            <div>
-                              <strong className="booking-journey-card__title">
-                                {journey.domain || journey.type || "Hành trình"}
-                              </strong>
-                              <span className="booking-journey-card__goal">
-                                {journey.goal}
-                              </span>
-                            </div>
-                            <span className="booking-journey-card__progress">
-                              {journey.progressPercentage}%
-                            </span>
-                          </div>
-
-                          <div className="booking-journey-card__meta">
-                            {journey.industry && (
-                              <span>
-                                <Layers size={12} />
-                                {journey.industry}
-                              </span>
-                            )}
-                            {journey.jobRole && (
-                              <span>
-                                <Briefcase size={12} />
-                                {journey.jobRole}
-                              </span>
-                            )}
-                            {journey.currentLevel && (
-                              <span>
-                                <Target size={12} />
-                                Level: {journey.currentLevel}
-                              </span>
-                            )}
-                          </div>
-
-                          {journeySkills.length > 0 && (
-                            <div className="booking-journey-card__skills">
-                              {journeySkills.map((skill) => (
-                                <span
-                                  key={`${journey.id}-${skill}`}
-                                  className="booking-journey-skill-chip"
-                                >
-                                  {skill}
-                                </span>
-                              ))}
-                            </div>
-                          )}
-
-                          <div className="booking-journey-card__progressbar">
-                            <span
-                              className={`booking-journey-card__progressfill ${getJourneyProgressClass(journey.progressPercentage)}`}
-                            />
-                          </div>
-
-                          {journey.hasActiveMentorBooking && (
-                            <span className="booking-journey-card__notice">
-                              Hành trình này đang có mentor booking
-                            </span>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
+              <div className="bm-mentor-info">
+                <span className="bm-service-pill">
+                  {isRoadmapMentoring ? (
+                    <Target size={11} aria-hidden="true" />
+                  ) : (
+                    <Calendar size={11} aria-hidden="true" />
+                  )}
+                  <span>{serviceBadgeText}</span>
+                </span>
+                <h3 id="bm-modal-title" className="bm-title">
+                  Đặt lịch cùng {mentorName}
+                </h3>
+                {mentorTitle && <p className="bm-subtitle">{mentorTitle}</p>}
               </div>
             </div>
+
+            <button
+              type="button"
+              className="bm-close-btn"
+              onClick={onClose}
+              disabled={isProcessing}
+              aria-label="Đóng cửa sổ đặt lịch"
+            >
+              <X size={18} />
+            </button>
+          </div>
+
+          {showTwoSteps && (
+            <div className="bm-stepper" aria-label="Tiến trình đặt lịch">
+              <div
+                className={`bm-step-item ${
+                  step === "payment" ? "is-done" : "is-active"
+                }`}
+              >
+                <span className="bm-step-num">
+                  {step === "payment" ? <Check size={12} /> : "1"}
+                </span>
+                <span>{stepOneLabel}</span>
+              </div>
+
+              <div
+                className={`bm-step-line ${step === "payment" ? "is-done" : ""}`}
+              />
+
+              <div
+                className={`bm-step-item ${step === "payment" ? "is-active" : ""}`}
+              >
+                <span className="bm-step-num">2</span>
+                <span>Xác nhận &amp; Thanh toán</span>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Modal Body */}
+        <div className="bm-body" ref={bodyRef}>
+          {modalError && (
+            <div className="bm-error-banner" role="alert">
+              <AlertCircle size={18} className="bm-error-banner-icon" />
+              <div className="bm-error-banner-body">
+                <strong>{modalError.title}</strong>
+                <p>{modalError.message}</p>
+              </div>
+              <button
+                type="button"
+                className="bm-error-banner-close"
+                onClick={() => setModalError(null)}
+                aria-label="Đóng thông báo lỗi"
+              >
+                <X size={15} />
+              </button>
+            </div>
+          )}
+
+          {step === "journey" ? (
+            <div className="bm-section">
+              <h4 className="bm-section-title">
+                <Target size={16} />
+                Chọn hành trình bạn muốn Mentor đồng hành
+              </h4>
+              <p className="bm-section-hint">
+                Mentor sẽ theo sát tiến độ, đánh giá bài tập và đồng hành xuyên
+                suốt lộ trình bạn chọn bên dưới.
+              </p>
+
+              {loadingJourneys ? (
+                <div className="bm-empty-box">
+                  Đang tải danh sách hành trình của bạn...
+                </div>
+              ) : userJourneys.length === 0 ? (
+                <div className="bm-empty-box">
+                  <strong>Bạn chưa có hành trình đang hoạt động</strong>
+                  <span>
+                    Hãy tạo một lộ trình học tập trước khi đăng ký gói Đồng hành
+                    lộ trình cùng Mentor.
+                  </span>
+                </div>
+              ) : (
+                <div className="bm-journey-list">
+                  {userJourneys.map((journey) => {
+                    const journeySkills = getJourneySkills(journey);
+                    const isSelected = selectedJourneyId === journey.id;
+                    const progress = Math.min(
+                      Math.max(journey.progressPercentage || 0, 0),
+                      100,
+                    );
+                    return (
+                      <button
+                        type="button"
+                        key={journey.id}
+                        onClick={() => {
+                          if (journey.hasActiveMentorBooking) {
+                            setSelectedJourneyId(null);
+                            reportModalError(
+                              "Lộ trình này đã có Mentor đồng hành",
+                              `Hành trình "${journey.domain || journey.type || "đã chọn"}" hiện đang có lịch đồng hành hoạt động nên không thể đặt trùng thêm Mentor khác. Hãy chọn một hành trình khác hoặc hoàn tất/hủy lịch hiện tại.`,
+                              false,
+                            );
+                            return;
+                          }
+                          setModalError(null);
+                          setSelectedJourneyId(journey.id);
+                        }}
+                        className={`bm-journey-card ${isSelected ? "is-selected" : ""} ${journey.hasActiveMentorBooking ? "is-blocked" : ""}`}
+                      >
+                        <div className="bm-journey-head">
+                          <div>
+                            <h5 className="bm-journey-title">
+                              {journey.domain || journey.type || "Hành trình học tập"}
+                            </h5>
+                            {journey.goal && (
+                              <p className="bm-journey-goal">{journey.goal}</p>
+                            )}
+                          </div>
+                          <div className="bm-journey-right">
+                            <span className="bm-journey-pct">{progress}%</span>
+                            {isSelected && (
+                              <CheckCircle2 size={18} color="#38bdf8" />
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="bm-journey-meta">
+                          {journey.industry && (
+                            <span>
+                              <Layers size={12} />
+                              {journey.industry}
+                            </span>
+                          )}
+                          {journey.jobRole && (
+                            <span>
+                              <Briefcase size={12} />
+                              {journey.jobRole}
+                            </span>
+                          )}
+                          {journey.currentLevel && (
+                            <span>
+                              <Target size={12} />
+                              Cấp độ: {journey.currentLevel}
+                            </span>
+                          )}
+                        </div>
+
+                        {journeySkills.length > 0 && (
+                          <div className="bm-journey-skills">
+                            {journeySkills.map((skill) => (
+                              <span
+                                key={`${journey.id}-${skill}`}
+                                className="bm-journey-skill"
+                              >
+                                {skill}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+
+                        <div className="bm-journey-bar">
+                          <span
+                            className="bm-journey-bar-fill"
+                            style={{ width: `${Math.max(progress, 6)}%` }}
+                          />
+                        </div>
+
+                        {journey.hasActiveMentorBooking && (
+                          <span className="bm-journey-notice">
+                            <AlertCircle size={13} />
+                            <span>
+                              Đã có Mentor đồng hành — Không thể đặt trùng
+                            </span>
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           ) : step === "schedule" ? (
-            <div className="booking-form">
-              <div className="booking-panel booking-panel-day-picker">
-                <div className="booking-panel-header">
-                  <label className="booking-label">Chọn ngày</label>
-                  <div className="booking-panel-controls">
+            <>
+              {/* Day Picker */}
+              <div className="bm-section">
+                <div className="bm-section-head">
+                  <h4 className="bm-section-title">
+                    <Calendar size={15} />
+                    Chọn ngày phù hợp
+                  </h4>
+                  <div className="bm-week-nav">
+                    <span className="bm-month-label">{monthLabel}</span>
                     <button
+                      type="button"
+                      className="bm-icon-btn"
                       onClick={handlePrevWeek}
-                      className="uplink-icon-btn"
+                      disabled={!canGoPrevWeek}
+                      aria-label="Tuần trước"
                     >
-                      <ChevronLeft size={16} />
+                      <ChevronLeft size={15} />
                     </button>
                     <button
+                      type="button"
+                      className="bm-icon-btn"
                       onClick={handleNextWeek}
-                      className="uplink-icon-btn"
+                      aria-label="Tuần sau"
                     >
-                      <ChevronRight size={16} />
+                      <ChevronRight size={15} />
                     </button>
                   </div>
                 </div>
 
-                <div className="date-picker-strip">
-                  {days.map((date, index) => {
-                    const isSelected =
-                      date.getDate() === selectedDate.getDate() &&
-                      date.getMonth() === selectedDate.getMonth();
-                    const isToday =
-                      date.getDate() === new Date().getDate() &&
-                      date.getMonth() === new Date().getMonth();
+                <div className="bm-days-grid">
+                  {days.map((date) => {
+                    const isSelected = isSameDay(date, selectedDate);
+                    const isToday = isSameDay(date, todayStart);
+                    const freeCount = getFreeCountForDate(date);
                     return (
-                      <div
-                        key={index}
-                        onClick={() => setSelectedDate(date)}
-                        className={`date-capsule ${isSelected ? "active" : ""}`}
+                      <button
+                        type="button"
+                        key={date.toISOString()}
+                        onClick={() => {
+                          setSelectedDate(date);
+                          setSelectedSlot(null);
+                        }}
+                        className={`bm-day-card ${isSelected ? "is-active" : ""} ${freeCount === 0 && !loadingSlots ? "is-empty" : ""}`}
                       >
-                        <span className="date-capsule-day">
-                          {date.toLocaleDateString("vi-VN", {
-                            weekday: "short",
-                          })}
+                        <span className="bm-day-weekday">
+                          {isToday
+                            ? "H.nay"
+                            : date.toLocaleDateString("vi-VN", {
+                                weekday: "short",
+                              })}
                         </span>
-                        <span className="date-capsule-num">
-                          {date.getDate()}
+                        <span className="bm-day-num">{date.getDate()}</span>
+                        <span
+                          className={`bm-day-availability ${freeCount > 0 ? "has-slots" : ""}`}
+                        >
+                          {freeCount > 0 ? (
+                            <>
+                              <span className="bm-day-dot" />
+                              <span>{freeCount} giờ</span>
+                            </>
+                          ) : (
+                            <span>—</span>
+                          )}
                         </span>
-                        {isToday && (
-                          <span className="is-today-label">Hôm nay</span>
-                        )}
-                      </div>
+                      </button>
                     );
                   })}
                 </div>
               </div>
 
-              <div className="booking-panel booking-panel-slots">
-                <label className="booking-label">
-                  {journeyContext?.bookingType === "JOURNEY_MENTORING"
-                    ? `Giờ rảnh cho buổi kick-off — ${selectedDate.toLocaleDateString("vi-VN")}`
-                    : `Giờ rảnh ngày ${selectedDate.toLocaleDateString("vi-VN")}`}
-                </label>
+              {/* Time Slots Picker */}
+              <div className="bm-section">
+                <div className="bm-section-head">
+                  <h4 className="bm-section-title">
+                    <Clock size={15} />
+                    Khung giờ ngày{" "}
+                    {selectedDate.toLocaleDateString("vi-VN", {
+                      weekday: "long",
+                      day: "2-digit",
+                      month: "2-digit",
+                    })}
+                  </h4>
+                </div>
+
+                <div className="bm-slot-legend">
+                  <span className="bm-legend-item">
+                    <span className="bm-legend-swatch bm-legend-swatch--free" />
+                    Còn trống
+                  </span>
+                  <span className="bm-legend-item">
+                    <span className="bm-legend-swatch bm-legend-swatch--selected" />
+                    Đang chọn
+                  </span>
+                  <span className="bm-legend-item">
+                    <span className="bm-legend-swatch bm-legend-swatch--booked" />
+                    Đã đặt
+                  </span>
+                </div>
 
                 {loadingSlots ? (
-                  <div className="booking-state-message">Đang tải lịch...</div>
-                ) : currentSlots.length === 0 ? (
-                  <div className="booking-state-message booking-state-empty">
-                    Không có lịch rảnh trong ngày này.
+                  <div className="bm-empty-box">
+                    Đang tải lịch rảnh của {mentorName}...
+                  </div>
+                ) : groupedSlots.length === 0 ? (
+                  <div className="bm-empty-box">
+                    <span>
+                      Mentor chưa có khung giờ trống trong ngày này.
+                    </span>
+                    {nextAvailableDate &&
+                      !isSameDay(nextAvailableDate, selectedDate) && (
+                        <button
+                          type="button"
+                          className="bm-jump-btn"
+                          onClick={() => {
+                            setSelectedDate(nextAvailableDate);
+                            setCalendarStartDate(nextAvailableDate);
+                          }}
+                        >
+                          Chuyển đến ngày trống gần nhất (
+                          {nextAvailableDate.toLocaleDateString("vi-VN")})
+                        </button>
+                      )}
                   </div>
                 ) : (
-                  <div className="slots-grid booking-slots-grid">
-                    {currentSlots.map((slot) => {
-                      const isBooked = bookedSlots.has(
-                        `booked-${slot.startTime.getTime()}`,
-                      );
+                  <div className="bm-period-groups">
+                    {groupedSlots.map((group) => {
+                      const PeriodIcon = group.icon;
                       return (
-                        <div
-                          key={slot.id}
-                          onClick={() => !isBooked && setSelectedSlot(slot)}
-                          className={`booking-slot-chip ${selectedSlot?.id === slot.id ? "active" : ""} ${isBooked ? "booked" : ""}`}
-                        >
-                          {isBooked && <Lock size={12} />}
-                          {formatTimeRange(slot.startTime, slot.endTime)}
-                          {isBooked && (
-                            <span className="booked-label">Đã đặt</span>
-                          )}
+                        <div key={group.id} className="bm-period-block">
+                          <span className="bm-period-label">
+                            <PeriodIcon size={13} aria-hidden="true" />
+                            {group.label}
+                          </span>
+                          <div className="bm-slots-grid">
+                            {group.slots.map((slot) => {
+                              const isBooked = bookedSlots.has(
+                                `booked-${slot.startTime.getTime()}`,
+                              );
+                              const isSelected = selectedSlot?.id === slot.id;
+                              return (
+                                <button
+                                  type="button"
+                                  key={slot.id}
+                                  disabled={isBooked}
+                                  onClick={() => setSelectedSlot(slot)}
+                                  className={`bm-slot-btn ${isSelected ? "is-selected" : ""} ${isBooked ? "is-booked" : ""}`}
+                                >
+                                  {isBooked && <Lock size={12} />}
+                                  <span>
+                                    {formatTimeRange(
+                                      slot.startTime,
+                                      slot.endTime,
+                                    )}
+                                  </span>
+                                  {isBooked && (
+                                    <span className="bm-slot-tag">Đã đặt</span>
+                                  )}
+                                </button>
+                              );
+                            })}
+                          </div>
                         </div>
                       );
                     })}
                   </div>
                 )}
               </div>
-
-              <div className="price-summary booking-price-summary">
-                <div className="booking-price-row">
-                  <span>Đơn giá:</span>
-                  <span>{priceVND.toLocaleString("vi-VN")} VND/giờ</span>
-                </div>
-              </div>
-            </div>
+            </>
           ) : (
-            <div className="payment-options">
-              <div className="order-summary booking-order-summary">
-                <div className="booking-order-row">
-                  <span>Dịch vụ:</span>
-                  <span>
-                    {isRoadmapMentoring
-                      ? `Gói đồng hành Journey với ${mentorName}`
-                      : journeyContext?.bookingType === "JOURNEY_MENTORING"
-                        ? `Mentor đồng hành Journey với ${mentorName}`
-                        : `Mentorship 1:1 với ${mentorName}`}
-                  </span>
-                </div>
-                {isRoadmapMentoring &&
-                  (selectedJourneyId || journeyContext?.journeyId) && (
-                    <div className="booking-order-row">
-                      <span>Hành trình:</span>
+            /* Step 2: Confirmation & Wallet Payment */
+            <>
+              <div className="bm-section">
+                <h4 className="bm-section-title">Tóm tắt lịch hẹn</h4>
+                <div className="bm-receipt-card">
+                  <div className="bm-receipt-row">
+                    <span>Mentor</span>
+                    <strong>{mentorName}</strong>
+                  </div>
+                  <div className="bm-receipt-row">
+                    <span>Dịch vụ</span>
+                    <span>
+                      {isRoadmapMentoring
+                        ? "Gói Đồng hành Lộ trình"
+                        : journeyContext?.bookingType === "JOURNEY_MENTORING"
+                          ? "Buổi Kick-off Hành trình"
+                          : "Cố vấn 1:1 trực tuyến (60 phút)"}
+                    </span>
+                  </div>
+
+                  {isRoadmapMentoring &&
+                    (selectedJourneyId || journeyContext?.journeyId) && (
+                      <div className="bm-receipt-row">
+                        <span>Hành trình</span>
+                        <span>
+                          {selectedJourney?.domain || "Hành trình đã chọn"}
+                        </span>
+                      </div>
+                    )}
+
+                  {isRoadmapMentoring && selectedJourney && (
+                    <div className="bm-receipt-row">
+                      <span>Kỹ năng trọng tâm</span>
                       <span>
-                        {selectedJourneyId
-                          ? selectedJourney?.domain || "Đã chọn"
-                          : "Hành trình hiện tại"}
+                        {getJourneySkills(selectedJourney).join(", ") ||
+                          selectedJourney.skillName ||
+                          "Theo lộ trình"}
                       </span>
                     </div>
                   )}
-                {isRoadmapMentoring && selectedJourney && (
-                  <div className="booking-order-detail">
-                    <span>Skill:</span>
-                    <span>
-                      {getJourneySkills(selectedJourney).join(", ") ||
-                        selectedJourney.skillName ||
-                        "Chưa có skill cụ thể"}
-                    </span>
+
+                  {!isRoadmapMentoring && selectedSlot && (
+                    <div className="bm-receipt-row">
+                      <span>Thời gian</span>
+                      <strong>
+                        {selectedSlot.startTime.toLocaleDateString("vi-VN", {
+                          weekday: "short",
+                          day: "2-digit",
+                          month: "2-digit",
+                          year: "numeric",
+                        })}{" "}
+                        ·{" "}
+                        {formatTimeRange(
+                          selectedSlot.startTime,
+                          selectedSlot.endTime,
+                        )}
+                      </strong>
+                    </div>
+                  )}
+
+                  <div className="bm-receipt-row bm-receipt-total">
+                    <span>Tổng thanh toán</span>
+                    <strong>{priceVND.toLocaleString("vi-VN")} đ</strong>
                   </div>
-                )}
-                {!isRoadmapMentoring && (
-                  <div className="booking-order-row">
-                    <span>
-                      {journeyContext?.bookingType === "JOURNEY_MENTORING"
-                        ? "Buổi kick-off:"
-                        : "Thời gian:"}
-                    </span>
-                    <span>
-                      {selectedSlot
-                        ? `${selectedSlot.startTime.toLocaleDateString("vi-VN")} | ${formatTimeRange(selectedSlot.startTime, selectedSlot.endTime)}`
-                        : ""}
-                    </span>
-                  </div>
-                )}
-                <div className="booking-order-row booking-order-total">
-                  <span>Tổng cộng:</span>
-                  <span>{priceVND.toLocaleString("vi-VN")} VND</span>
                 </div>
               </div>
 
-              <h4 className="booking-method-heading">Thanh toán qua ví</h4>
-
               {(eligibilityLoading || eligibility || eligibilityError) && (
-                <div className="booking-order-summary">
-                  <div className="booking-order-row">
-                    <span>Mức độ phù hợp:</span>
+                <div
+                  className={`bm-eligibility-card ${eligibilityBlocking ? "is-blocked" : ""}`}
+                >
+                  <div className="bm-eligibility-head">
+                    <span>Mức độ phù hợp kỹ năng của Mentor</span>
                     <span>
                       {eligibilityLoading ? (
-                        <span style={{ color: '#94a3b8' }}>Đang kiểm tra...</span>
+                        <span style={{ color: "#94a3b8" }}>Đang kiểm tra...</span>
                       ) : eligibilityError ? (
-                        <span style={{ color: '#ef4444' }}>Lỗi kiểm tra</span>
+                        <span style={{ color: "#f87171" }}>Lỗi kiểm tra</span>
                       ) : eligibility ? (
-                        <span className={getEligibilityDisplayInfo(eligibility.summaryStatus).badgeClass} style={{ padding: 0, background: 'transparent', boxShadow: 'none' }}>
-                          {getEligibilityDisplayInfo(eligibility.summaryStatus).label} ({eligibility.overallMatchPercent}%)
-                        </span>
+                        <strong
+                          className={
+                            getEligibilityDisplayInfo(eligibility.summaryStatus)
+                              .badgeClass
+                          }
+                          style={{
+                            padding: 0,
+                            background: "transparent",
+                            boxShadow: "none",
+                          }}
+                        >
+                          {
+                            getEligibilityDisplayInfo(eligibility.summaryStatus)
+                              .label
+                          }{" "}
+                          ({eligibility.overallMatchPercent}%)
+                        </strong>
                       ) : null}
                     </span>
                   </div>
+
                   {eligibilityError && (
-                    <div className="booking-order-detail">
-                      <span style={{ color: '#ef4444' }}>Lưu ý:</span>
-                      <span style={{ color: '#ef4444' }}>{eligibilityError}</span>
-                    </div>
+                    <div style={{ color: "#fca5a5" }}>{eligibilityError}</div>
                   )}
+
                   {eligibility?.nodes?.slice(0, 3).map((node) => {
                     const missingText = getMissingSkillsText(node);
                     return (
-                      <div className="booking-order-detail" key={node.nodeId || node.title || node.status}>
-                        <span>{node.title || node.nodeId || "Node"}:</span>
+                      <div
+                        className="bm-eligibility-node"
+                        key={node.nodeId || node.title || node.status}
+                      >
+                        <span>{node.title || node.nodeId || "Chặng học"}</span>
                         <span>
                           {node.matchPercent}%
-                          {missingText ? ` | Thiếu: ${missingText}` : ""}
+                          {missingText ? ` · Thiếu: ${missingText}` : ""}
                         </span>
                       </div>
                     );
@@ -855,75 +1258,172 @@ const BookingModal: React.FC<BookingModalProps> = ({
                 </div>
               )}
 
-              <div className="payment-method-card selected">
-                <Wallet size={24} color="#22d3ee" />
-                <div className="payment-method-body">
-                  <div className="payment-method-title">Ví SkillVerse</div>
-                  <div className="payment-method-desc">
-                    Số dư:{" "}
-                    {walletBalance !== null
-                      ? walletBalance.toLocaleString("vi-VN") + " VND"
-                      : "Loading..."}
+              <div className="bm-section">
+                <h4 className="bm-section-title">Phương thức thanh toán</h4>
+                <div
+                  className={`bm-wallet-card ${isInsufficientBalance ? "is-insufficient" : ""}`}
+                >
+                  <div className="bm-wallet-top">
+                    <div className="bm-wallet-icon">
+                      <Wallet size={20} />
+                    </div>
+                    <div className="bm-wallet-meta">
+                      <div className="bm-wallet-name">Ví SkillVerse</div>
+                      <div className="bm-wallet-balance">
+                        Số dư hiện tại:{" "}
+                        <strong>
+                          {walletBalance !== null
+                            ? `${walletBalance.toLocaleString("vi-VN")} đ`
+                            : "Đang tải..."}
+                        </strong>
+                      </div>
+                    </div>
+                    {!isInsufficientBalance && walletBalance !== null && (
+                      <CheckCircle2 size={20} color="#34d399" />
+                    )}
                   </div>
-                </div>
-                <CheckCircle size={20} color="#22d3ee" />
-              </div>
 
-              <p className="booking-wallet-hint">
-                Nếu số dư chưa đủ, hãy nạp thêm tiền vào ví trước khi xác nhận.
-              </p>
-            </div>
+                  {walletBalance !== null && (
+                    <div className="bm-wallet-after">
+                      {isInsufficientBalance ? (
+                        <>
+                          <span className="bm-wallet-shortfall">
+                            <AlertCircle size={14} />
+                            Cần nạp thêm {shortfallVND.toLocaleString("vi-VN")} đ
+                          </span>
+                          <Link
+                            to="/my-wallet"
+                            className="bm-topup-link"
+                            onClick={onClose}
+                          >
+                            Nạp tiền ngay
+                            <ArrowRight size={13} />
+                          </Link>
+                        </>
+                      ) : (
+                        <>
+                          <span>Số dư dự kiến sau khi thanh toán</span>
+                          <strong>
+                            {(walletBalance - priceVND).toLocaleString("vi-VN")}{" "}
+                            đ
+                          </strong>
+                        </>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </>
           )}
         </div>
 
-        <div className="uplink-chat-input-area booking-footer-actions">
+        {/* Sticky Clear Action Footer */}
+        <div className="bm-footer">
           {step === "journey" ? (
-            <button
-              className="uplink-establish-btn booking-action-full"
-              onClick={() => {
-                if (!selectedJourneyId) {
-                  showWarning(
-                    "Chưa chọn hành trình",
-                    "Vui lòng chọn một hành trình để tiếp tục.",
-                  );
-                  return;
-                }
-                setStep("payment");
-              }}
-              disabled={!selectedJourneyId}
-            >
-              Tiếp tục
-            </button>
-          ) : step === "schedule" ? (
-            <button
-              className="uplink-establish-btn booking-action-full"
-              onClick={handleScheduleConfirm}
-            >
-              Tiếp tục
-            </button>
-          ) : (
-            <div className="booking-payment-actions">
-              {((isRoadmapMentoring && !journeyContext?.journeyId) ||
-                !isRoadmapMentoring) && (
+            <>
+              <div className="bm-footer-summary">
+                <span className="bm-footer-label">Gói đồng hành lộ trình</span>
+                <span className="bm-footer-value">
+                  {priceVND.toLocaleString("vi-VN")} đ
+                </span>
+              </div>
+              <div className="bm-footer-actions">
                 <button
-                  className="uplink-establish-btn booking-action-back"
-                  onClick={() =>
-                    setStep(isRoadmapMentoring ? "journey" : "schedule")
+                  type="button"
+                  className="bm-btn-primary"
+                  onClick={() => {
+                    if (!selectedJourneyId) {
+                      reportModalError(
+                        "Chưa chọn hành trình hợp lệ",
+                        "Vui lòng chọn một hành trình chưa có Mentor đồng hành để tiếp tục.",
+                        false,
+                      );
+                      return;
+                    }
+                    if (selectedJourney?.hasActiveMentorBooking) {
+                      reportModalError(
+                        "Lộ trình này đã có Mentor đồng hành",
+                        "Hành trình này hiện đã có lịch đồng hành hoạt động nên không thể đặt thêm.",
+                        false,
+                      );
+                      return;
+                    }
+                    setModalError(null);
+                    setStep("payment");
+                  }}
+                  disabled={
+                    !selectedJourneyId ||
+                    Boolean(selectedJourney?.hasActiveMentorBooking)
                   }
                 >
-                  Quay lại
+                  <span>Tiếp tục</span>
+                  <ArrowRight size={15} />
                 </button>
-              )}
-              <button
-                className={`uplink-establish-btn booking-action-pay ${isProcessing ? "booking-action-pay--processing" : ""}`}
-                onClick={handlePayment}
-                disabled={isProcessing || eligibilityLoading || Boolean(eligibilityBlocking)}
-              >
-                {isProcessing
-                  ? "Đang xử lý..."
-                  : `Thanh toán ví ${priceVND.toLocaleString("vi-VN")} đ`}
-              </button>
-            </div>
+              </div>
+            </>
+          ) : step === "schedule" ? (
+            <>
+              <div className="bm-footer-summary">
+                <span className="bm-footer-label">
+                  {selectedSlot
+                    ? `${selectedSlot.startTime.toLocaleDateString("vi-VN", {
+                        day: "2-digit",
+                        month: "2-digit",
+                      })} · ${formatTimeRange(selectedSlot.startTime, selectedSlot.endTime)}`
+                    : "Chưa chọn khung giờ"}
+                </span>
+                <span className="bm-footer-value">
+                  {priceVND.toLocaleString("vi-VN")} đ / 60 phút
+                </span>
+              </div>
+              <div className="bm-footer-actions">
+                <button
+                  type="button"
+                  className="bm-btn-primary"
+                  onClick={handleScheduleConfirm}
+                  disabled={!selectedSlot}
+                >
+                  <span>Tiếp tục</span>
+                  <ArrowRight size={15} />
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="bm-footer-actions" style={{ width: "100%" }}>
+                {showTwoSteps && (
+                  <button
+                    type="button"
+                    className="bm-btn-ghost"
+                    onClick={() => {
+                      setModalError(null);
+                      setStep(isRoadmapMentoring ? "journey" : "schedule");
+                    }}
+                    disabled={isProcessing}
+                  >
+                    <ArrowLeft size={15} />
+                    <span>Quay lại</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  className="bm-btn-primary"
+                  style={{ flex: 1 }}
+                  onClick={handlePayment}
+                  disabled={
+                    isProcessing ||
+                    eligibilityLoading ||
+                    Boolean(eligibilityBlocking) ||
+                    isInsufficientBalance
+                  }
+                >
+                  {isProcessing
+                    ? "Đang xác nhận đặt lịch..."
+                    : `Xác nhận & Thanh toán ${priceVND.toLocaleString("vi-VN")} đ`}
+                </button>
+              </div>
+            </>
           )}
         </div>
       </div>

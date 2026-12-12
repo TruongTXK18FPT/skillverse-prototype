@@ -26,6 +26,14 @@ export interface MentorProfile {
   updatedAt: string;
   preChatEnabled?: boolean;
   slug?: string;
+  identityVerified?: boolean;
+  brandSetupCompleted?: boolean;
+  brandPublished?: boolean;
+  cutoutImageUrl?: string;
+  studioPortraitUrl?: string;
+  coverBannerUrl?: string;
+  brandAccentColor?: string;
+  brandHeadline?: string;
 }
 
 export interface MentorProfileUpdateDTO {

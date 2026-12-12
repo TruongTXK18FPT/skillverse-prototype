@@ -179,7 +179,7 @@ const PremiumVaultSection = () => {
           id="premium-vault-heading"
           indexLabel="06"
           eyebrow="ĐẶC QUYỀN HỘI VIÊN AI"
-          titlePrefix="Mở Khóa Sức Mạnh"
+          titlePrefix="Mở khóa sức mạnh"
           titleHighlight="SkillVerse Premium"
           imageIconSrc={premiumLogo}
           imageIconAlt="Biểu tượng SkillVerse Premium"
@@ -204,7 +204,7 @@ const PremiumVaultSection = () => {
         >
           <div className="premium-vault-teaser-card">
             <p className="premium-vault-tease">
-              HÀNH TRÌNH BỨT TỐC SỰ NGHIỆP BẮT ĐẦU TẠI ĐÂY
+              Hành trình bứt tốc sự nghiệp bắt đầu tại đây
             </p>
             <p className="premium-vault-tease-sub">
               Chạm để mở khóa bảng giá đặc quyền SkillVerse Premium
@@ -300,7 +300,7 @@ const PremiumVaultSection = () => {
                       className={`premium-vault-cta ${isPopular ? "popular-cta" : ""}`}
                       to="/premium"
                     >
-                      <span>Kích Hoạt Gói Này</span>
+                      <span>Kích hoạt gói này</span>
                       <ChevronRight size={16} />
                     </Link>
                   </article>
