@@ -17,10 +17,20 @@ import { escapeHtmlText, sanitizeHtml } from "../../utils/sanitizeHtml";
 const SAFE_SIGNATURE_DATA_URL_RE =
   /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=\s]+$/i;
 
+function hasControlChars(value: string): boolean {
+  for (let i = 0; i < value.length; i += 1) {
+    const code = value.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function sanitizeSignatureImageUrl(url?: string | null): string | undefined {
   if (!url) return undefined;
   const trimmed = url.trim();
-  if (!trimmed || /[\u0000-\u001F\u007F]/.test(trimmed)) return undefined;
+  if (!trimmed || hasControlChars(trimmed)) return undefined;
   if (SAFE_SIGNATURE_DATA_URL_RE.test(trimmed)) {
     return trimmed;
   }

@@ -40,11 +40,21 @@ export const escapeHtmlText = (text?: string | null): string => {
     .replace(/'/g, '&#39;');
 };
 
+const hasControlCharacters = (value: string): boolean => {
+  for (let i = 0; i < value.length; i += 1) {
+    const code = value.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) {
+      return true;
+    }
+  }
+  return false;
+};
+
 export const sanitizeUrl = (url?: string | null): string | undefined => {
   if (!url) return undefined;
   const trimmed = url.trim();
   if (!trimmed) return undefined;
-  if (/[\u0000-\u001F\u007F]/.test(trimmed)) return undefined;
+  if (hasControlCharacters(trimmed)) return undefined;
 
   if (
     (trimmed.startsWith('/') && !trimmed.startsWith('//')) ||
