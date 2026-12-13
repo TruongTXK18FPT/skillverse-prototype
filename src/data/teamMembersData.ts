@@ -4,6 +4,8 @@ import nguyenHoangPhungPortrait from "../assets/member/nguyen-hoang-phung.png";
 import nguyenHoangPhungNoBg from "../assets/member/nguyen-hoang-phung-no-bg.png";
 import nguyenNgocMinhKhoaPortrait from "../assets/member/nguyen-ngoc-minh-khoa.png";
 import nguyenNgocMinhKhoaNoBg from "../assets/member/nguyen-ngoc-minh-khoa-no-bg.png";
+import tranPhamBachCatPortrait from "../assets/member/tran-pham-bach-cat.png";
+import tranPhamBachCatNoBg from "../assets/member/tran-pham-bach-cat-no-bg.png";
 
 import skillverseLogo from "../assets/brand/skillverse.png";
 import fptUniversityLogo from "../assets/member/logo/fpt-university.webp";
@@ -390,6 +392,8 @@ export const TEAM_MEMBERS: TeamMemberProfile[] = [
       "Tốt nghiệp Cử nhân Kỹ thuật Phần mềm tại Đại học FPT và có kinh nghiệm phát triển ứng dụng web quy mô sản xuất tại FPT Software. Tại SkillVerse, anh đảm nhiệm vai trò Đồng sáng lập & Kỹ sư Frontend (React, TypeScript), thiết kế luồng tích hợp AI và xây dựng hệ thống kiểm thử tự động E2E.",
     hasFullPortfolio: true,
     accentColor: "#22d3ee",
+    portraitImage: tranPhamBachCatPortrait,
+    cutoutImage: tranPhamBachCatNoBg,
     metrics: [
       { value: "Co-Founder", label: "Đồng sáng lập SkillVerse" },
       { value: "FPT Software", label: "Frontend Dev (Vue.js)" },

@@ -208,7 +208,7 @@ jobs:
             # Run new container bound strictly to loopback (reverse proxy handles external TLS)
             docker run -d --name skillverse-frontend \
               --network skillverse-production_skillverse-net \
-              -p 127.0.0.1:3000:8080 \
+              -p 127.0.0.1:3000:80 \
               --restart unless-stopped \
               skillverse-frontend:latest
             
