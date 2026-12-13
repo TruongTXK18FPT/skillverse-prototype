@@ -31,6 +31,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import MeowlKuruLoader from '../../components/kuru-loader/MeowlKuruLoader';
 import './UserGuideV2.css';
+import { useSeoMeta } from '../../hooks/useSeoMeta';
 
 interface GuideFeature {
   title: string;
@@ -52,6 +53,11 @@ interface RoleGuide {
 }
 
 const UserGuidePage: React.FC = () => {
+  useSeoMeta({
+    title: 'Hướng dẫn Sử dụng Nền tảng | SkillVerse',
+    description: 'Hướng dẫn chi tiết cách sử dụng SkillVerse cho Học viên, Mentor và Doanh nghiệp: AI Roadmap, Khóa học, Mentorship và Tuyển dụng.',
+    canonical: '/user-guide',
+  });
   const { user, isAuthenticated, loading } = useAuth();
   const [activeTab, setActiveTab] = useState<'proposal' | 'guide'>('guide');
   

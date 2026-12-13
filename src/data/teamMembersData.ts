@@ -4,15 +4,12 @@ import nguyenHoangPhungPortrait from "../assets/member/nguyen-hoang-phung.png";
 import nguyenHoangPhungNoBg from "../assets/member/nguyen-hoang-phung-no-bg.png";
 import nguyenNgocMinhKhoaPortrait from "../assets/member/nguyen-ngoc-minh-khoa.png";
 import nguyenNgocMinhKhoaNoBg from "../assets/member/nguyen-ngoc-minh-khoa-no-bg.png";
-import phamKhanhLinhPortrait from "../assets/member/pham-khanh-linh.png";
-import phamKhanhLinhNoBg from "../assets/member/pham-khanh-linh-no-bg.png";
 
 import skillverseLogo from "../assets/brand/skillverse.png";
 import fptUniversityLogo from "../assets/member/logo/fpt-university.webp";
 import fptSoftwareLogo from "../assets/member/logo/fpt-software.png";
 import gaiaLogo from "../assets/member/logo/gaia.png";
 import huflitLogo from "../assets/member/logo/huflit.png";
-import tdtuLogo from "../assets/member/logo/tdtu.png";
 
 export interface AffiliationLogo {
   name: string;
@@ -66,6 +63,7 @@ export interface TeamMemberProfile {
     github?: string;
     linkedin?: string;
     email?: string;
+    phone?: string;
   };
 }
 
@@ -371,133 +369,123 @@ export const TEAM_MEMBERS: TeamMemberProfile[] = [
     },
   },
   {
-    slug: "pham-khanh-linh",
-    name: "Phạm Khánh Linh",
-    initials: "KL",
-    tier: "core",
-    badge: "THÀNH VIÊN MỚI • BACKEND DEV & COMMUNICATIONS",
-    roleTitle: "Kỹ sư Backend & Đại diện truyền thông",
-    shortRole: "Thành viên mới • Kỹ sư Backend & Đại diện Truyền thông",
-    education: "Cử nhân Khoa học Máy tính – Đại học Tôn Đức Thắng (TDTU)",
-    educationLogo: tdtuLogo,
+    slug: "tran-pham-bach-cat",
+    name: "Trần Phạm Bách Cát",
+    initials: "BC",
+    tier: "founder",
+    badge: "CO-FOUNDER • FRONTEND & E2E QA ENGINEER",
+    roleTitle: "Đồng sáng lập & Kỹ sư Frontend",
+    shortRole: "Co-Founder • Kỹ sư Frontend & Kiểm thử Tự động (E2E)",
+    education: "Cử nhân Kỹ thuật Phần mềm – Trường Đại học FPT TP.HCM",
+    educationLogo: fptUniversityLogo,
     affiliationLogos: [
       { name: "SkillVerse", src: skillverseLogo, darkBg: true },
-      { name: "Đại học Tôn Đức Thắng (TDTU)", src: tdtuLogo },
+      { name: "FPT Software", src: fptSoftwareLogo },
+      { name: "FPT University", src: fptUniversityLogo },
     ],
     location: "TP. Hồ Chí Minh, Việt Nam",
     statement:
-      "Nền tảng vững về Java, Spring Boot và kiểm thử API cùng tư duy sâu về luồng dữ liệu, bảo mật và hiệu năng — đồng hành phát triển Backend và lan tỏa truyền thông cho SkillVerse.",
+      "Trực tiếp phát triển giao diện người dùng (React, TypeScript), tối ưu trải nghiệm tương tác đa vai trò, tham gia thiết kế luồng tích hợp AI và xây dựng hệ thống kiểm thử tự động giúp SkillVerse vận hành ổn định, mượt mà và trực quan.",
     cardSummary:
-      "Cử nhân Khoa học Máy tính (TDTU), có kinh nghiệm xây dựng Backend với Java Spring Boot, bảo mật OAuth2/JWT và kiểm thử API bằng Postman. Đảm nhiệm phát triển Backend, kiểm thử & đại diện truyền thông SkillVerse.",
+      "Tốt nghiệp Cử nhân Kỹ thuật Phần mềm tại Đại học FPT và có kinh nghiệm phát triển ứng dụng web quy mô sản xuất tại FPT Software. Tại SkillVerse, anh đảm nhiệm vai trò Đồng sáng lập & Kỹ sư Frontend (React, TypeScript), thiết kế luồng tích hợp AI và xây dựng hệ thống kiểm thử tự động E2E.",
     hasFullPortfolio: true,
     accentColor: "#22d3ee",
-    portraitImage: phamKhanhLinhPortrait,
-    cutoutImage: phamKhanhLinhNoBg,
     metrics: [
-      { value: "CS • TDTU", label: "Khoa học Máy tính" },
-      { value: "Spring Boot", label: "Backend, OAuth2 & ACID" },
-      { value: "API Testing", label: "Postman & Bug Reporting" },
-      { value: "+3.79% F1", label: "GA-AutoML vượt GridSearch" },
+      { value: "Co-Founder", label: "Đồng sáng lập SkillVerse" },
+      { value: "FPT Software", label: "Frontend Dev (Vue.js)" },
+      { value: "React & AI", label: "Frontend & Luồng tích hợp AI" },
+      { value: "E2E QA", label: "Playwright, CodeceptJS & Allure" },
     ],
     storyTitle:
-      "Nền Tảng Khoa Học Máy Tính Vững Chắc Kết Hợp Backend & Kiểm Thử Hệ Thống",
+      "Đồng Sáng Lập & Kỹ Sư Frontend Kiến Tạo Trải Nghiệm Mượt Mà, Chuẩn Chất Lượng Cho SkillVerse",
     storyParagraphs: [
-      "Tốt nghiệp ngành Khoa học Máy tính tại Trường Đại học Tôn Đức Thắng (2021–2026), Phạm Khánh Linh có nền tảng vững về Java, tư duy logic sắc bén và hiểu sâu quy trình hệ thống, luồng dữ liệu, bảo mật cũng như hiệu năng. Gia nhập SkillVerse với vai trò Kỹ sư Backend & Đại diện Truyền thông, anh trực tiếp phát triển các module nghiệp vụ Backend, kiểm thử tính năng và đại diện kết nối đối tác, quảng bá sản phẩm.",
-      "Anh có kinh nghiệm xây dựng hệ thống Backend bằng Spring Boot — tiêu biểu là dự án độc lập JPay Core Banking (RESTful API, Spring Security 6, OAuth2/JWT, ACID, Pessimistic Row Locking và kiểm thử API bằng Postman) cùng dự án GA-AutoML Pipeline ứng dụng Genetic Algorithm tối ưu dữ liệu bán dẫn SECOM vượt baseline GridSearch 3,79% (F1-macro TB 0,6188).",
+      "Tốt nghiệp Cử nhân ngành Kỹ thuật Phần mềm tại Trường Đại học FPT TP.HCM và từng có kinh nghiệm thực chiến phát triển các ứng dụng web quy mô sản xuất tại FPT Software (Frontend Developer – Vue.js), Trần Phạm Bách Cát đảm nhiệm vai trò Đồng sáng lập & Kỹ sư Frontend tại SkillVerse (skillverse.vn).",
+      "Tại SkillVerse, anh trực tiếp thực hiện mảng phát triển giao diện người dùng (React 19, TypeScript), đồng bộ & tái cấu trúc giao diện (UI/UX Consistency & Refactoring) và tối ưu hóa trải nghiệm tương tác trên toàn bộ hệ sinh thái đa vai trò. Đồng thời, anh tham gia thiết kế luồng tích hợp AI nhằm mang lại hành trình học tập, định hướng và kết nối việc làm trực quan cho người dùng.",
+      "Song song với vai trò Frontend, Bách Cát xây dựng và vận hành hệ thống kiểm thử tự động đầu cuối (E2E Web Testing) bằng CodeceptJS, Playwright và báo cáo tự động Allure Report — đảm bảo chất lượng phần mềm nghiêm ngặt giúp SkillVerse giữ vững tiêu chuẩn vận hành ổn định, mượt mà và trực quan cho toàn bộ nền tảng. Anh cũng trực tiếp đảm nhiệm phần Yêu cầu phi chức năng (Non-Functional Requirements) trong tài liệu đặc tả SRS, tham gia rà soát chéo API Specification, Unit Test, Backend và hỗ trợ đa mảng từ kiến trúc hệ thống, UML đến ứng dụng di động.",
+      "Sự kết hợp giữa tư duy kỹ thuật Frontend hiện đại, trải nghiệm sản xuất thực tế và kỷ luật đảm bảo chất lượng của Trần Phạm Bách Cát đã góp phần quan trọng giúp SkillVerse liên tiếp chinh phục các cột mốc nổi bật: Giải Ươm Tạo – Innovation Quest 2025, Top 11 TechYouth Builder Challenge 2025 (vượt qua hơn 600 dự án toàn quốc) và Top 25 FIP Innovation Path 2025 (vượt qua 65 dự án sinh viên Đại học FPT).",
     ],
     experiences: [
       {
-        period: "2026 – Hiện tại",
-        role: "Kỹ Sư Backend & Đại Diện Truyền Thông (Backend Dev & Communications)",
+        period: "2025 – Hiện tại",
+        role: "Đồng Sáng Lập & Kỹ Sư Frontend (Frontend & E2E QA Engineer)",
         organization: "SkillVerse (skillverse.vn)",
         location: "TP. HCM",
         orgLogo: skillverseLogo,
         orgLogoDarkBg: true,
         highlights: [
-          "Phát triển các module nghiệp vụ Backend bằng Java Spring Boot, tối ưu luồng dữ liệu và hiệu năng.",
-          "Kiểm thử API & tính năng bằng Postman và quản lý báo cáo lỗi (Bug Reporting).",
-          "Đại diện nhóm tham gia sự kiện truyền thông, kết nối đối tác và quảng bá sản phẩm.",
+          "Trực tiếp phát triển giao diện người dùng (React 19, TypeScript), tối ưu hóa trải nghiệm tương tác trên hệ sinh thái đa vai trò và đồng bộ, tái cấu trúc UI/UX (UI/UX Consistency & Refactoring).",
+          "Tham gia thiết kế luồng tích hợp AI và ứng dụng kiến thức triển khai / DevOps cơ bản vào quy trình phát triển nền tảng.",
+          "Xây dựng hệ thống kiểm thử tự động E2E Web (lập kế hoạch, thiết kế kịch bản kiểm thử với CodeceptJS, Playwright và xuất báo cáo tự động Allure Report) đảm bảo chất lượng phần mềm nghiêm ngặt.",
+          "Trực tiếp soạn thảo phần Yêu cầu phi chức năng (Non-Functional Requirements) trong tài liệu đặc tả SRS; rà soát chéo Project Introduction, Unit Test, API Specification, Backend và hỗ trợ đa mảng (CSDL, kiến trúc hệ thống, UML, mobile app).",
         ],
         tags: [
-          "Java Spring Boot",
-          "API Testing (Postman)",
-          "Bug Reporting",
-          "Communications",
+          "Co-Founder",
+          "React & TypeScript",
+          "AI Integration Flow",
+          "Playwright",
+          "CodeceptJS",
+          "Allure Report",
+          "NodeJS",
         ],
       },
       {
-        period: "01/2026 – 03/2026",
-        role: "Backend Developer (Độc Lập) – JPay Core Banking",
-        organization: "Hệ Thống Ví Điện Tử Mô Phỏng Core Banking",
+        period: "3 Tháng Thực Chiến",
+        role: "Frontend Developer (Vue.js)",
+        organization: "FPT Software",
         location: "TP. HCM",
+        orgLogo: fptSoftwareLogo,
         highlights: [
-          "Xây dựng RESTful API quản lý người dùng, xác thực và giao dịch nạp/rút/chuyển tiền.",
-          "Bảo mật bằng Spring Security 6, OAuth2 và JWT; đảm bảo toàn vẹn dữ liệu với ACID & Pessimistic Row Locking.",
-          "Kiểm thử API toàn diện bằng Postman (request/response, HTTP status và xử lý lỗi).",
+          "Tham gia phát triển các ứng dụng web quy mô sản xuất bằng Vue.js theo tiêu chuẩn kỹ thuật doanh nghiệp.",
+          "Xây dựng hệ thống UI Component tái sử dụng, tối ưu độ đồng nhất giao diện và trải nghiệm tương tác người dùng.",
+          "Phối hợp chặt chẽ cùng đội ngũ kỹ thuật và kiểm thử trong quy trình phát triển phần mềm chuyên nghiệp tại FPT Software.",
         ],
-        tags: [
-          "Java",
-          "Spring Boot",
-          "Spring Security 6",
-          "OAuth2 & JWT",
-          "ACID",
-          "MySQL",
-          "Postman",
-        ],
-      },
-      {
-        period: "11/2025 – 01/2026",
-        role: "ML Engineer (Nhóm 2 Người) – GA-AutoML Pipeline",
-        organization: "Framework AutoML Cho Dữ Liệu Bán Dẫn SECOM",
-        location: "Đại học Tôn Đức Thắng",
-        orgLogo: tdtuLogo,
-        highlights: [
-          "Ứng dụng Genetic Algorithm tối ưu pipeline học máy cho dữ liệu SECOM, xử lý mất cân bằng 14:1 bằng SMOTE.",
-          "Đánh giá bằng 5-fold Stratified Cross-Validation, vượt baseline GridSearch 3,79% (F1-macro TB 0,6188, cao nhất 0,6307).",
-        ],
-        tags: [
-          "Python",
-          "Genetic Algorithm",
-          "AutoML",
-          "SMOTE",
-          "Stratified K-Fold",
-        ],
+        tags: ["Vue.js", "JavaScript", "Production Web Apps", "UI Components", "Git"],
       },
     ],
     techGroups: [
       {
-        category: "Backend & Database",
+        category: "Frontend & AI UX",
         items: [
-          "Java",
-          "Spring Boot",
-          "Spring Security 6",
-          "Hibernate",
-          "MySQL",
-          "OAuth2 & JWT",
+          "React (React 19)",
+          "TypeScript",
+          "Vue.js",
+          "NodeJS",
+          "AI Integration Flow",
+          "UI/UX Consistency & Refactoring",
         ],
       },
       {
-        category: "QA & DevOps",
+        category: "E2E Testing & QA Automation",
         items: [
-          "API Testing (Postman)",
-          "Bug Reporting",
-          "Docker",
-          "Git / GitHub",
+          "Playwright",
+          "CodeceptJS",
+          "Allure Report",
+          "E2E Web Test Planning",
+          "Automated Test Scenarios",
         ],
       },
       {
-        category: "Python & AI",
-        items: ["Python", "Genetic Algorithm (AutoML)", "SMOTE"],
+        category: "Phân Tích Hệ Thống & DevOps",
+        items: [
+          "SRS (Non-Functional Requirements)",
+          "API & Backend Review",
+          "Unit Test Review",
+          "UML & System Support",
+          "DevOps Cơ Bản",
+        ],
       },
     ],
     achievements: [
-      "Tốt nghiệp Cử nhân Khoa học Máy tính – Đại học Tôn Đức Thắng (2021–2026)",
-      "Xây dựng độc lập JPay Core Banking với Spring Security 6, OAuth2/JWT, ACID & Pessimistic Row Locking",
-      "GA-AutoML Pipeline vượt baseline GridSearch 3,79% (F1-macro TB 0,6188 • cao nhất 0,6307)",
-      "Gia nhập đội ngũ SkillVerse phát triển Backend, kiểm thử API & đại diện truyền thông",
+      "Đồng sáng lập & Kỹ sư Frontend xây dựng nền tảng giao diện và hệ thống kiểm thử tự động chuẩn vận hành cho SkillVerse",
+      "Tốt nghiệp Cử nhân Kỹ thuật Phần mềm – Đại học FPT TP.HCM & có kinh nghiệm phát triển web quy mô sản xuất tại FPT Software",
+      "Giải Ươm Tạo – Innovation Quest 2025 (Sở KH&CN TP.HCM & SIHUB)",
+      "Top 11 Toàn quốc / 600+ dự án – TechYouth Builder Challenge 2025",
+      "Top 25 / 65 dự án sinh viên Đại học FPT – FIP Innovation Path 2025",
     ],
     links: {
-      github: "https://github.com/Pham-khanh-linh-dev",
+      github: "https://github.com/Sendudu2311",
+      email: "cattpbse184684@fpt.edu.vn",
+      phone: "0925504480",
     },
   },
 ];

@@ -50,6 +50,7 @@ import { getVerifiedSkills, getPublicVerifiedSkills } from "../../services/nodeM
 import { getPublicStudentVerifiedSkillDetails, StudentVerificationResponse } from "../../services/studentSkillVerificationService";
 import { getPublicMentorVerifiedSkillDetails, MentorVerificationResponse } from "../../services/mentorVerificationService";
 import { normalizeText } from "../../utils/skillResolver";
+import { escapeHtmlText, sanitizeHtml } from "../../utils/sanitizeHtml";
 import { PilotIDModal } from "./PilotIDModal";
 import { MissionLogModal } from "./MissionLogModal";
 import { CommendationModal } from "./CommendationModal";
@@ -622,12 +623,12 @@ const TacticalDossierPortfolio = () => {
         // Ignore
       }
 
-      const printWindow = window.open("", "_blank");
-      if (printWindow) {
-        printWindow.document.write(`
+      const safeTemplateName = escapeHtmlText(cvToExport.templateName || "CV");
+      const safeCvContent = sanitizeHtml(cvToExport.cvContent || "");
+      const exportHtml = `
           <html>
             <head>
-              <title>CV - ${cvToExport.templateName}</title>
+              <title>CV - ${safeTemplateName}</title>
               <style>${allStyles.join("\n")}</style>
               <style>
                 @page { size: A4; margin: 10mm; }
@@ -635,11 +636,21 @@ const TacticalDossierPortfolio = () => {
                 body { margin: 0; padding: 0; background: #fff; }
               </style>
             </head>
-            <body>${cvToExport.cvContent}</body>
+            <body>${safeCvContent}</body>
           </html>
-        `);
+        `;
+
+      const printWindow = window.open("", "_blank", "noopener,noreferrer");
+      if (printWindow) {
+        printWindow.opener = null;
+        printWindow.document.write(exportHtml);
         printWindow.document.close();
         printWindow.print();
+      } else {
+        const blob = new Blob([exportHtml], { type: "text/html;charset=utf-8" });
+        const blobUrl = URL.createObjectURL(blob);
+        window.open(blobUrl, "_blank", "noopener,noreferrer");
+        window.setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000);
       }
     } catch {
       setAlertModal({

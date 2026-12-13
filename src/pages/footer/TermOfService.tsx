@@ -36,6 +36,7 @@ import {
   List,
 } from 'lucide-react';
 import '../../styles/TermOfService.css';
+import { useSeoMeta } from '../../hooks/useSeoMeta';
 
 interface ArticleNavItem {
   id: string;
@@ -166,6 +167,11 @@ const cardItem = {
 };
 
 const TermOfService: React.FC = () => {
+  useSeoMeta({
+    title: 'Điều khoản Sử dụng Dịch vụ | SkillVerse',
+    description: 'Điều khoản sử dụng chính thức của hệ sinh thái học tập, cố vấn nghề nghiệp và tuyển dụng SkillVerse.',
+    canonical: '/terms-of-service',
+  });
   const [activeId, setActiveId] = useState<string>('dieu-1');
   const [showScrollTop, setShowScrollTop] = useState<boolean>(false);
   const [mobileTocOpen, setMobileTocOpen] = useState<boolean>(false);
@@ -535,7 +541,7 @@ const TermOfService: React.FC = () => {
                   </p>
                   <div className="tos-kyc-grid">
                     <div className="tos-kyc-card">
-                      <h4>Đối với Mentor</h4>
+                      <h3>Đối với Mentor</h3>
                       <p>
                         Bắt buộc hoàn tất quy trình xác minh danh tính, bằng cấp/kinh nghiệm chuyên
                         môn và thông tin tài khoản ngân hàng trước khi xuất bản khóa học, mở lịch cố
@@ -543,7 +549,7 @@ const TermOfService: React.FC = () => {
                       </p>
                     </div>
                     <div className="tos-kyc-card">
-                      <h4>Đối với Doanh nghiệp</h4>
+                      <h3>Đối với Doanh nghiệp</h3>
                       <p>
                         Bắt buộc hoàn tất xác minh hồ sơ pháp nhân/đại diện doanh nghiệp trước khi
                         đăng tin tuyển dụng hoặc truy cập dữ liệu ứng viên.

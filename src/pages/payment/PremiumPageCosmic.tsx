@@ -24,8 +24,14 @@ import { PremiumInvoice, useInvoice } from "../../components/invoice";
 import ClearanceLevelPage from "../../components/premium-hud/ClearanceLevelPage";
 import PremiumFAQ from "../../components/premium-hud/PremiumFAQ";
 import { showAppInfo } from "../../context/ToastContext";
+import { useSeoMeta } from "../../hooks/useSeoMeta";
 
 const PremiumPageCosmic = () => {
+  useSeoMeta({
+    title: "Gói SkillVerse Premium – Mở khóa AI & Lộ trình Chuyên sâu",
+    description: "Nâng cấp SkillVerse Premium để mở khóa Meowl AI không giới hạn, lộ trình học cá nhân hóa, phân tích CV và ưu đãi sinh viên.",
+    canonical: "/premium",
+  });
   const navigate = useNavigate();
   const { user, isAuthenticated } = useAuth();
   const [premiumPlans, setPremiumPlans] = useState<PremiumPlan[]>([]);

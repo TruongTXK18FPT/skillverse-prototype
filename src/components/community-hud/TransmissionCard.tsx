@@ -4,6 +4,7 @@ import communityService from '../../services/communityService';
 import { useAuth } from '../../context/AuthContext';
 import LoginRequiredModal from '../auth/LoginRequiredModal';
 import { decodeHtml } from '../../utils/htmlDecoder';
+import { stripHtmlSafe } from '../../utils/sanitizeHtml';
 
 export interface CommunityPost {
   id: number;
@@ -132,17 +133,10 @@ const TransmissionCard: React.FC<TransmissionCardProps> = ({ post, index = 0 }) 
     all: 'Tất cả',
   };
 
-  // Helper to strip HTML tags
-  const stripHtml = (html: string) => {
-    const tmp = document.createElement('DIV');
-    tmp.innerHTML = html;
-    return tmp.textContent || tmp.innerText || '';
-  };
-
   const decodedTitle = decodeHtml(post.title);
   const decodedContent = decodeHtml(post.content);
-  // Strip all HTML tags for preview
-  const plainContent = stripHtml(decodedContent);
+  // Strip all HTML tags for preview safely without executing inline handlers
+  const plainContent = stripHtmlSafe(decodedContent);
 
   return (
     <>

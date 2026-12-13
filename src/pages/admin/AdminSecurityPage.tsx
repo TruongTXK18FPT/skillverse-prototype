@@ -5,6 +5,7 @@ import MeowlKuruLoader from '../../components/kuru-loader/MeowlKuruLoader';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../hooks/useToast';
 import Toast from '../../components/shared/Toast';
+import axiosInstance from '../../services/axiosInstance';
 import './admin-security-page.css';
 
 const AdminSecurityPage = () => {
@@ -142,15 +143,31 @@ const AdminSecurityPage = () => {
         return;
       }
 
-      const configuredKey = import.meta.env.VITE_ADMIN_SECURITY_KEY as string | undefined;
-
-      if (!configuredKey) {
-        showError('Lỗi cấu hình', 'Khóa bảo mật admin chưa được thiết lập.');
-        setSubmitting(false);
+      // Server-side verification: the admin key is never shipped in the JS bundle.
+      let verified = false;
+      try {
+        const { data } = await axiosInstance.post('/admin/security/verify-key', { securityKey: keyInput });
+        verified = data?.verified === true;
+      } catch (err: unknown) {
+        const response = (err as { response?: { status?: number; data?: { message?: string; retryAfterSeconds?: number } } }).response;
+        if (response?.status === 429) {
+          const retry = response.data?.retryAfterSeconds ?? lockDurationMs / 1000;
+          const lu = Date.now() + retry * 1000;
+          setLockedUntil(lu);
+          localStorage.setItem('adminSecurityLockUntil', String(lu));
+          showError('Tạm khóa', response.data?.message || 'Bạn đang bị khóa do thử sai nhiều lần.');
+          logAccess('FAIL', 'LOCKED');
+          return;
+        }
+        if (response?.status === 503) {
+          showError('Lỗi cấu hình', 'Khóa bảo mật admin chưa được thiết lập trên máy chủ.');
+          return;
+        }
+        showError('Lỗi kết nối', 'Không thể xác thực lúc này. Vui lòng thử lại.');
         return;
       }
 
-      if (keyInput === configuredKey) {
+      if (verified) {
         sessionStorage.setItem('adminKeyVerified', 'true');
         sessionStorage.setItem('adminKeyVerifiedExpiry', String(Date.now() + verifyWindowMs));
         localStorage.removeItem('adminSecurityAttempts');
@@ -178,12 +195,28 @@ const AdminSecurityPage = () => {
     }
   };
 
-  const handleQuestionsSubmit = (e: React.FormEvent) => {
+  const handleQuestionsSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const a1 = (import.meta.env.VITE_ADMIN_Q1 as string | undefined) || '';
-    const a2 = (import.meta.env.VITE_ADMIN_Q2 as string | undefined) || '';
-    const a3 = (import.meta.env.VITE_ADMIN_Q3 as string | undefined) || '';
-    if (q1 === a1 && q2 === a2 && q3 === a3) {
+    // Server-side verification: recovery answers are never shipped in the JS bundle.
+    let verified = false;
+    try {
+      const { data } = await axiosInstance.post('/admin/security/verify-recovery', {
+        answer1: q1,
+        answer2: q2,
+        answer3: q3,
+      });
+      verified = data?.verified === true;
+    } catch (err: unknown) {
+      const response = (err as { response?: { status?: number; data?: { message?: string } } }).response;
+      if (response?.status === 429) {
+        showError('Tạm khóa', response.data?.message || 'Thử sai quá nhiều lần. Vui lòng thử lại sau.');
+        logAccess('FAIL', 'LOCKED');
+        return;
+      }
+      showError('Lỗi kết nối', 'Không thể xác thực lúc này. Vui lòng thử lại.');
+      return;
+    }
+    if (verified) {
       sessionStorage.setItem('adminKeyVerified', 'true');
       sessionStorage.setItem('adminKeyVerifiedExpiry', String(Date.now() + verifyWindowMs));
       localStorage.removeItem('adminSecurityAttempts');

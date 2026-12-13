@@ -252,10 +252,10 @@ const ExploreMap: React.FC<ExploreMapProps> = ({ onClose }) => {
                 <Target size={24} />
               </div>
               <div className="sv-quest-box-content">
-                <h3 className="sv-quest-box-title">
+                <h2 className="sv-quest-box-title">
                   <Target size={16} className="sv-quest-title-icon" />
                   <span>Nhiệm vụ tiếp theo của bạn</span>
-                </h3>
+                </h2>
                 <p className="sv-quest-box-description">
                   Hoàn thành lộ trình học đầu tiên tại <strong>Học Viện Chiến Binh</strong>
                 </p>

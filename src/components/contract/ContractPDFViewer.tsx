@@ -90,6 +90,7 @@ const ContractPDFViewer: React.FC<ContractPDFViewerProps> = ({ contract }) => {
             srcDoc={htmlContent}
             title="Contract Preview"
             className="cpv-iframe"
+            sandbox="allow-same-origin"
           />
         ) : null}
       </div>

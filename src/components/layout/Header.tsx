@@ -717,10 +717,10 @@ const Header: React.FC = () => {
                     // Only show USER items if user has USER role
                     const mentorSection = isMentorRole ? (
                       <div className="sv-mega-section">
-                        <h4 className="sv-mega-section-title">
+                        <p className="sv-mega-section-title">
                           <Target size={14} className="sv-section-icon" />
                           <span>Hành động chính</span>
-                        </h4>
+                        </p>
                         <div className="sv-mega-grid sv-mega-grid--primary">
                           {mentorPrimaryItems.map((item) =>
                             item.requireAuth && !isAuthenticated ? (
@@ -737,9 +737,9 @@ const Header: React.FC = () => {
                               >
                                 <item.icon className="sv-mega-link-icon" />
                                 <div className="sv-mega-link-content">
-                                  <h3 className="sv-mega-link-title">
+                                  <p className="sv-mega-link-title">
                                     {item.name}
-                                  </h3>
+                                  </p>
                                   <p className="sv-mega-link-desc">
                                     {item.description}
                                   </p>
@@ -754,9 +754,9 @@ const Header: React.FC = () => {
                               >
                                 <item.icon className="sv-mega-link-icon" />
                                 <div className="sv-mega-link-content">
-                                  <h3 className="sv-mega-link-title">
+                                  <p className="sv-mega-link-title">
                                     {item.name}
-                                  </h3>
+                                  </p>
                                   <p className="sv-mega-link-desc">
                                     {item.description}
                                   </p>
@@ -771,10 +771,10 @@ const Header: React.FC = () => {
                     // Student-only primary actions.
                     const userSection = isStudentRole ? (
                       <div className="sv-mega-section">
-                        <h4 className="sv-mega-section-title">
+                        <p className="sv-mega-section-title">
                           <Target size={14} className="sv-section-icon" />
                           <span>Hành động chính</span>
-                        </h4>
+                        </p>
                         <div className="sv-mega-grid sv-mega-grid--primary">
                           {userPrimaryItems.map((item) =>
                             item.requireAuth && !isAuthenticated ? (
@@ -791,9 +791,9 @@ const Header: React.FC = () => {
                               >
                                 <item.icon className="sv-mega-link-icon" />
                                 <div className="sv-mega-link-content">
-                                  <h3 className="sv-mega-link-title">
+                                  <p className="sv-mega-link-title">
                                     {item.name}
-                                  </h3>
+                                  </p>
                                   <p className="sv-mega-link-desc">
                                     {item.description}
                                   </p>
@@ -808,9 +808,9 @@ const Header: React.FC = () => {
                               >
                                 <item.icon className="sv-mega-link-icon" />
                                 <div className="sv-mega-link-content">
-                                  <h3 className="sv-mega-link-title">
+                                  <p className="sv-mega-link-title">
                                     {item.name}
-                                  </h3>
+                                  </p>
                                   <p className="sv-mega-link-desc">
                                     {item.description}
                                   </p>
@@ -825,10 +825,10 @@ const Header: React.FC = () => {
                     // Recruiter primary actions.
                     const recruiterSection = isRecruiterRole ? (
                       <div className="sv-mega-section">
-                        <h4 className="sv-mega-section-title">
+                        <p className="sv-mega-section-title">
                           <Target size={14} className="sv-section-icon" />
                           <span>Hành động chính</span>
-                        </h4>
+                        </p>
                         <div className="sv-mega-grid sv-mega-grid--primary">
                           <Link
                             to="/jobs"
@@ -837,7 +837,7 @@ const Header: React.FC = () => {
                           >
                             <Briefcase className="sv-mega-link-icon" />
                             <div className="sv-mega-link-content">
-                              <h3 className="sv-mega-link-title">Việc Làm</h3>
+                              <p className="sv-mega-link-title">Việc Làm</p>
                               <p className="sv-mega-link-desc">
                                 Tìm kiếm & quản lý tin tuyển dụng
                               </p>
@@ -850,7 +850,7 @@ const Header: React.FC = () => {
                           >
                             <MessageSquare className="sv-mega-link-icon" />
                             <div className="sv-mega-link-content">
-                              <h3 className="sv-mega-link-title">Cộng Đồng</h3>
+                              <p className="sv-mega-link-title">Cộng Đồng</p>
                               <p className="sv-mega-link-desc">
                                 Tham gia cộng đồng học tập sôi động
                               </p>
@@ -866,10 +866,10 @@ const Header: React.FC = () => {
                         !user?.roles.includes("USER") &&
                         !isRecruiterRole ? (
                         <div className="sv-mega-section">
-                          <h4 className="sv-mega-section-title">
+                          <p className="sv-mega-section-title">
                             <Target size={14} className="sv-section-icon" />
                             <span>Hành động chính</span>
-                          </h4>
+                          </p>
                           <div className="sv-mega-grid sv-mega-grid--primary">
                             {[
                               {
@@ -908,9 +908,9 @@ const Header: React.FC = () => {
                               >
                                 <item.icon className="sv-mega-link-icon" />
                                 <div className="sv-mega-link-content">
-                                  <h3 className="sv-mega-link-title">
+                                  <p className="sv-mega-link-title">
                                     {item.name}
-                                  </h3>
+                                  </p>
                                   <p className="sv-mega-link-desc">
                                     {item.description}
                                   </p>
@@ -934,10 +934,10 @@ const Header: React.FC = () => {
                   {/* Group 2: Explore & Learn — only for non-MENTOR, non-RECRUITER, non-root-ADMIN */}
                   {!isMentorRole && !isRecruiterRole && !isRootAdminRole && (
                     <div className="sv-mega-section">
-                      <h4 className="sv-mega-section-title">
+                      <p className="sv-mega-section-title">
                         <Search size={14} className="sv-section-icon" />
                         <span>Khám phá & Học tập</span>
-                      </h4>
+                      </p>
                       <div className="sv-mega-grid sv-mega-grid--secondary">
                         {[
                           {
@@ -989,9 +989,9 @@ const Header: React.FC = () => {
                           >
                             <item.icon className="sv-mega-link-icon" />
                             <div className="sv-mega-link-content">
-                              <h3 className="sv-mega-link-title">
+                              <p className="sv-mega-link-title">
                                 {item.name}
-                              </h3>
+                              </p>
                               <p className="sv-mega-link-desc">
                                 {item.description}
                               </p>
@@ -1005,10 +1005,10 @@ const Header: React.FC = () => {
                   {/* Group 3: Learner career actions — show for anyone with USER/LEARNER role */}
                   {hasLearnerRole && !isMentorRole && !isRecruiterRole && (
                     <div className="sv-mega-section">
-                      <h4 className="sv-mega-section-title">
+                      <p className="sv-mega-section-title">
                         <Briefcase size={14} className="sv-section-icon" />
                         <span>Công việc</span>
-                      </h4>
+                      </p>
                       <div className="sv-mega-grid sv-mega-grid--tertiary">
                         {[
                           {
@@ -1042,9 +1042,9 @@ const Header: React.FC = () => {
                           >
                             <item.icon className="sv-mega-link-icon" />
                             <div className="sv-mega-link-content">
-                              <h3 className="sv-mega-link-title">
+                              <p className="sv-mega-link-title">
                                 {item.name}
-                              </h3>
+                              </p>
                               <p className="sv-mega-link-desc">
                                 {item.description}
                               </p>
@@ -1466,7 +1466,7 @@ const Header: React.FC = () => {
 
                 {/* Mobile Quick Navigation */}
                 <div className="mobile-categories">
-                  <h3 className="mobile-section-title">Dịch Chuyển Nhanh</h3>
+                  <p className="mobile-section-title">Dịch Chuyển Nhanh</p>
                   <div className="mobile-category-grid">
                     {quickNavItems
                       .filter((item) => {

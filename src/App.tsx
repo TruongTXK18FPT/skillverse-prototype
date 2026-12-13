@@ -1,4 +1,4 @@
-import { lazy } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef } from "react";
 import {
   BrowserRouter as Router,
   Routes,
@@ -25,113 +25,159 @@ import {
 import Header from "./components/layout/Header";
 import Footer from "./components/layout/Footer";
 import HomePage from "./pages/main/HomePage";
-import DashboardPage from "./pages/navbar/DashboardPage";
-import CoursesPage from "./pages/navbar/CoursesPage";
-import MentorshipPage from "./pages/navbar/MentorshipPage";
-import CommunityHUD from "./components/community-hud/CommunityHUD";
-import PostDetailPage from "./pages/community/PostDetailPage";
-import CommunityDashboardPage from "./pages/community/CommunityDashboardPage";
-import BroadcastForm from "./components/community-hud/BroadcastForm";
-import JobsPage from "./pages/navbar/JobsPage";
-import CareerChatPage from "./pages/navbar/CareerChatPage";
-import CareerChatLanding from "./pages/navbar/CareerChatLanding";
-import ExpertChatPage from "./pages/navbar/ExpertChatPage";
-import Gamification from "./pages/navbar/Gamification";
-import TacticalDossierPortfolio from "./components/portfolio-hud/TacticalDossierPortfolio";
-import DossierCreatePortfolioPage from "./components/portfolio-hud/DossierCreatePortfolioPage";
-import DataCompilerPreview from "./components/portfolio-hud/DataCompilerPreview";
-import CVBuilderPage from "./pages/portfolio/CVBuilderPage";
-import ElevatorLoginPage from "./pages/auth/ElevatorLoginPage";
-import ElevatorPersonalRegisterPage from "./pages/auth/ElevatorPersonalRegisterPage";
-import ElevatorBusinessRegisterPage from "./pages/auth/ElevatorBusinessRegisterPage";
-import ElevatorMentorRegisterPage from "./pages/auth/ElevatorMentorRegisterPage";
-import ChooseRolePage from "./pages/auth/ChooseRolePage";
-import VerifyPage from "./pages/auth/VerifyPage";
-import AlreadyAuthenticatedWarning from "./pages/auth/AlreadyAuthenticatedWarning";
-import ElevatorForgotPasswordPage from "./pages/auth/ElevatorForgotPasswordPage";
-import ResetPasswordPage from "./pages/auth/ResetPasswordPage";
-import SetPasswordPage from "./pages/settings/SetPasswordPage";
-import ChangePasswordPage from "./pages/settings/ChangePasswordPage";
-import Transactional from "./pages/payment/Transactional";
-import PremiumPageCosmic from "./pages/payment/PremiumPageCosmic";
-import StudentVerificationPage from "./pages/payment/StudentVerificationPage";
 // import CoinWallet from './pages/main/CoinWallet'; // Replaced by MyWalletCosmic
-import MyWalletCosmic from "./pages/my-wallet/MyWalletCosmic";
 import NotFoundPage from "./pages/notfound/NotFoundPage";
-import UnauthorizedPage from "./pages/UnauthorizedPage";
-import { ReportUserPage, MyReportsPage } from "./components/report";
-import TermOfService from "./pages/footer/TermOfService";
-import PrivacyPolicy from "./pages/footer/Privacy&Policy";
-import HelpCenter from "./pages/footer/HelpCenter";
-import BusinessPage from "./pages/main/BusinessPage";
 // Mentor pages - organized in /pages/mentor/
-import MentorDashboard from "./pages/mentor/MentorDashboard";
-import MentorBrandPage from "./pages/mentor/MentorBrandPage";
-import MentorBrandStudio from "./pages/mentor/MentorBrandStudio";
-import SkillVerificationDetailPage from "./pages/mentor/SkillVerificationDetailPage";
-import StudentSkillVerificationPage from "./pages/student/StudentSkillVerificationPage";
-import AllBadgesPage from "./pages/mentor/AllBadgesPage";
-import MentorGradingPage from "./pages/mentor/MentorGradingPage";
-import MentorRoadmapWorkspacePage from "./pages/mentor/MentorRoadmapWorkspacePage";
-import CourseCreationPage from "./pages/mentor/course-builder/CourseCreationPage";
 import { CourseManagementProvider } from "./context/mentor/CourseManagementContext";
 import { MentorNoticeProvider } from "./context/mentor/MentorNoticeContext";
-import AdminPage from "./pages/main/AdminPage";
-import AdminSecurityPage from "./pages/admin/AdminSecurityPage";
-import AdminAiGradingDashboard from "./pages/admin/AdminAiGradingDashboard";
-import AdminAiKnowledgeDashboard from "./pages/admin/AdminAiKnowledgeDashboard";
-import AdminCoursePreviewPage from "./pages/admin/AdminCoursePreviewPage";
-import AiRoadmapPage from "./pages/roadmap/AiRoadmapPage";
-import RoadmapDetailPage from "./pages/roadmap/RoadmapDetailPage";
-import StudentRoadmapWorkspacePage from "./pages/roadmap/StudentRoadmapWorkspacePage";
-import StudyPlannerPage from "./pages/study-planner/StudyPlannerPage";
-import GSJJourneyPage from "./pages/journey/GSJJourneyPage";
-import JourneyCreatePage from "./pages/journey/JourneyCreatePage";
 import "./styles/App.css";
 import ScrollToTop from "./components/scroll/ScrollToTop";
-import CourseDetailPage from "./pages/navbar/CourseDetailPage";
-import CourseLearningPage from "./pages/navbar/CourseLearningPage";
-import AssignmentPage from "./pages/navbar/AssignmentPage";
-import QuizAttemptPage from "./pages/quiz/QuizAttemptPage";
-import ProfilePageCosmic from "./pages/profile/ProfilePageCosmic";
-import MentorProfilePage from "./pages/mentor/MentorProfilePage";
-import RecruiterProfilePage from "./pages/business/RecruiterProfilePage";
-import RecruiterPublicProfilePage from "./pages/business/RecruiterPublicProfilePage";
-import ProfileRouter from "./components/shared/ProfileRouter";
-import LearningReportPage from "./pages/user/LearningReportPage";
-import JobLabPage from "./pages/user/JobLabPage";
-import ExploreMapPage from "./pages/ExploreMapPage";
-import TeamMemberPortfolioPage from "./pages/team/TeamMemberPortfolioPage";
-import NotificationPage from "./pages/NotificationPage";
-import MessengerPage from "./pages/navbar/MessengerPage";
-import UserBookingsPage from "./pages/user/UserBookingsPage";
-import BookingDetailPage from "./pages/booking/BookingDetailPage";
 import MeowlBubbleNotification from "./components/meowl/MeowlBubbleNotification";
 import MeowlPetWrapper from "./components/meowl-pet/MeowlPetWrapper";
-import TicTacToeGame from "./components/game/tic-tac-toe/TicTacToeGame";
-import MeowlAdventure from "./components/game/meowl-adventure/MeowlAdventure";
-
-import ContractDetailPage from "./components/contract/ContractDetailPage";
-import ContractForm from "./components/contract/ContractForm";
-import ContractSignPage from "./components/contract/ContractSignPage";
-import MyContractsPage from "./pages/user/MyContractsPage";
-import ContractManagementPage from "./pages/business/ContractManagementPage";
-import FateDetailPage from "./components/jobs-odyssey/FateDetailPage";
-import GigDetailPage from "./components/jobs-odyssey/GigDetailPage";
-import MeowlSkinShopPage from "./pages/shop/MeowlSkinShopPage";
-import UserGuidePage from "./pages/user-guide/UserGuidePage";
-import PlatformReviewsPage from "./pages/reviews/PlatformReviewsPage";
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
-import Certificate from "./components/certificate/Certificate";
 import MentorIdentityGuard from "./components/elevator/MentorIdentityGuard";
 import { useDisableNumberInputWheel } from "./hooks/useDisableNumberInputWheel";
+import GoogleOAuthRouteWrapper from "./components/auth/GoogleOAuthRouteWrapper";
+import MeowlKuruLoader from "./components/kuru-loader/MeowlKuruLoader";
+
+// Route-level code splitting (lazy chunks) - keeps initial JS small for LCP/FCP
+const DashboardPage = lazy(() => import("./pages/navbar/DashboardPage"));
+const CoursesPage = lazy(() => import("./pages/navbar/CoursesPage"));
+const MentorshipPage = lazy(() => import("./pages/navbar/MentorshipPage"));
+const CommunityHUD = lazy(() => import("./components/community-hud/CommunityHUD"));
+const PostDetailPage = lazy(() => import("./pages/community/PostDetailPage"));
+const CommunityDashboardPage = lazy(() => import("./pages/community/CommunityDashboardPage"));
+const BroadcastForm = lazy(() => import("./components/community-hud/BroadcastForm"));
+const JobsPage = lazy(() => import("./pages/navbar/JobsPage"));
+const CareerChatPage = lazy(() => import("./pages/navbar/CareerChatPage"));
+const CareerChatLanding = lazy(() => import("./pages/navbar/CareerChatLanding"));
+const ExpertChatPage = lazy(() => import("./pages/navbar/ExpertChatPage"));
+const Gamification = lazy(() => import("./pages/navbar/Gamification"));
+const TacticalDossierPortfolio = lazy(() => import("./components/portfolio-hud/TacticalDossierPortfolio"));
+const DossierCreatePortfolioPage = lazy(() => import("./components/portfolio-hud/DossierCreatePortfolioPage"));
+const DataCompilerPreview = lazy(() => import("./components/portfolio-hud/DataCompilerPreview"));
+const CVBuilderPage = lazy(() => import("./pages/portfolio/CVBuilderPage"));
+const ElevatorLoginPage = lazy(() => import("./pages/auth/ElevatorLoginPage"));
+const ElevatorPersonalRegisterPage = lazy(() => import("./pages/auth/ElevatorPersonalRegisterPage"));
+const ElevatorBusinessRegisterPage = lazy(() => import("./pages/auth/ElevatorBusinessRegisterPage"));
+const ElevatorMentorRegisterPage = lazy(() => import("./pages/auth/ElevatorMentorRegisterPage"));
+const ChooseRolePage = lazy(() => import("./pages/auth/ChooseRolePage"));
+const VerifyPage = lazy(() => import("./pages/auth/VerifyPage"));
+const AlreadyAuthenticatedWarning = lazy(() => import("./pages/auth/AlreadyAuthenticatedWarning"));
+const ElevatorForgotPasswordPage = lazy(() => import("./pages/auth/ElevatorForgotPasswordPage"));
+const ResetPasswordPage = lazy(() => import("./pages/auth/ResetPasswordPage"));
+const SetPasswordPage = lazy(() => import("./pages/settings/SetPasswordPage"));
+const ChangePasswordPage = lazy(() => import("./pages/settings/ChangePasswordPage"));
+const Transactional = lazy(() => import("./pages/payment/Transactional"));
+const PremiumPageCosmic = lazy(() => import("./pages/payment/PremiumPageCosmic"));
+const StudentVerificationPage = lazy(() => import("./pages/payment/StudentVerificationPage"));
+const MyWalletCosmic = lazy(() => import("./pages/my-wallet/MyWalletCosmic"));
+const UnauthorizedPage = lazy(() => import("./pages/UnauthorizedPage"));
+const ReportUserPage = lazy(() =>
+  import("./components/report").then((m) => ({ default: m.ReportUserPage })),
+);
+const MyReportsPage = lazy(() =>
+  import("./components/report").then((m) => ({ default: m.MyReportsPage })),
+);
+const TermOfService = lazy(() => import("./pages/footer/TermOfService"));
+const PrivacyPolicy = lazy(() => import("./pages/footer/Privacy&Policy"));
+const HelpCenter = lazy(() => import("./pages/footer/HelpCenter"));
+const BusinessPage = lazy(() => import("./pages/main/BusinessPage"));
+const MentorDashboard = lazy(() => import("./pages/mentor/MentorDashboard"));
+const MentorBrandPage = lazy(() => import("./pages/mentor/MentorBrandPage"));
+const MentorBrandStudio = lazy(() => import("./pages/mentor/MentorBrandStudio"));
+const SkillVerificationDetailPage = lazy(() => import("./pages/mentor/SkillVerificationDetailPage"));
+const StudentSkillVerificationPage = lazy(() => import("./pages/student/StudentSkillVerificationPage"));
+const AllBadgesPage = lazy(() => import("./pages/mentor/AllBadgesPage"));
+const MentorGradingPage = lazy(() => import("./pages/mentor/MentorGradingPage"));
+const MentorRoadmapWorkspacePage = lazy(() => import("./pages/mentor/MentorRoadmapWorkspacePage"));
+const CourseCreationPage = lazy(() => import("./pages/mentor/course-builder/CourseCreationPage"));
+const AdminPage = lazy(() => import("./pages/main/AdminPage"));
+const AdminSecurityPage = lazy(() => import("./pages/admin/AdminSecurityPage"));
+const AdminAiGradingDashboard = lazy(() => import("./pages/admin/AdminAiGradingDashboard"));
+const AdminAiKnowledgeDashboard = lazy(() => import("./pages/admin/AdminAiKnowledgeDashboard"));
+const AdminCoursePreviewPage = lazy(() => import("./pages/admin/AdminCoursePreviewPage"));
+const AiRoadmapPage = lazy(() => import("./pages/roadmap/AiRoadmapPage"));
+const RoadmapDetailPage = lazy(() => import("./pages/roadmap/RoadmapDetailPage"));
+const StudentRoadmapWorkspacePage = lazy(() => import("./pages/roadmap/StudentRoadmapWorkspacePage"));
+const StudyPlannerPage = lazy(() => import("./pages/study-planner/StudyPlannerPage"));
+const GSJJourneyPage = lazy(() => import("./pages/journey/GSJJourneyPage"));
+const JourneyCreatePage = lazy(() => import("./pages/journey/JourneyCreatePage"));
+const CourseDetailPage = lazy(() => import("./pages/navbar/CourseDetailPage"));
+const CourseLearningPage = lazy(() => import("./pages/navbar/CourseLearningPage"));
+const AssignmentPage = lazy(() => import("./pages/navbar/AssignmentPage"));
+const QuizAttemptPage = lazy(() => import("./pages/quiz/QuizAttemptPage"));
+const ProfilePageCosmic = lazy(() => import("./pages/profile/ProfilePageCosmic"));
+const MentorProfilePage = lazy(() => import("./pages/mentor/MentorProfilePage"));
+const RecruiterProfilePage = lazy(() => import("./pages/business/RecruiterProfilePage"));
+const RecruiterPublicProfilePage = lazy(() => import("./pages/business/RecruiterPublicProfilePage"));
+const ProfileRouter = lazy(() => import("./components/shared/ProfileRouter"));
+const LearningReportPage = lazy(() => import("./pages/user/LearningReportPage"));
+const JobLabPage = lazy(() => import("./pages/user/JobLabPage"));
+const ExploreMapPage = lazy(() => import("./pages/ExploreMapPage"));
+const TeamMemberPortfolioPage = lazy(() => import("./pages/team/TeamMemberPortfolioPage"));
+const NotificationPage = lazy(() => import("./pages/NotificationPage"));
+const MessengerPage = lazy(() => import("./pages/navbar/MessengerPage"));
+const UserBookingsPage = lazy(() => import("./pages/user/UserBookingsPage"));
+const BookingDetailPage = lazy(() => import("./pages/booking/BookingDetailPage"));
+const TicTacToeGame = lazy(() => import("./components/game/tic-tac-toe/TicTacToeGame"));
+const MeowlAdventure = lazy(() => import("./components/game/meowl-adventure/MeowlAdventure"));
+const ContractDetailPage = lazy(() => import("./components/contract/ContractDetailPage"));
+const ContractForm = lazy(() => import("./components/contract/ContractForm"));
+const ContractSignPage = lazy(() => import("./components/contract/ContractSignPage"));
+const MyContractsPage = lazy(() => import("./pages/user/MyContractsPage"));
+const ContractManagementPage = lazy(() => import("./pages/business/ContractManagementPage"));
+const FateDetailPage = lazy(() => import("./components/jobs-odyssey/FateDetailPage"));
+const GigDetailPage = lazy(() => import("./components/jobs-odyssey/GigDetailPage"));
+const MeowlSkinShopPage = lazy(() => import("./pages/shop/MeowlSkinShopPage"));
+const UserGuidePage = lazy(() => import("./pages/user-guide/UserGuidePage"));
+const PlatformReviewsPage = lazy(() => import("./pages/reviews/PlatformReviewsPage"));
+const Certificate = lazy(() => import("./components/certificate/Certificate"));
 
 const CertificateVerifyPage = lazy(
   () => import("./components/certificate/CertificateVerifyPage"),
 );
 
+const RouteFallback = () => (
+  <div
+    className="loading-container"
+    style={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: "60vh" }}
+  >
+    <MeowlKuruLoader size="small" text="Loading..." />
+  </div>
+);
+
+type GtagFn = (command: string, eventName: string, params?: Record<string, unknown>) => void;
+
 const AppContents = () => {
   const location = useLocation();
+
+  // Stable random positions: computed once, never re-randomized on re-render (avoids layout/paint jank)
+  const dustParticles = useMemo(
+    () =>
+      Array.from({ length: 40 }, () => ({
+        left: `${Math.random() * 95}%`,
+        top: `${Math.random() * 95}%`,
+        animationDelay: `${Math.random() * 10}s`,
+        animationDuration: `${20 + Math.random() * 15}s`,
+      })),
+    [],
+  );
+
+  // Google Analytics (existing gtag in index.html): send page_view on SPA navigations.
+  // The initial page_view is already sent by gtag('config'), so skip the first render.
+  const isFirstPageView = useRef(true);
+  useEffect(() => {
+    if (isFirstPageView.current) {
+      isFirstPageView.current = false;
+      return;
+    }
+    const gtag = (window as unknown as { gtag?: GtagFn }).gtag;
+    gtag?.("event", "page_view", {
+      page_path: location.pathname + location.search,
+      page_location: window.location.href,
+      page_title: document.title,
+    });
+  }, [location.pathname, location.search]);
   // Determine if header is hidden
   const isHeaderHidden =
     fullScreenRoutes.has(location.pathname) ||
@@ -150,20 +196,12 @@ const AppContents = () => {
       <HeaderVisibilityWrapper />
       <div className="app__galaxy-bg">
         <div className="cosmic-dust">
-          {[...Array(40)].map((_, i) => (
-            <div
-              key={i}
-              className="dust-particle"
-              style={{
-                left: `${Math.random() * 95}%`,
-                top: `${Math.random() * 95}%`,
-                animationDelay: `${Math.random() * 10}s`,
-                animationDuration: `${20 + Math.random() * 15}s`,
-              }}
-            />
+          {dustParticles.map((style, i) => (
+            <div key={i} className="dust-particle" style={style} />
           ))}
         </div>
         <main>
+          <Suspense fallback={<RouteFallback />}>
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/about" element={<Navigate to="/" replace />} />
@@ -196,7 +234,11 @@ const AppContents = () => {
             />
             <Route
               path="/bookings/:bookingId"
-              element={<BookingDetailPage />}
+              element={
+                <AuthenticatedRoute>
+                  <BookingDetailPage />
+                </AuthenticatedRoute>
+              }
             />
             <Route path="/explore" element={<ExploreMapPage />} />
             <Route
@@ -217,7 +259,11 @@ const AppContents = () => {
               }
             />
             <Route path="/journey" element={<GSJJourneyPage />} />
-            <Route path="/journey/create" element={<JourneyCreatePage />} />
+            <Route path="/journey/create" element={
+                <AuthenticatedRoute>
+                  <JourneyCreatePage />
+                </AuthenticatedRoute>
+              } />
             <Route
               path="/roadmap/:id"
               element={
@@ -270,10 +316,18 @@ const AppContents = () => {
             />
             <Route path="/community" element={<CommunityHUD />} />
             <Route path="/community/:id" element={<PostDetailPage />} />
-            <Route path="/community/create" element={<BroadcastForm />} />
+            <Route path="/community/create" element={
+                <AuthenticatedRoute>
+                  <BroadcastForm />
+                </AuthenticatedRoute>
+              } />
             <Route
               path="/community/manage"
-              element={<CommunityDashboardPage />}
+              element={
+                <AuthenticatedRoute>
+                  <CommunityDashboardPage />
+                </AuthenticatedRoute>
+              }
             />
             <Route path="/jobs" element={<JobsPage />} />
             <Route path="/jobs/:jobId" element={<FateDetailPage />} />
@@ -320,7 +374,11 @@ const AppContents = () => {
             />
             <Route
               path="/portfolio/create"
-              element={<DossierCreatePortfolioPage />}
+              element={
+                <AuthenticatedRoute>
+                  <DossierCreatePortfolioPage />
+                </AuthenticatedRoute>
+              }
             />
             <Route
               path="/portfolio/:slug"
@@ -356,7 +414,9 @@ const AppContents = () => {
               path="/certificate/verify/:serial"
               element={<CertificateVerifyPage />}
             />
-            <Route path="/login" element={<ElevatorLoginPage />} />
+            <Route path="/login" element={<GoogleOAuthRouteWrapper>
+                  <ElevatorLoginPage />
+                </GoogleOAuthRouteWrapper>} />
             <Route
               path="/auth-warning"
               element={<AlreadyAuthenticatedWarning />}
@@ -364,15 +424,21 @@ const AppContents = () => {
             <Route path="/choose-role" element={<ChooseRolePage />} />
             <Route
               path="/register"
-              element={<ElevatorPersonalRegisterPage />}
+              element={<GoogleOAuthRouteWrapper>
+                  <ElevatorPersonalRegisterPage />
+                </GoogleOAuthRouteWrapper>}
             />
             <Route
               path="/register/business"
-              element={<ElevatorBusinessRegisterPage />}
+              element={<GoogleOAuthRouteWrapper>
+                  <ElevatorBusinessRegisterPage />
+                </GoogleOAuthRouteWrapper>}
             />
             <Route
               path="/register/mentor"
-              element={<ElevatorMentorRegisterPage />}
+              element={<GoogleOAuthRouteWrapper>
+                  <ElevatorMentorRegisterPage />
+                </GoogleOAuthRouteWrapper>}
             />
             <Route path="/verify-otp" element={<VerifyPage />} />
             <Route
@@ -380,8 +446,16 @@ const AppContents = () => {
               element={<ElevatorForgotPasswordPage />}
             />
             <Route path="/reset-password" element={<ResetPasswordPage />} />
-            <Route path="/set-password" element={<SetPasswordPage />} />
-            <Route path="/change-password" element={<ChangePasswordPage />} />
+            <Route path="/set-password" element={
+                <AuthenticatedRoute>
+                  <SetPasswordPage />
+                </AuthenticatedRoute>
+              } />
+            <Route path="/change-password" element={
+                <AuthenticatedRoute>
+                  <ChangePasswordPage />
+                </AuthenticatedRoute>
+              } />
             {/* Profile Routes by Role */}
             <Route
               path="/profile"
@@ -419,7 +493,11 @@ const AppContents = () => {
               path="/profile/business/:id"
               element={<RecruiterPublicProfilePage />}
             />
-            <Route path="/payment/transactional" element={<Transactional />} />
+            <Route path="/payment/transactional" element={
+                <AuthenticatedRoute>
+                  <Transactional />
+                </AuthenticatedRoute>
+              } />
             <Route
               path="/premium"
               element={
@@ -460,14 +538,30 @@ const AppContents = () => {
             <Route path="/course/:id/preview" element={<CourseDetailPage />} />
             <Route
               path="/course-learning/:courseSlug/:coursePublicId"
-              element={<CourseLearningPage />}
+              element={
+                <AuthenticatedRoute>
+                  <CourseLearningPage />
+                </AuthenticatedRoute>
+              }
             />
-            <Route path="/course-learning" element={<CourseLearningPage />} />
+            <Route path="/course-learning" element={
+                <AuthenticatedRoute>
+                  <CourseLearningPage />
+                </AuthenticatedRoute>
+              } />
             <Route
               path="/assignment/:assignmentId"
-              element={<AssignmentPage />}
+              element={
+                <AuthenticatedRoute>
+                  <AssignmentPage />
+                </AuthenticatedRoute>
+              }
             />
-            <Route path="/quiz/:quizId/attempt" element={<QuizAttemptPage />} />
+            <Route path="/quiz/:quizId/attempt" element={
+                <AuthenticatedRoute>
+                  <QuizAttemptPage />
+                </AuthenticatedRoute>
+              } />
             {/* Add the missing footer routes */}
             {/* Add these missing footer routes */}
             <Route path="/help-center" element={<HelpCenter />} />
@@ -494,19 +588,35 @@ const AppContents = () => {
             {/* Contract Routes — flattened directly (no nested <Routes> wrapper) */}
             <Route
               path="/business/contracts/:id/edit"
-              element={<ContractForm />}
+              element={
+                <AuthenticatedRoute>
+                  <ContractForm />
+                </AuthenticatedRoute>
+              }
             />
             <Route
               path="/business/contracts/create"
-              element={<ContractForm />}
+              element={
+                <AuthenticatedRoute>
+                  <ContractForm />
+                </AuthenticatedRoute>
+              }
             />
             <Route
               path="/business/contracts/:id"
-              element={<ContractDetailPage />}
+              element={
+                <AuthenticatedRoute>
+                  <ContractDetailPage />
+                </AuthenticatedRoute>
+              }
             />
             <Route
               path="/business/contracts"
-              element={<ContractManagementPage />}
+              element={
+                <AuthenticatedRoute>
+                  <ContractManagementPage />
+                </AuthenticatedRoute>
+              }
             />
             <Route
               path="/my-contracts"
@@ -516,10 +626,22 @@ const AppContents = () => {
                 </AuthenticatedRoute>
               }
             />
-            <Route path="/contracts/:id/sign" element={<ContractSignPage />} />
-            <Route path="/contracts/:id" element={<ContractDetailPage />} />
+            <Route path="/contracts/:id/sign" element={
+                <AuthenticatedRoute>
+                  <ContractSignPage />
+                </AuthenticatedRoute>
+              } />
+            <Route path="/contracts/:id" element={
+                <AuthenticatedRoute>
+                  <ContractDetailPage />
+                </AuthenticatedRoute>
+              } />
             {/* Violation Report Routes */}
-            <Route path="/report-violation" element={<ReportUserPage />} />
+            <Route path="/report-violation" element={
+                <AuthenticatedRoute>
+                  <ReportUserPage />
+                </AuthenticatedRoute>
+              } />
             <Route
               path="/my-reports"
               element={
@@ -652,7 +774,11 @@ const AppContents = () => {
                 </AdminRoute>
               }
             />
-            <Route path="/admin-security" element={<AdminSecurityPage />} />
+            <Route path="/admin-security" element={
+                <AuthenticatedRoute>
+                  <AdminSecurityPage />
+                </AuthenticatedRoute>
+              } />
             {/* Unauthorized Access */}
             <Route path="/unauthorized" element={<UnauthorizedPage />} />
             {/* Meowl Skin Shop */}
@@ -667,6 +793,7 @@ const AppContents = () => {
             {/* Catch-all route for 404 errors - must be last */}
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
+          </Suspense>
         </main>
         <FooterVisibilityWrapper />
         <MeowlBubbleWrapper />
@@ -680,27 +807,25 @@ const App = () => {
   useDisableNumberInputWheel();
 
   return (
-    <ChakraProvider value={defaultSystem}>
-      <LanguageProvider>
-        <ThemeProvider>
-          <ToastProvider>
-            <AuthProvider>
-              <MeowlSkinProvider>
-                <MeowlStateProvider>
-                  <ConfirmDialogProvider>
-                    <ChatSettingsProvider>
-                      <Router>
-                        <AppContents />
-                      </Router>
-                    </ChatSettingsProvider>
-                  </ConfirmDialogProvider>
-                </MeowlStateProvider>
-              </MeowlSkinProvider>
-            </AuthProvider>
-          </ToastProvider>
-        </ThemeProvider>
-      </LanguageProvider>
-    </ChakraProvider>
+    <LanguageProvider>
+      <ThemeProvider>
+        <ToastProvider>
+          <AuthProvider>
+            <MeowlSkinProvider>
+              <MeowlStateProvider>
+                <ConfirmDialogProvider>
+                  <ChatSettingsProvider>
+                    <Router>
+                      <AppContents />
+                    </Router>
+                  </ChatSettingsProvider>
+                </ConfirmDialogProvider>
+              </MeowlStateProvider>
+            </MeowlSkinProvider>
+          </AuthProvider>
+        </ToastProvider>
+      </ThemeProvider>
+    </LanguageProvider>
   );
 };
 

@@ -30,6 +30,7 @@ import {
   MENTOR_SKILL_DOMAINS,
   normalizeSkillKey,
 } from "../../utils/mentorSkillTaxonomy";
+import { useSeoMeta } from "../../hooks/useSeoMeta";
 import "../../components/mentorship-hud/mentorship-modern.css";
 
 interface Mentor {
@@ -528,8 +529,9 @@ const MentorshipPage = () => {
       }));
   }, [mentors]);
 
-  // Dynamic SEO Head metadata (Title, Meta Description, Keywords, OG, Twitter, Canonical)
-  useEffect(() => {
+  // Dynamic SEO Head metadata (Title, Meta Description, Keywords, OG, Twitter, Canonical, JSON-LD)
+  // with automatic unmount cleanup so SPA navigation never leaks mentorship tags onto other pages.
+  const mentorshipSeo = useMemo(() => {
     const activeSkillName =
       selectedSkill !== "all"
         ? skillOptions.find((s) => s.id === selectedSkill)?.name
@@ -560,20 +562,7 @@ const MentorshipPage = () => {
       .filter(Boolean)
       .join(", ");
 
-    const canonicalUrl = `${window.location.origin}/mentorship`;
-
-    document.title = seoTitle;
-    upsertMetaTag("name", "description", seoDescription);
-    upsertMetaTag("name", "keywords", seoKeywords);
-    upsertMetaTag("name", "robots", "index, follow");
-    upsertMetaTag("property", "og:title", seoTitle);
-    upsertMetaTag("property", "og:description", seoDescription);
-    upsertMetaTag("property", "og:type", "website");
-    upsertMetaTag("property", "og:url", canonicalUrl);
-    upsertMetaTag("name", "twitter:card", "summary_large_image");
-    upsertMetaTag("name", "twitter:title", seoTitle);
-    upsertMetaTag("name", "twitter:description", seoDescription);
-    upsertCanonicalLink(canonicalUrl);
+    return { seoTitle, seoDescription, seoKeywords };
   }, [
     selectedSkill,
     selectedDomain,
@@ -752,14 +741,17 @@ const MentorshipPage = () => {
     startIndex + mentorsPerPage,
   );
 
+  useSeoMeta({
+    title: mentorshipSeo.seoTitle,
+    description: mentorshipSeo.seoDescription,
+    keywords: mentorshipSeo.seoKeywords,
+    canonical: "/mentorship",
+    ogType: "website",
+    jsonLd: structuredData,
+  });
+
   return (
     <main className="ms-page">
-      {/* Structured Data JSON-LD for Search Engines */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-      />
-
       <UplinkHeader
         searchQuery={searchQuery}
         onSearchChange={(q) => {

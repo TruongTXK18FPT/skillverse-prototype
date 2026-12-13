@@ -6,7 +6,9 @@ import communityService, { CommentResponse, PostSummary } from '../../services/c
 import { useAuth } from '../../context/AuthContext';
 import LoginRequiredModal from '../../components/auth/LoginRequiredModal';
 import { decodeHtml } from '../../utils/htmlDecoder';
+import { sanitizeHtml, stripHtmlSafe } from '../../utils/sanitizeHtml';
 import './PostDetailPage.css';
+import { useSeoMeta } from '../../hooks/useSeoMeta';
 
 const normalizeReactionState = (post: Pick<PostSummary, 'likeCount' | 'dislikeCount' | 'likedByCurrentUser' | 'dislikedByCurrentUser'>) => ({
   likeCount: typeof post.likeCount === 'number' ? post.likeCount : 0,
@@ -22,6 +24,28 @@ const PostDetailPage: React.FC = () => {
   const { isAuthenticated, loading: authLoading } = useAuth();
 
   const [post, setPost] = useState<PostSummary | null>(null);
+
+  useSeoMeta({
+    title: post ? `${decodeHtml(post.title)} | Cộng đồng SkillVerse` : 'Bài viết cộng đồng | SkillVerse',
+    description: post ? stripHtmlSafe(decodeHtml(post.content || '')).slice(0, 155) : undefined,
+    canonical: post ? `/community/${post.id}` : '/community',
+    ogType: 'article',
+    ogImage: post?.thumbnailUrl || undefined,
+    jsonLd: post
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'Article',
+          headline: decodeHtml(post.title),
+          ...(post.thumbnailUrl ? { image: post.thumbnailUrl } : {}),
+          ...(post.createdAt ? { datePublished: post.createdAt } : {}),
+          publisher: {
+            '@type': 'Organization',
+            name: 'SkillVerse',
+            url: 'https://skillverse.vn',
+          },
+        }
+      : null,
+  });
   const [comments, setComments] = useState<CommentResponse[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -156,7 +180,7 @@ const PostDetailPage: React.FC = () => {
   if (!post) return <div style={{ padding: '2rem' }}>Không tìm thấy bài viết</div>;
 
   const decodedTitle = decodeHtml(post.title);
-  const contentHtml = decodeHtml(post.content || '');
+  const contentHtml = sanitizeHtml(decodeHtml(post.content || ''));
 
   // Check if the thumbnail is already present in the content (to avoid duplication)
   const isThumbnailInContent = post.thumbnailUrl && contentHtml.includes(post.thumbnailUrl);
@@ -224,10 +248,10 @@ const PostDetailPage: React.FC = () => {
         </article>
 
         <div style={{ marginTop: '2rem', maxWidth: '800px', margin: '2rem auto' }}>
-          <h3 style={{ marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <h2 style={{ marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '1.17em' }}>
             <MessageCircle size={20} />
             Bình luận ({comments.length})
-          </h3>
+          </h2>
           
           <div className="broadcast-form-group" style={{ marginBottom: '2rem' }}>
             <div style={{ position: 'relative' }}>

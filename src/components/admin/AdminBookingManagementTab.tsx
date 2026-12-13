@@ -47,6 +47,7 @@ import { getReviewByBookingId } from '../../services/reviewService';
 import { ReviewResponse } from '../../services/reviewService';
 import { showAppError, showAppSuccess } from '../../context/ToastContext';
 import './AdminBookingManagementTab.css';
+import { getSafeHref } from '../../utils/sanitizeHtml';
 
 type DisputeResolution =
   | 'FULL_REFUND'
@@ -856,13 +857,13 @@ const AdminBookingManagementTab: React.FC = () => {
                           {item.description && <p className="abm-evidence-desc">{item.description}</p>}
 
                           {isImage && item.fileUrl && (
-                            <a href={item.fileUrl} target="_blank" rel="noreferrer" className="abm-evidence-image-wrap">
+                            <a href={getSafeHref(item.fileUrl)} target="_blank" rel="noopener noreferrer" className="abm-evidence-image-wrap">
                               <img src={item.fileUrl} alt={item.fileName || `Evidence #${item.id}`} className="abm-evidence-image" />
                             </a>
                           )}
 
                           {item.fileUrl && (
-                            <a href={item.fileUrl} target="_blank" rel="noreferrer" className="abm-evidence-file">{item.fileName || 'Xem tệp'}</a>
+                            <a href={getSafeHref(item.fileUrl)} target="_blank" rel="noopener noreferrer" className="abm-evidence-file">{item.fileName || 'Xem tệp'}</a>
                           )}
 
                           {(item.reviewNotes || item.reviewedAt || item.reviewedBy) && (

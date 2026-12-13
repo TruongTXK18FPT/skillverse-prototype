@@ -46,6 +46,7 @@ import {
   formatFileSize,
 } from "../../services/fileUploadService";
 import RichTextEditor from "../shared/RichTextEditor";
+import { sanitizeHtml, sanitizeUrl } from "../../utils/sanitizeHtml";
 import "./MentorAssessmentCreator.css";
 
 interface Props {
@@ -489,7 +490,7 @@ const MentorAssessmentCreator: React.FC<Props> = ({
                       <span className="mac-preview-item__label">Mô tả yêu cầu chi tiết:</span>
                       <div 
                         className="mac-preview-item__val mac-rich-text-preview"
-                        dangerouslySetInnerHTML={{ __html: requirementDesc }}
+                        dangerouslySetInnerHTML={{ __html: sanitizeHtml(requirementDesc) }}
                       />
                     </div>
                   )}
@@ -800,26 +801,26 @@ const MentorAssessmentCreator: React.FC<Props> = ({
                     {assessment.submissionText || "(Không có nội dung)"}
                   </div>
                 </div>
-                {assessment.evidenceUrl && (
+                {sanitizeUrl(assessment.evidenceUrl) && (
                   <div className="mac-field">
                     <label>Evidence:</label>
                     <a
-                      href={assessment.evidenceUrl}
+                      href={sanitizeUrl(assessment.evidenceUrl)}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="mac-link"
                     >
                       Xem evidence ↗
                     </a>
                   </div>
                 )}
-                {assessment.attachmentUrl && (
+                {sanitizeUrl(assessment.attachmentUrl) && (
                   <div className="mac-field">
                     <label>Attachment:</label>
                     <a
-                      href={assessment.attachmentUrl}
+                      href={sanitizeUrl(assessment.attachmentUrl)}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="mac-link"
                     >
                       Tải file ↗

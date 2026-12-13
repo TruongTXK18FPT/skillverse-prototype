@@ -1,5 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800&display=swap&subset=vietnamese");
-
+/* Be Vietnam Pro is loaded non-blocking via index.html */
 .svVerifyPage {
   --sv-font-body: "Be Vietnam Pro", "Segoe UI", Tahoma, sans-serif;
   --sv-font-head:

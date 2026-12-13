@@ -21,6 +21,7 @@ import MemberListModal from './MemberListModal';
 import MessageBubble, { MessageData, MessageType } from './MessageBubble';
 import { getGroupMessages, sendMessage, getGroupDetail, type GroupMemberDTO } from '../../services/groupChatService';
 import { API_BASE_URL } from '../../services/axiosInstance';
+import { getAccessToken } from '../../utils/authStorage';
 import { useChatSettings } from '../../context/ChatSettingsContext';
 import { playNotificationSound } from '../../utils/notificationSound';
 import './GroupChatWindow.css';
@@ -177,8 +178,10 @@ const GroupChatWindow: React.FC<GroupChatWindowProps> = ({
   const setupWebSocket = () => {
     const socketUrl = API_BASE_URL.replace(/\/api\/?$/i, '/ws');
     const socket = new SockJS(socketUrl);
+    const token = getAccessToken();
     const client = new Client({
       webSocketFactory: () => socket as any,
+      connectHeaders: token ? { Authorization: `Bearer ${token}` } : {},
       reconnectDelay: 5000,
       heartbeatIncoming: 4000,
       heartbeatOutgoing: 4000,

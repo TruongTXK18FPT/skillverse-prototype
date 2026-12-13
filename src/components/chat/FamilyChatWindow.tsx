@@ -12,6 +12,7 @@ import {
   Image as ImageIcon
 } from 'lucide-react';
 import { API_BASE_URL } from '../../services/axiosInstance';
+import { getAccessToken } from '../../utils/authStorage';
 import EmojiPicker from './EmojiPicker';
 import GifPicker from './GifPicker';
 import './FamilyChatWindow.css';
@@ -86,8 +87,10 @@ const FamilyChatWindow: React.FC<FamilyChatWindowProps> = ({
 
   const connectWebSocket = () => {
     const socket = new SockJS(`${API_BASE_URL.replace('/api', '')}/ws`);
+    const token = getAccessToken();
     const client = new Client({
       webSocketFactory: () => socket as any,
+      connectHeaders: token ? { Authorization: `Bearer ${token}` } : {},
       reconnectDelay: 5000,
       onConnect: () => {
         setConnected(true);

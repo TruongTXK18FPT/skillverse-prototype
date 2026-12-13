@@ -1182,7 +1182,7 @@ const UserManagementTabCosmic: React.FC = () => {
         onSuccess={handleSecuritySuccess}
         title="Xác thực Admin"
         description="Tính năng tặng quà yêu cầu quyền truy cập cấp cao. Vui lòng nhập mã bảo mật để tiếp tục."
-        requiredKey={import.meta.env.VITE_ADMIN_GIFT_SECRET}
+        verifyMode="gift-secret"
       />
 
       {/* Assign Role Modal */}

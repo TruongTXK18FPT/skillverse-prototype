@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import MeowlKuruLoader from '../kuru-loader/MeowlKuruLoader';
 import { uploadImage, validateImage, UploadProgress } from '../../services/fileUploadService';
+import { escapeHtmlText, sanitizeHtml, sanitizeUrl } from '../../utils/sanitizeHtml';
 import './RichTextEditor.css';
 
 interface RichTextEditorProps {
@@ -40,7 +41,7 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({ initialContent = '', on
   // Initialize content
   useEffect(() => {
     if (editorRef.current && initialContent && !editorRef.current.innerHTML) {
-      editorRef.current.innerHTML = initialContent;
+      editorRef.current.innerHTML = sanitizeHtml(initialContent);
     }
   }, [initialContent]);
 
@@ -77,7 +78,12 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({ initialContent = '', on
   const insertLink = () => {
     const url = prompt('Nhập URL:');
     if (url) {
-      execCommand('createLink', url);
+      const safeUrl = sanitizeUrl(url);
+      if (!safeUrl) {
+        alert('URL không hợp lệ. Chỉ chấp nhận liên kết http://, https://, mailto: hoặc đường dẫn tương đối.');
+        return;
+      }
+      execCommand('createLink', safeUrl);
     }
   };
 
@@ -159,17 +165,31 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({ initialContent = '', on
   const handleInsertImage = () => {
     if (!pendingImage || !editorRef.current) return;
 
+    const safeImageUrl = sanitizeUrl(pendingImage.url);
+    if (!safeImageUrl) {
+      setUploadError('URL hình ảnh không hợp lệ.');
+      setShowCaptionModal(false);
+      setPendingImage(null);
+      setCaptionText('');
+      return;
+    }
+
+    const escapedUrl = escapeHtmlText(safeImageUrl);
+    const trimmedCaption = captionText.trim();
+    const escapedCaption = escapeHtmlText(trimmedCaption);
+    const escapedFilename = escapeHtmlText(pendingImage.filename);
+
     let imgHtml = '';
-    if (captionText.trim()) {
+    if (trimmedCaption) {
       imgHtml = `
         <figure style="margin: 1rem 0; text-align: center;">
-          <img src="${pendingImage.url}" alt="${captionText}" style="max-width: 100%; height: auto; border-radius: 8px;" />
-          <figcaption style="margin-top: 0.5rem; color: #888; font-style: italic; font-size: 0.9rem;">${captionText}</figcaption>
+          <img src="${escapedUrl}" alt="${escapedCaption}" style="max-width: 100%; height: auto; border-radius: 8px;" />
+          <figcaption style="margin-top: 0.5rem; color: #888; font-style: italic; font-size: 0.9rem;">${escapedCaption}</figcaption>
         </figure>
         <p><br/></p>
       `;
     } else {
-      imgHtml = `<img src="${pendingImage.url}" alt="${pendingImage.filename}" style="max-width: 100%; height: auto; border-radius: 8px; margin: 8px 0;" />`;
+      imgHtml = `<img src="${escapedUrl}" alt="${escapedFilename}" style="max-width: 100%; height: auto; border-radius: 8px; margin: 8px 0;" />`;
     }
     
     execCommand('insertHTML', imgHtml);

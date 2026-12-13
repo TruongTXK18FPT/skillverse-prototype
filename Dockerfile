@@ -10,25 +10,34 @@ COPY package*.json ./
 # Install dependencies (including dev dependencies for build)
 RUN npm ci --silent
 
-# Copy source code
+# Copy source code (.env is excluded via .dockerignore)
 COPY . .
+
+# Public build-time configuration ONLY (never pass secrets as Vite env vars)
+ARG VITE_BACKEND_URL
+ARG VITE_FRONTEND_URL=https://skillverse.vn
+ARG VITE_GOOGLE_CLIENT_ID
+ENV VITE_BACKEND_URL=$VITE_BACKEND_URL \
+    VITE_FRONTEND_URL=$VITE_FRONTEND_URL \
+    VITE_GOOGLE_CLIENT_ID=$VITE_GOOGLE_CLIENT_ID
 
 # Build the application
 RUN npm run build
 
-# Production stage with Nginx
-FROM nginx:1.25-alpine
+# Production stage with hardened, supported Nginx + Brotli (runs non-root on port 8080)
+FROM nginx:1.27-alpine
 
-# Install curl for health check (as root user)
-RUN apk --no-cache add curl
+# Install curl for healthcheck and Brotli module for Nginx
+RUN apk --no-cache add curl nginx-mod-http-brotli
 
-# Copy custom nginx configuration
+# Copy hardened nginx configuration & shared security headers
 COPY nginx.conf /etc/nginx/nginx.conf
+COPY security-headers.conf /etc/nginx/security-headers.conf
 
 # Copy built app from build stage
 COPY --from=build /app/dist /usr/share/nginx/html
 
-# Create nginx user and set permissions for directories that nginx needs to write
+# Grant write permissions strictly to directories needed by unprivileged nginx user
 RUN chown -R nginx:nginx /usr/share/nginx/html && \
     chown -R nginx:nginx /var/cache/nginx && \
     chown -R nginx:nginx /var/log/nginx && \
@@ -36,15 +45,15 @@ RUN chown -R nginx:nginx /usr/share/nginx/html && \
     touch /var/run/nginx.pid && \
     chown nginx:nginx /var/run/nginx.pid
 
-# Run as root to avoid permission issues (acceptable in containerized environment)
-# USER nginx
+# Drop root privileges — run as unprivileged nginx user
+USER nginx
 
-# Expose port
-EXPOSE 80
+# Expose unprivileged container port (bind 127.0.0.1:3000:8080 on host)
+EXPOSE 8080
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=10s --start-period=20s --retries=3 \
-  CMD curl -f http://localhost:80/health || exit 1
+  CMD curl -f http://127.0.0.1:8080/health || exit 1
 
 # Start nginx
 CMD ["nginx", "-g", "daemon off;"]

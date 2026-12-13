@@ -15,6 +15,7 @@ import violationReportService, {
 import ReportActionModals from './ReportActionModals';
 import { showAppError } from '../../context/ToastContext';
 import './ReportsTabCosmic.css';
+import { getSafeHref } from '../../utils/sanitizeHtml';
 
 const ReportsTabCosmic: React.FC = () => {
   const [activeFilter, setActiveFilter] = useState<string>('all');
@@ -394,7 +395,7 @@ const ReportsTabCosmic: React.FC = () => {
                                 <ExternalLink size={14} />
                                 <span>{item.evidenceType} - {item.fileName || item.description}</span>
                                 {item.fileUrl && (
-                                  <a href={item.fileUrl} target="_blank" rel="noopener noreferrer">
+                                  <a href={getSafeHref(item.fileUrl)} target="_blank" rel="noopener noreferrer">
                                     Xem
                                   </a>
                                 )}

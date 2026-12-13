@@ -12,6 +12,28 @@
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
 import { Contract, ContractType } from "../../types/contract";
+import { escapeHtmlText, sanitizeHtml } from "../../utils/sanitizeHtml";
+
+const SAFE_SIGNATURE_DATA_URL_RE =
+  /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=\s]+$/i;
+
+function sanitizeSignatureImageUrl(url?: string | null): string | undefined {
+  if (!url) return undefined;
+  const trimmed = url.trim();
+  if (!trimmed || /[\u0000-\u001F\u007F]/.test(trimmed)) return undefined;
+  if (SAFE_SIGNATURE_DATA_URL_RE.test(trimmed)) {
+    return trimmed;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+      return trimmed;
+    }
+  } catch {
+    return undefined;
+  }
+  return undefined;
+}
 
 export interface ContractHTMLOptions {
   showWatermark?: string;
@@ -1196,11 +1218,18 @@ function getContractClausesHTML(contract: Contract): string {
 }
 
 function buildSignatureSectionHTML(contract: Contract): string {
-  const employerSignature = contract.employerSignatureUrl
-    ? `<img src="${contract.employerSignatureUrl}" class="signature-img" style="max-width:180px;max-height:80px;object-fit:contain;display:block;" crossorigin="anonymous" />`
+  const safeEmployerSignatureUrl = sanitizeSignatureImageUrl(
+    contract.employerSignatureUrl,
+  );
+  const safeCandidateSignatureUrl = sanitizeSignatureImageUrl(
+    contract.candidateSignatureUrl,
+  );
+
+  const employerSignature = safeEmployerSignatureUrl
+    ? `<img src="${escapeHtmlText(safeEmployerSignatureUrl)}" class="signature-img" style="max-width:180px;max-height:80px;object-fit:contain;display:block;" crossorigin="anonymous" />`
     : '<div class="signature-line" style="width:70%;height:1px;border-top:1px dashed #000;border-bottom:none;"></div>';
-  const candidateSignature = contract.candidateSignatureUrl
-    ? `<img src="${contract.candidateSignatureUrl}" class="signature-img" style="max-width:180px;max-height:80px;object-fit:contain;display:block;" crossorigin="anonymous" />`
+  const candidateSignature = safeCandidateSignatureUrl
+    ? `<img src="${escapeHtmlText(safeCandidateSignatureUrl)}" class="signature-img" style="max-width:180px;max-height:80px;object-fit:contain;display:block;" crossorigin="anonymous" />`
     : '<div class="signature-line" style="width:70%;height:1px;border-top:1px dashed #000;border-bottom:none;"></div>';
 
   return `
@@ -1347,7 +1376,7 @@ function parseClauseSections(clauseHtml: string): ClauseSectionDescriptor[] {
   }
 
   const container = document.createElement("div");
-  container.innerHTML = clauseHtml;
+  container.innerHTML = sanitizeHtml(clauseHtml);
 
   const sections: ClauseSectionDescriptor[] = [];
   let currentSection: ClauseSectionDescriptor | null = null;
@@ -2148,7 +2177,7 @@ export async function generateContractPDF(
   const c: Contract = { ...contract };
 
   const isDataImageUrl = (value?: string) =>
-    !!value && /^data:image\/[a-zA-Z0-9.+-]+;base64,/u.test(value);
+    !!value && /^data:image\/(png|jpeg|webp);base64,/i.test(value);
 
   if (contract.employerSignatureUrl) {
     const employerSignatureDataUrl = await imageUrlToBase64(

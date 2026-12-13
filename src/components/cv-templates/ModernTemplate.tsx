@@ -12,6 +12,7 @@ import {
   Globe,
   ExternalLink,
 } from "lucide-react";
+import { getSafeHref } from '../../utils/sanitizeHtml';
 
 interface Props {
   data: CVStructuredData;
@@ -165,7 +166,7 @@ export const ModernTemplate: React.FC<Props> = ({ data }) => {
                     {proj.title}
                     {proj.url && (
                       <a
-                        href={proj.url}
+                        href={getSafeHref(proj.url)}
                         target="_blank"
                         rel="noreferrer"
                         className="cv-mod-project-link"

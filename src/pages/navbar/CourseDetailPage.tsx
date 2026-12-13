@@ -52,6 +52,7 @@ import PurchaseCourseModal from "../../components/course/PurchaseCourseModal";
 import LoginRequiredModal from "../../components/auth/LoginRequiredModal";
 import Toast from "../../components/shared/Toast";
 import "../../styles/CourseDetailCockpit.css";
+import { useSeoMeta } from "../../hooks/useSeoMeta";
 
 const COURSE_DETAIL_RETURN_PREFIX = "course-detail-return-context:";
 
@@ -94,6 +95,32 @@ const CourseDetailPage = () => {
   const { toast, showSuccess, showError, showInfo, hideToast } = useToast();
   const [course, setCourse] = useState<CourseDetailDTO | null>(null);
   const [modules, setModules] = useState<ModuleDetailDTO[]>([]);
+
+  const courseJsonLd = useMemo(() => {
+    if (!course) return null;
+    return {
+      "@context": "https://schema.org",
+      "@type": "Course",
+      name: course.title,
+      description: course.shortDescription || course.description || "",
+      provider: {
+        "@type": "Organization",
+        name: "SkillVerse",
+        sameAs: "https://skillverse.vn",
+      },
+      ...(course.thumbnailUrl ? { image: course.thumbnailUrl } : {}),
+    };
+  }, [course]);
+
+  useSeoMeta({
+    title: course ? `${course.title} | Khóa học SkillVerse` : "Chi tiết khóa học | SkillVerse",
+    description:
+      course?.shortDescription ||
+      (course?.description ? course.description.slice(0, 155) : undefined),
+    canonical: course ? `/courses/${course.id}` : "/courses",
+    ogImage: course?.thumbnailUrl || undefined,
+    jsonLd: courseJsonLd,
+  });
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("overview");
   const [expandedModule, setExpandedModule] = useState<number | null>(null);
@@ -573,9 +600,9 @@ const CourseDetailPage = () => {
         <div className="cockpit-detail-hud-frame">
           <div className="cockpit-detail-error">
             <Shield className="cockpit-detail-error-icon" />
-            <h2 className="cockpit-detail-error-title">
+            <h1 className="cockpit-detail-error-title">
               KHÔNG TÌM THẤY KHÓA HỌC
-            </h2>
+            </h1>
             <p className="cockpit-detail-error-text">
               Khóa học không tồn tại trong hệ thống
             </p>
@@ -772,10 +799,10 @@ const CourseDetailPage = () => {
                       className="cockpit-detail-instructor-mini-avatar"
                     />
                     <div className="cockpit-detail-instructor-mini-info">
-                      <h3 className="cockpit-detail-instructor-mini-name">
+                      <p className="cockpit-detail-instructor-mini-name">
                         {course.author.fullName ||
                           `${course.author.firstName} ${course.author.lastName}`}
-                      </h3>
+                      </p>
                       {mentorProfile?.specialization && (
                         <p className="cockpit-detail-instructor-mini-spec">
                           {mentorProfile.specialization}
@@ -1050,9 +1077,9 @@ const CourseDetailPage = () => {
                               </span>
                             </div>
                             <div className="cockpit-detail-module-info">
-                              <h4 className="cockpit-detail-module-title">
+                              <h3 className="cockpit-detail-module-title">
                                 {module.title}
-                              </h4>
+                              </h3>
                               {module.description && (
                                 <p className="cockpit-detail-module-desc">
                                   {module.description}

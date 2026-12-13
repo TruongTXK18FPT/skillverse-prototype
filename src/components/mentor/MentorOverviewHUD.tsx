@@ -27,6 +27,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../hooks/useToast";
 import MentorCourseAnalyticsTab from '../mentor/MentorCourseAnalyticsTab';
 import "./MentorOverviewHUD.css";
+import { getSafeHref } from '../../utils/sanitizeHtml';
 
 interface MentorOverviewHUDProps {
   onNavigate: (tab: string) => void;
@@ -593,7 +594,7 @@ const MentorOverviewHUD: React.FC<MentorOverviewHUDProps> = ({
                         </span>
                       </div>
                       {nextBooking.meetingLink && (
-                        <a href={nextBooking.meetingLink} target="_blank" rel="noopener noreferrer" className="join-class-btn">
+                        <a href={getSafeHref(nextBooking.meetingLink)} target="_blank" rel="noopener noreferrer" className="join-class-btn">
                           <Video size={16} /> Tham gia lớp học
                         </a>
                       )}

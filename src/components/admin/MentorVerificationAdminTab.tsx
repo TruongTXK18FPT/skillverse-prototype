@@ -41,6 +41,7 @@ import {
 import { useToast } from '../../hooks/useToast';
 import { useScrollToListTopOnPagination } from '../../hooks/useScrollToListTopOnPagination';
 import './MentorVerificationAdminTab.css';
+import { getSafeHref } from '../../utils/sanitizeHtml';
 
 type FilterType = 'ALL' | 'PENDING' | 'HISTORY';
 type RequesterRole = 'MENTOR' | 'STUDENT';
@@ -468,7 +469,7 @@ const MentorVerificationAdminTab: React.FC<MentorVerificationAdminTabProps> = ({
                           <span className="admin-link-url">{selectedBatch.githubUrl}</span>
                         </div>
                       </div>
-                      <a href={selectedBatch.githubUrl} target="_blank" rel="noopener noreferrer" className="admin-btn-outline">
+                      <a href={getSafeHref(selectedBatch.githubUrl)} target="_blank" rel="noopener noreferrer" className="admin-btn-outline">
                         Mở Tab Mới <ExternalLink size={14} />
                       </a>
                     </div>
@@ -482,7 +483,7 @@ const MentorVerificationAdminTab: React.FC<MentorVerificationAdminTabProps> = ({
                           <span className="admin-link-url">{selectedBatch.portfolioUrl}</span>
                         </div>
                       </div>
-                      <a href={selectedBatch.portfolioUrl} target="_blank" rel="noopener noreferrer" className="admin-btn-outline">
+                      <a href={getSafeHref(selectedBatch.portfolioUrl)} target="_blank" rel="noopener noreferrer" className="admin-btn-outline">
                         Mở Tab Mới <ExternalLink size={14} />
                       </a>
                     </div>
@@ -509,13 +510,13 @@ const MentorVerificationAdminTab: React.FC<MentorVerificationAdminTabProps> = ({
                       <div className="admin-file-card-header">
                         <span className="admin-file-type">{getEvidenceIcon(ev.evidenceType)} {getEvidenceLabel(ev.evidenceType)}</span>
                         {ev.evidenceUrl && (
-                          <a href={ev.evidenceUrl} target="_blank" rel="noopener noreferrer" className="admin-btn-text">
+                          <a href={getSafeHref(ev.evidenceUrl)} target="_blank" rel="noopener noreferrer" className="admin-btn-text">
                             Mở <ExternalLink size={14} />
                           </a>
                         )}
                       </div>
                       {ev.evidenceUrl && (
-                        <a href={ev.evidenceUrl} target="_blank" rel="noopener noreferrer" className="admin-file-url">
+                        <a href={getSafeHref(ev.evidenceUrl)} target="_blank" rel="noopener noreferrer" className="admin-file-url">
                           {ev.evidenceUrl}
                         </a>
                       )}
@@ -535,7 +536,7 @@ const MentorVerificationAdminTab: React.FC<MentorVerificationAdminTabProps> = ({
                           />
                           <p style={{textAlign: 'center', padding: '1rem', color: '#64748b', fontSize: '0.9rem'}}>
                             (Hệ thống tự động trích xuất Trang 1 làm bản xem trước vì Cloudinary chưa kịp cập nhật quyền truy cập PDF)<br/>
-                            <a href={ev.evidenceUrl} target="_blank" rel="noopener noreferrer" style={{color: '#38bdf8', marginTop: '0.5rem', display: 'inline-block'}}>
+                            <a href={getSafeHref(ev.evidenceUrl)} target="_blank" rel="noopener noreferrer" style={{color: '#38bdf8', marginTop: '0.5rem', display: 'inline-block'}}>
                               Mở File Gốc (Có thể mất 1 tiếng để Cloudinary mở khóa hoàn toàn)
                             </a>
                           </p>

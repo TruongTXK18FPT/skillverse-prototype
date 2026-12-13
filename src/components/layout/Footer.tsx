@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { Mail, Phone, MapPin, ArrowUp, Users, Sparkles, Shield } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import '../../styles/Footer.css';
@@ -10,6 +11,28 @@ import LogoTet from '../../assets/brand/logo-tet.png';
 const Footer = () => {
   const { theme } = useTheme();
   const { translations } = useLanguage();
+  const fbContainerRef = useRef<HTMLDivElement>(null);
+  const [showFbEmbed, setShowFbEmbed] = useState(false);
+
+  // Lazy-mount Facebook Page iframe only when footer enters viewport (keeps embed intact, avoids blocking initial load)
+  useEffect(() => {
+    const node = fbContainerRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      setShowFbEmbed(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShowFbEmbed(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '200px 0px' }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
   const mapUrl = "https://www.google.com/maps/embed?pb=!1m16!1m12!1m3!1d31355.755907056393!2d106.80691566973627!3d10.841127618407334!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!2m1!1sfpt%20university!5e0!3m2!1sen!2s!4v1709561248044!5m2!1sen!2s";
 
   const getLogo = () => {
@@ -108,18 +131,36 @@ const Footer = () => {
           {/* Facebook Page Embed - Tech Style */}
           <div className="facebook-section-bottom">
             <h3 className="footer-title">Facebook</h3>
-            <div className="facebook-embed-tech">
-              <iframe
-                src="https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2Fprofile.php%3Fid%3D61581184190711&tabs=timeline&width=500&height=280&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=true"
-                width="100%"
-                height="280"
-                style={{ border: 'none', overflow: 'hidden', borderRadius: '12px' }}
-                scrolling="no"
-                frameBorder="0"
-                allowFullScreen={true}
-                allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
-                title="Facebook Page"
-              ></iframe>
+            <div className="facebook-embed-tech" ref={fbContainerRef}>
+              {showFbEmbed ? (
+                <iframe
+                  src="https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2Fprofile.php%3Fid%3D61581184190711&tabs=timeline&width=500&height=280&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=true"
+                  width="100%"
+                  height="280"
+                  style={{ border: 'none', overflow: 'hidden', borderRadius: '12px' }}
+                  scrolling="no"
+                  frameBorder="0"
+                  allowFullScreen={true}
+                  allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+                  title="Facebook Page"
+                  loading="lazy"
+                ></iframe>
+              ) : (
+                <div
+                  style={{
+                    height: '280px',
+                    borderRadius: '12px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    background: 'rgba(15, 23, 42, 0.35)',
+                    color: '#94a3b8',
+                    fontSize: '0.9rem',
+                  }}
+                >
+                  Đang tải trang Facebook SkillVerse...
+                </div>
+              )}
             </div>
           </div>
 

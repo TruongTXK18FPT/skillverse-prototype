@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import ReactDOM from 'react-dom';
 import { Lock, X, ShieldAlert, Key } from 'lucide-react';
+import axiosInstance from '../../services/axiosInstance';
 import './AdminSecurityGateModal.css';
 
 interface AdminSecurityGateModalProps {
@@ -9,7 +10,13 @@ interface AdminSecurityGateModalProps {
   onSuccess: () => void;
   title?: string;
   description?: string;
-  requiredKey?: string;
+  /**
+   * Which server-side secret to verify against.
+   * Secrets are NEVER shipped in the frontend bundle; verification happens on the backend.
+   * - 'security-key' -> POST /admin/security/verify-key
+   * - 'gift-secret'  -> POST /admin/security/verify-gift-secret
+   */
+  verifyMode?: 'security-key' | 'gift-secret';
 }
 
 const AdminSecurityGateModal: React.FC<AdminSecurityGateModalProps> = ({
@@ -18,7 +25,7 @@ const AdminSecurityGateModal: React.FC<AdminSecurityGateModalProps> = ({
   onSuccess,
   title = "Xác thực bảo mật",
   description = "Vui lòng nhập mã bảo mật Admin để tiếp tục hành động này.",
-  requiredKey
+  verifyMode = 'security-key'
 }) => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -26,25 +33,35 @@ const AdminSecurityGateModal: React.FC<AdminSecurityGateModalProps> = ({
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading) return;
     setError('');
     setLoading(true);
 
-    // Simulate a slight delay for security feel (and prevent brute force speed)
-    setTimeout(() => {
-      const adminKey = import.meta.env.VITE_ADMIN_SECURITY_KEY;
-      const targetKey = requiredKey || adminKey;
-      
-      if (password === targetKey) {
-        setLoading(false);
+    try {
+      const { data } = verifyMode === 'gift-secret'
+        ? await axiosInstance.post('/admin/security/verify-gift-secret', { secret: password })
+        : await axiosInstance.post('/admin/security/verify-key', { securityKey: password });
+
+      if (data?.verified === true) {
         setPassword('');
         onSuccess();
       } else {
-        setLoading(false);
-        setError('Mã bảo mật không chính xác!');
+        setError(data?.message || 'Mã bảo mật không chính xác!');
       }
-    }, 800);
+    } catch (err: unknown) {
+      const response = (err as { response?: { status?: number; data?: { message?: string } } }).response;
+      if (response?.status === 429) {
+        setError(response.data?.message || 'Thử sai quá nhiều lần. Vui lòng thử lại sau.');
+      } else if (response?.status === 503) {
+        setError('Khóa bảo mật chưa được cấu hình trên máy chủ.');
+      } else {
+        setError('Không thể xác thực lúc này. Vui lòng thử lại.');
+      }
+    } finally {
+      setLoading(false);
+    }
   };
 
   return ReactDOM.createPortal(

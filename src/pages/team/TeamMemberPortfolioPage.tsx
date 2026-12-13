@@ -14,6 +14,7 @@ import {
   Linkedin,
   Mail,
   MapPin,
+  Phone,
   ShieldCheck,
   Sparkles,
   Terminal,
@@ -148,6 +149,15 @@ const TeamMemberPortfolioPage: React.FC = () => {
                 >
                   <Mail size={16} />
                   <span>Liên hệ Email</span>
+                </a>
+              )}
+              {member.links.phone && (
+                <a
+                  href={`tel:${member.links.phone}`}
+                  className="sv-hero-link-btn"
+                >
+                  <Phone size={16} />
+                  <span>{member.links.phone}</span>
                 </a>
               )}
             </div>

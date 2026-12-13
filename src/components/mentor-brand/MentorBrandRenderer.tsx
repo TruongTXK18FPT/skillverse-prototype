@@ -46,6 +46,7 @@ import {
 import { CourseSummaryDTO } from "../../data/courseDTOs";
 import { ReviewResponse } from "../../services/reviewService";
 import "./MentorBrandPage.css";
+import { getSafeHref } from '../../utils/sanitizeHtml';
 
 interface MentorBrandRendererProps {
   data: MentorBrandResponse;
@@ -464,37 +465,37 @@ const MentorBrandRenderer: React.FC<MentorBrandRendererProps> = ({
 
             <div className="mb-hero-socials">
               {socials.website && (
-                <a href={socials.website} target="_blank" rel="noopener noreferrer" className="mb-social-chip">
+                <a href={getSafeHref(socials.website)} target="_blank" rel="noopener noreferrer" className="mb-social-chip">
                   <Globe size={13} />
                   <span>Website</span>
                 </a>
               )}
               {socials.linkedin && (
-                <a href={socials.linkedin} target="_blank" rel="noopener noreferrer" className="mb-social-chip">
+                <a href={getSafeHref(socials.linkedin)} target="_blank" rel="noopener noreferrer" className="mb-social-chip">
                   <Linkedin size={13} />
                   <span>LinkedIn</span>
                 </a>
               )}
               {socials.github && (
-                <a href={socials.github} target="_blank" rel="noopener noreferrer" className="mb-social-chip">
+                <a href={getSafeHref(socials.github)} target="_blank" rel="noopener noreferrer" className="mb-social-chip">
                   <Github size={13} />
                   <span>GitHub</span>
                 </a>
               )}
               {socials.youtube && (
-                <a href={socials.youtube} target="_blank" rel="noopener noreferrer" className="mb-social-chip">
+                <a href={getSafeHref(socials.youtube)} target="_blank" rel="noopener noreferrer" className="mb-social-chip">
                   <Youtube size={13} />
                   <span>YouTube</span>
                 </a>
               )}
               {socials.facebook && (
-                <a href={socials.facebook} target="_blank" rel="noopener noreferrer" className="mb-social-chip">
+                <a href={getSafeHref(socials.facebook)} target="_blank" rel="noopener noreferrer" className="mb-social-chip">
                   <ExternalLink size={13} />
                   <span>Facebook</span>
                 </a>
               )}
               {socials.tiktok && (
-                <a href={socials.tiktok} target="_blank" rel="noopener noreferrer" className="mb-social-chip">
+                <a href={getSafeHref(socials.tiktok)} target="_blank" rel="noopener noreferrer" className="mb-social-chip">
                   <Film size={13} />
                   <span>TikTok</span>
                 </a>
@@ -718,7 +719,7 @@ const MentorBrandRenderer: React.FC<MentorBrandRendererProps> = ({
                       <p className="mb-press-excerpt mb-clamp-2">{article.excerpt}</p>
                     )}
                     {article.url && (
-                      <a href={article.url} target="_blank" rel="noopener noreferrer" className="mb-press-link">
+                      <a href={getSafeHref(article.url)} target="_blank" rel="noopener noreferrer" className="mb-press-link">
                         <span>Đọc bài viết</span>
                         <ExternalLink size={13} />
                       </a>
@@ -748,7 +749,7 @@ const MentorBrandRenderer: React.FC<MentorBrandRendererProps> = ({
                     <p className="mb-press-excerpt mb-clamp-2">{article.excerpt}</p>
                   )}
                   {article.url && (
-                    <a href={article.url} target="_blank" rel="noopener noreferrer" className="mb-press-link">
+                    <a href={getSafeHref(article.url)} target="_blank" rel="noopener noreferrer" className="mb-press-link">
                       <span>Đọc bài viết</span>
                       <ExternalLink size={13} />
                     </a>
@@ -926,13 +927,13 @@ const MentorBrandRenderer: React.FC<MentorBrandRendererProps> = ({
                   )}
                   <div className="mb-hero-socials" style={{ marginTop: "0.25rem" }}>
                     {project.projectUrl && (
-                      <a href={project.projectUrl} target="_blank" rel="noopener noreferrer" className="mb-press-link">
+                      <a href={getSafeHref(project.projectUrl)} target="_blank" rel="noopener noreferrer" className="mb-press-link">
                         <span>Xem sản phẩm</span>
                         <ExternalLink size={12} />
                       </a>
                     )}
                     {project.githubUrl && (
-                      <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className="mb-press-link">
+                      <a href={getSafeHref(project.githubUrl)} target="_blank" rel="noopener noreferrer" className="mb-press-link">
                         <Github size={12} />
                         <span>Mã nguồn</span>
                       </a>

@@ -22,6 +22,7 @@ import Toast from "../../components/shared/Toast";
 import MeowlKuruLoader from "../../components/kuru-loader/MeowlKuruLoader";
 import { resolveRecruitmentAssetUrl } from "../../utils/recruitmentUi";
 import "./RecruiterPublicProfilePage.css";
+import { useSeoMeta } from "../../hooks/useSeoMeta";
 
 interface RawBusinessProfile {
   id?: number;
@@ -199,6 +200,14 @@ const RecruiterPublicProfilePage: React.FC = () => {
   const isOwnProfile = user?.id === recruiterId;
 
   const [profile, setProfile] = useState<PublicCompanyProfile | null>(null);
+
+  useSeoMeta({
+    title: profile ? `${profile.companyName} | Hồ sơ Doanh nghiệp SkillVerse` : "Hồ sơ Doanh nghiệp | SkillVerse",
+    description: profile?.description ? profile.description.slice(0, 155) : undefined,
+    canonical: id ? `/profile/business/${id}` : "/jobs",
+    ogImage: profile?.avatarUrl || undefined,
+    robots: notFound ? "noindex, nofollow" : "index, follow",
+  });
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [avatarFailed, setAvatarFailed] = useState(false);

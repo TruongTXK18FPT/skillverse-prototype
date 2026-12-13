@@ -3,7 +3,7 @@
    With "Floating Big Logo" Fix
    ======================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Open+Sans:wght@400;600;700&family=Great+Vibes&display=swap');
+/* Certificate display fonts loaded lazily when Certificate renders, with clean system fallbacks */
 
 :root {
   --c-paper: #ffffff;
@@ -13,9 +13,9 @@
   --c-text-muted: #787878;
   --c-blue: #0056D2;
   
-  --font-serif: 'Libre Baskerville', serif;
-  --font-sans: 'Open Sans', sans-serif;
-  --font-sig: 'Great Vibes', cursive;
+  --font-serif: 'Libre Baskerville', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Open Sans', 'Be Vietnam Pro', 'Inter', sans-serif;
+  --font-sig: 'Great Vibes', 'Brush Script MT', 'Segoe Script', cursive;
 }
 
 .sv-cert-template-wrapper {

@@ -12,8 +12,14 @@ import communityService from '../../services/communityService';
 import userService from '../../services/userService';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { useSeoMeta } from '../../hooks/useSeoMeta';
 
 const CommunityHUD: React.FC = () => {
+  useSeoMeta({
+    title: 'Cộng đồng Học tập & Chia sẻ Nghề nghiệp | SkillVerse Community',
+    description: 'Trao đổi kiến thức công nghệ, kinh nghiệm phỏng vấn, review lộ trình và học hỏi cùng cộng đồng học viên và Mentor SkillVerse.',
+    canonical: '/community',
+  });
   const [posts, setPosts] = useState<CommunityPost[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

@@ -27,7 +27,7 @@ import {
 import { uploadMedia } from '../../services/mediaService';
 import { useAuth } from '../../context/AuthContext';
 import { downloadFile } from '../../utils/downloadFile';
-import { sanitizeHtml } from '../../utils/sanitizeHtml';
+import { sanitizeHtml, getSafeHref } from '../../utils/sanitizeHtml';
 import {
   getSubmissionWorkflowLabel,
 } from '../../utils/assignmentPresentation';
@@ -297,7 +297,7 @@ const AssignmentViewer: React.FC<AssignmentViewerProps> = ({ assignmentId, onClo
         )}
         {submission.linkUrl && (
           <a
-            href={submission.linkUrl}
+            href={getSafeHref(submission.linkUrl)}
             target="_blank"
             rel="noopener noreferrer"
             className="learning-hud-submission-link"

@@ -39,6 +39,7 @@ import supportService, {
   TicketMessageResponse,
 } from '../../services/supportService';
 import '../../styles/HelpCenter.css';
+import { useSeoMeta } from '../../hooks/useSeoMeta';
 
 interface FAQItem {
   id: number;
@@ -281,6 +282,11 @@ const STATUS_FILTERS = [
 ];
 
 const HelpCenter: React.FC = () => {
+  useSeoMeta({
+    title: 'Trung tâm Trợ giúp & Câu hỏi Thường gặp | SkillVerse',
+    description: 'Giải đáp thắc mắc, hướng dẫn tài khoản, thanh toán, xác thực và gửi phiếu hỗ trợ nhanh cho đội ngũ SkillVerse.',
+    canonical: '/help-center',
+  });
   const { user } = useAuth();
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategoryId, setActiveCategoryId] = useState<string>('all');

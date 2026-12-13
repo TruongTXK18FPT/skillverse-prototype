@@ -37,6 +37,7 @@ import MeowlGuide from "../meowl/MeowlGuide";
 import { resolveRecruitmentAssetUrl } from "../../utils/recruitmentUi";
 import "./odyssey-styles.css";
 import "./GigDetailPage.css";
+import { useSeoMeta } from "../../hooks/useSeoMeta";
 
 const COVER_LETTER_MAX = 1000;
 
@@ -47,6 +48,26 @@ const FateDetailPage: React.FC = () => {
   const { toast, isVisible, hideToast, showSuccess, showError } = useToast();
 
   const [job, setJob] = useState<JobPostingResponse | null>(null);
+
+  useSeoMeta({
+    title: job ? `${job.title} | Tuyển dụng SkillVerse` : "Chi tiết việc làm | SkillVerse",
+    description: job?.description ? job.description.replace(/<[^>]*>/g, " ").slice(0, 155) : undefined,
+    canonical: jobId ? `/jobs/${jobId}` : "/jobs",
+    jsonLd: job
+      ? {
+          "@context": "https://schema.org",
+          "@type": "JobPosting",
+          title: job.title,
+          description: job.description,
+          hiringOrganization: {
+            "@type": "Organization",
+            name: job.recruiterCompanyName || "SkillVerse Partner",
+          },
+          employmentType: job.isRemote ? "REMOTE" : "FULL_TIME",
+          ...(job.deadline ? { validThrough: job.deadline } : {}),
+        }
+      : null,
+  });
   const [isLoading, setIsLoading] = useState(true);
   const [isBoostActive, setIsBoostActive] = useState(false);
   const [boostDaysLeft, setBoostDaysLeft] = useState(0);

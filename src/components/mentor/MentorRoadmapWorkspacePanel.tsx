@@ -66,6 +66,7 @@ import {
 } from "../../utils/roadmapNodeRequirements";
 import { orderRoadmapNodesForWorkspace } from "../../utils/roadmapNodeOrdering";
 import "./MentorRoadmapWorkspace.css";
+import { getSafeHref } from '../../utils/sanitizeHtml';
 
 interface Props {
   bookingId: number;
@@ -822,7 +823,7 @@ const MentorRoadmapWorkspacePanel: React.FC<Props> = ({ bookingId }) => {
                         {canJoin && m.meetingLink && (
                           <a
                             className="mrw-join-btn"
-                            href={m.meetingLink}
+                            href={getSafeHref(m.meetingLink)}
                             target="_blank"
                             rel="noreferrer"
                             title="Tham gia meeting"

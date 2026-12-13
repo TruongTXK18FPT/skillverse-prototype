@@ -210,6 +210,7 @@ const SocialTvBroadcastSection: React.FC = () => {
                       allowFullScreen={true}
                       allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
                       title="SkillVerse Facebook Reel Broadcast"
+                      loading="lazy"
                     />
                   </div>
                 ) : (

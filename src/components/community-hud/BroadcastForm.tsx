@@ -17,6 +17,7 @@ import { uploadImage as uploadImageFile, validateImage } from '../../services/fi
 import { showAppWarning } from '../../context/ToastContext';
 import LoginRequiredModal from '../auth/LoginRequiredModal';
 import RichTextEditor from '../shared/RichTextEditor';
+import { sanitizeHtml } from '../../utils/sanitizeHtml';
 
 interface BroadcastFormData {
   title: string;
@@ -284,7 +285,11 @@ const BroadcastForm: React.FC = () => {
 
                 <div 
                   className="broadcast-preview-content markdown-content"
-                  dangerouslySetInnerHTML={{ __html: formData.content || '<p class="broadcast-preview-placeholder">Nội dung sẽ hiển thị tại đây...</p>' }}
+                  dangerouslySetInnerHTML={{
+                    __html: formData.content
+                      ? sanitizeHtml(formData.content)
+                      : '<p class="broadcast-preview-placeholder">Nội dung sẽ hiển thị tại đây...</p>',
+                  }}
                 />
 
                 {formData.tags.length > 0 && (

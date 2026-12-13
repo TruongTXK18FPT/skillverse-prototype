@@ -17,6 +17,7 @@ import MentorBrandRenderer from "../../components/mentor-brand/MentorBrandRender
 import BookingModal from "../../components/mentorship-hud/BookingModal";
 import LoginRequiredModal from "../../components/auth/LoginRequiredModal";
 import MeowlKuruLoader from "../../components/kuru-loader/MeowlKuruLoader";
+import { useSeoMeta } from "../../hooks/useSeoMeta";
 
 interface MentorBrandPageProps {
   overrideSlug?: string;
@@ -106,50 +107,6 @@ const MentorBrandPage: React.FC<MentorBrandPageProps> = ({
     [brandData],
   );
 
-  // SEO metadata & OpenGraph tags
-  useEffect(() => {
-    if (!brandData) return;
-
-    const metaTitle =
-      config.seo.metaTitle ||
-      `${brandData.fullName} – ${brandData.professionalTitle || "Mentor SkillVerse"} | SkillVerse`;
-    const metaDesc =
-      config.seo.metaDescription ||
-      brandData.metaDescription ||
-      brandData.bio ||
-      `Trang thương hiệu cá nhân chính thức của Mentor ${brandData.fullName} trên SkillVerse.`;
-
-    document.title = metaTitle;
-
-    const upsertMeta = (attr: "name" | "property", key: string, content: string) => {
-      if (!content) return;
-      let el = document.querySelector(`meta[${attr}="${key}"]`);
-      if (!el) {
-        el = document.createElement("meta");
-        el.setAttribute(attr, key);
-        document.head.appendChild(el);
-      }
-      el.setAttribute("content", content);
-    };
-
-    upsertMeta("name", "description", metaDesc);
-    if (config.seo.keywords?.length) {
-      upsertMeta("name", "keywords", config.seo.keywords.join(", "));
-    }
-    upsertMeta("property", "og:title", metaTitle);
-    upsertMeta("property", "og:description", metaDesc);
-    upsertMeta("property", "og:type", "profile");
-    const ogImg =
-      config.seo.ogImageUrl ||
-      config.coverBannerUrl ||
-      config.cutoutImageUrl ||
-      brandData.avatarUrl ||
-      "";
-    if (ogImg) {
-      upsertMeta("property", "og:image", ogImg);
-    }
-  }, [brandData, config]);
-
   const structuredData = useMemo(() => {
     if (!brandData) return null;
     const sameAs = Object.values(config.socialLinks || {}).filter(Boolean);
@@ -166,12 +123,49 @@ const MentorBrandPage: React.FC<MentorBrandPageProps> = ({
           config.studioPortraitUrl ||
           brandData.avatarUrl ||
           undefined,
-        url: window.location.href,
+        url: typeof window !== "undefined" ? window.location.href : "https://skillverse.vn/mentorship",
         sameAs,
         knowsAbout: brandData.skills || [],
       },
     };
   }, [brandData, config]);
+
+  const brandSeo = useMemo(() => {
+    if (!brandData) return null;
+    const metaTitle =
+      config.seo.metaTitle ||
+      `${brandData.fullName} – ${brandData.professionalTitle || "Mentor SkillVerse"} | SkillVerse`;
+    const metaDesc =
+      config.seo.metaDescription ||
+      brandData.metaDescription ||
+      brandData.bio ||
+      `Trang thương hiệu cá nhân chính thức của Mentor ${brandData.fullName} trên SkillVerse.`;
+    const ogImg =
+      config.seo.ogImageUrl ||
+      config.coverBannerUrl ||
+      config.cutoutImageUrl ||
+      brandData.avatarUrl ||
+      undefined;
+    const canonicalPath = routeSlug ? `/mentors/${routeSlug}` : "/mentorship";
+    return {
+      title: metaTitle,
+      description: metaDesc,
+      keywords: config.seo.keywords?.length ? config.seo.keywords.join(", ") : undefined,
+      ogImage: ogImg,
+      canonical: canonicalPath,
+    };
+  }, [brandData, config, routeSlug]);
+
+  useSeoMeta({
+    title: brandSeo?.title,
+    description: brandSeo?.description,
+    keywords: brandSeo?.keywords,
+    canonical: brandSeo?.canonical,
+    ogType: "profile",
+    ogImage: brandSeo?.ogImage,
+    robots: !loading && (error || !brandData) ? "noindex, nofollow" : "index, follow",
+    jsonLd: structuredData,
+  });
 
   const handleBookSession = (type: "GENERAL" | "ROADMAP_MENTORING") => {
     if (!isAuthenticated) {
@@ -216,13 +210,6 @@ const MentorBrandPage: React.FC<MentorBrandPageProps> = ({
 
   return (
     <>
-      {structuredData && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-        />
-      )}
-
       <MentorBrandRenderer
         data={brandData}
         config={config}

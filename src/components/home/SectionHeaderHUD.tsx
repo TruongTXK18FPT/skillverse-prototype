@@ -53,7 +53,8 @@ const SectionHeaderHUD: React.FC<SectionHeaderHUDProps> = ({
                 src={imageIconSrc}
                 alt={imageIconAlt}
                 className={`sv-sec-hud-emblem-img ${imageFrameless ? "is-frameless" : ""}`}
-                loading="eager"
+                loading="lazy"
+                decoding="async"
               />
             ) : (
               icon

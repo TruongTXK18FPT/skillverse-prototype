@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { ViolationReportResponse, RESOLUTION_ACTIONS } from '../../services/violationReportService';
 import './ReportActionModals.css';
+import { getSafeHref, sanitizeUrl } from '../../utils/sanitizeHtml';
 
 interface ReportActionModalsProps {
   report: ViolationReportResponse | null;
@@ -138,7 +139,7 @@ const ReportActionModals: React.FC<ReportActionModalsProps> = ({
                               Xem chi tiết
                             </button>
                             <a
-                              href={evidence.fileUrl}
+                              href={getSafeHref(evidence.fileUrl)}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="adm-rpt-btn-open-evidence"
@@ -157,7 +158,7 @@ const ReportActionModals: React.FC<ReportActionModalsProps> = ({
                               <video controls src={evidence.fileUrl} />
                             )}
                             {evidence.evidenceType === 'LINK' && (
-                              <iframe src={evidence.fileUrl} title={evidence.fileName} />
+                              <iframe src={sanitizeUrl(evidence.fileUrl)} title={evidence.fileName} sandbox="" />
                             )}
                           </div>
                         )}

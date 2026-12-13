@@ -34,6 +34,7 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import '../../styles/Privacy&Policy.css';
+import { useSeoMeta } from '../../hooks/useSeoMeta';
 
 interface NavItem {
   id: string;
@@ -118,6 +119,11 @@ const heroItem = {
 };
 
 const PrivacyPolicy: React.FC = () => {
+  useSeoMeta({
+    title: 'Chính sách Bảo mật Dữ liệu & Vận hành | SkillVerse',
+    description: 'Chính sách bảo mật dữ liệu cá nhân theo Nghị định 13/2023/NĐ-CP và cam kết Zero Image Retention cho xác minh eKYC trên SkillVerse.',
+    canonical: '/privacy-policy',
+  });
   const [activeId, setActiveId] = useState<string>('p1-dieu-1');
   const [showScrollTop, setShowScrollTop] = useState<boolean>(false);
   const [mobileTocOpen, setMobileTocOpen] = useState<boolean>(false);

@@ -13,13 +13,7 @@ import { decodeHtml } from '../../utils/htmlDecoder';
 import { getStoredUserRaw } from '../../utils/authStorage';
 import { confirmAction } from '../../context/ConfirmDialogContext';
 import { showAppError, showAppWarning } from '../../context/ToastContext';
-
-// Helper to strip HTML tags for preview
-const stripHtml = (html: string) => {
-  const tmp = document.createElement('DIV');
-  tmp.innerHTML = html;
-  return tmp.textContent || tmp.innerText || '';
-};
+import { stripHtmlSafe } from '../../utils/sanitizeHtml';
 
 import {
   ResponsiveContainer,
@@ -597,7 +591,7 @@ const CommunityDashboardPage: React.FC = () => {
                                   <span>ID: {p.id}</span>
                                 </div>
                                 <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: '0.25rem', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
-                                  {stripHtml(decodeHtml(p.content || ''))}
+                                  {stripHtmlSafe(decodeHtml(p.content || ''))}
                                 </div>
                                 {p.tags && p.tags.length > 0 && (
                                   <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.5rem', flexWrap: 'wrap' }}>

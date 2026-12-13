@@ -183,7 +183,7 @@ jobs:
           VPS_USER="${{ secrets.VPS_USER }}"
           VPS_PROJECT_PATH="${{ secrets.VPS_PROJECT_PATH }}"
 
-          ssh -o StrictHostKeyChecking=no $VPS_USER@$VPS_HOST << 'ENDSSH'
+          ssh -o StrictHostKeyChecking=accept-new $VPS_USER@$VPS_HOST << 'ENDSSH'
             echo "🚀 Starting deployment..."
             cd ${{ secrets.VPS_PROJECT_PATH }}
             
@@ -192,30 +192,23 @@ jobs:
             git fetch https://oauth2:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git main
             git reset --hard FETCH_HEAD
             
-            # Set env
-            echo "VITE_MEOWL_API_KEY=${{ secrets.VITE_MEOWL_API_KEY }}" > .env
-            echo "VITE_BACKEND_URL=${{ secrets.VITE_BACKEND_URL }}" >> .env
-            echo "VITE_FRONTEND_URL=https://skillverse.vn" >> .env
-            echo "VITE_GOOGLE_CLIENT_ID=${{ secrets.VITE_GOOGLE_CLIENT_ID }}" >> .env
-            echo "VITE_ADMIN_SECURITY_KEY=${{ secrets.VITE_ADMIN_SECURITY_KEY }}" >> .env
-            echo "VITE_ADMIN_GIFT_SECRET=${{ secrets.VITE_ADMIN_GIFT_SECRET }}" >> .env
-            echo "VITE_ADMIN_Q1=${{ secrets.VITE_ADMIN_Q1 }}" >> .env
-            echo "VITE_ADMIN_Q2=${{ secrets.VITE_ADMIN_Q2 }}" >> .env
-            echo "VITE_ADMIN_Q3=${{ secrets.VITE_ADMIN_Q3 }}" >> .env
-            
             # Clean old containers/images
             docker stop skillverse-frontend 2>/dev/null || true
             docker rm -f skillverse-frontend 2>/dev/null || true
-            
-            # Build new image
+
+            # Build new image passing ONLY public build args (never admin secrets or server API keys)
             BUILD_TAG=$(date +%s)
-            docker build -t skillverse-frontend:$BUILD_TAG .
+            docker build \
+              --build-arg VITE_BACKEND_URL="${{ secrets.VITE_BACKEND_URL }}" \
+              --build-arg VITE_FRONTEND_URL="https://skillverse.vn" \
+              --build-arg VITE_GOOGLE_CLIENT_ID="${{ secrets.VITE_GOOGLE_CLIENT_ID }}" \
+              -t skillverse-frontend:$BUILD_TAG .
             docker tag skillverse-frontend:$BUILD_TAG skillverse-frontend:latest
             
-            # Run new container
+            # Run new container bound strictly to loopback (reverse proxy handles external TLS)
             docker run -d --name skillverse-frontend \
               --network skillverse-production_skillverse-net \
-              -p 3000:80 \
+              -p 127.0.0.1:3000:8080 \
               --restart unless-stopped \
               skillverse-frontend:latest
             

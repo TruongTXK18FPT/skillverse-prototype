@@ -20,6 +20,7 @@ import {
 } from '../../data/adminDTOs';
 import { getStoredUserRaw } from '../../utils/authStorage';
 import './AccountVerificationTabCosmic.css';
+import { getSafeHref, sanitizeUrl } from '../../utils/sanitizeHtml';
 
 const AccountVerificationTabCosmic: React.FC = () => {
   const [mentorApplications, setMentorApplications] = useState<MentorApplicationDto[]>([]);
@@ -1067,7 +1068,7 @@ const MentorDetail: React.FC<{
       <div className="verification-detail-section">
         <h5>Liên Kết</h5>
         <div className="verification-links">
-          <a href={mentor.linkedinProfile} target="_blank" rel="noopener noreferrer" className="verification-link">
+          <a href={getSafeHref(mentor.linkedinProfile)} target="_blank" rel="noopener noreferrer" className="verification-link">
             <Globe size={16} /> {mentor.linkedinProfile}
           </a>
           {/^https?:\/\/(www\.)?linkedin\.com\//.test(mentor.linkedinProfile) && (
@@ -1226,11 +1227,11 @@ const MentorDetail: React.FC<{
               {cvPreviewUrl ? (
                 <embed src={cvPreviewUrl} type="application/pdf" className="verification-iframe" />
               ) : cvDocxUrl ? (
-                <iframe src={cvDocxUrl} className="verification-docx-frame" title="DOCX Preview" />
+                <iframe src={sanitizeUrl(cvDocxUrl)} className="verification-docx-frame" title="DOCX Preview" sandbox="allow-scripts allow-same-origin" />
               ) : cvImageUrl ? (
                 <img src={cvImageUrl} alt="Portfolio" className="verification-image" />
               ) : (
-                <a href={mentor.cvPortfolioUrl} target="_blank" rel="noopener noreferrer" className="verification-link">Mở tài liệu</a>
+                <a href={getSafeHref(mentor.cvPortfolioUrl)} target="_blank" rel="noopener noreferrer" className="verification-link">Mở tài liệu</a>
               )}
             </div>
           )}
@@ -1255,11 +1256,11 @@ const MentorDetail: React.FC<{
               {certPreviewUrl ? (
                 <embed src={certPreviewUrl} type="application/pdf" className="verification-iframe" />
               ) : certDocxUrl ? (
-                <iframe src={certDocxUrl} className="verification-docx-frame" title="DOCX Preview" />
+                <iframe src={sanitizeUrl(certDocxUrl)} className="verification-docx-frame" title="DOCX Preview" sandbox="allow-scripts allow-same-origin" />
               ) : certImageUrl ? (
                 <img src={certImageUrl} alt="Certificate" className="verification-image" />
               ) : (
-                <a href={mentor.certificatesUrl} target="_blank" rel="noopener noreferrer" className="verification-link">Mở tài liệu</a>
+                <a href={getSafeHref(mentor.certificatesUrl)} target="_blank" rel="noopener noreferrer" className="verification-link">Mở tài liệu</a>
               )}
             </div>
           )}
@@ -1369,7 +1370,7 @@ const RecruiterDetail: React.FC<{ recruiter: RecruiterApplicationDto }> = ({ rec
             <Globe size={18} />
             <div>
               <label>Website</label>
-              <a href={recruiter.companyWebsite} target="_blank" rel="noopener noreferrer">
+              <a href={getSafeHref(recruiter.companyWebsite)} target="_blank" rel="noopener noreferrer">
                 {recruiter.companyWebsite}
               </a>
             </div>
@@ -1497,7 +1498,7 @@ const RecruiterDoc: React.FC<{ url: string }> = ({ url }) => {
       ) : isImage ? (
       	<img src={url} alt="Company Document" className="verification-image" />
       ) : (
-        <a href={url} target="_blank" rel="noopener noreferrer" className="verification-link">Mở tài liệu</a>
+        <a href={getSafeHref(url)} target="_blank" rel="noopener noreferrer" className="verification-link">Mở tài liệu</a>
       )}
       {overlay && (
         <div className="verification-pdf-overlay" onClick={() => setOverlay(null)}>

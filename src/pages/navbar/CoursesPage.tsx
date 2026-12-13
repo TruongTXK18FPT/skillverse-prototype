@@ -15,6 +15,7 @@ import {
   buildCourseLearningDestination,
   buildCourseLearningOrigin
 } from '../../utils/courseLearningNavigation';
+import { useSeoMeta } from '../../hooks/useSeoMeta';
 
 type SortOption = 'newest' | 'oldest' | 'price-low' | 'price-high' | 'rating' | 'popular';
 type PriceFilter = 'all' | 'free' | 'paid';
@@ -28,6 +29,11 @@ const LEVEL_FILTER_ALIASES: Record<string, string[]> = {
 const GENERAL_CATEGORY_KEYS = new Set(['general', 'other', 'others', 'misc', 'miscellaneous']);
 
 const CoursesPage = () => {
+  useSeoMeta({
+    title: 'Khóa học Trực tuyến Thực chiến theo Lộ trình | SkillVerse',
+    description: 'Khám phá kho khóa học trực tuyến chất lượng cao từ Mentor xác thực trên SkillVerse, có bài tập thực hành, kiểm tra và chứng chỉ.',
+    canonical: '/courses',
+  });
   const { theme } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
@@ -538,7 +544,7 @@ const CoursesPage = () => {
                 <div className="cockpit-empty-icon">
                   <Radar className="cockpit-radar-empty" />
                 </div>
-                <h3 className="cockpit-empty-title">KHÔNG PHÁT HIỆN MODULE</h3>
+                <h2 className="cockpit-empty-title">KHÔNG PHÁT HIỆN MODULE</h2>
                 <p className="cockpit-empty-text">
                   Điều chỉnh thông số quét hoặc đặt lại bộ lọc
                 </p>
@@ -597,7 +603,7 @@ const CoursesPage = () => {
 
                       {/* Module Info */}
                       <div className="cockpit-module-info">
-                        <h3 className="cockpit-module-title">{course.title}</h3>
+                        <h2 className="cockpit-module-title">{course.title}</h2>
                         <p className="cockpit-module-instructor">
                           <span className="cockpit-label">GIẢNG VIÊN:</span> {authorName === 'Unknown' || authorName === 'Unknown Instructor' ? 'Đang cập nhật' : authorName}
                         </p>

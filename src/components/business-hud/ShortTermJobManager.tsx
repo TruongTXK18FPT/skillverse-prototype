@@ -24,7 +24,7 @@ import {
   ShortTermJobStatus,
   CreateShortTermJobRequest,
 } from "../../types/ShortTermJob";
-import { ShortTermJobForm } from "../../components/short-term-job";
+import { ShortTermJobForm } from "../../components/short-term-job/ShortTermJobForm";
 import ShortTermJobFullPage from "./ShortTermJobFullPage";
 import { useToast } from "../../hooks/useToast";
 import "./short-term-fleet.css";

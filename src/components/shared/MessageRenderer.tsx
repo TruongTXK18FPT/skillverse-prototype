@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ChevronDown, ChevronRight, Brain, ArrowRight, Sparkles } from 'lucide-react';
+import { escapeHtmlText, sanitizeHtml, sanitizeUrl } from '../../utils/sanitizeHtml';
 import '../../styles/MessageRenderer.css';
 
 interface MessageRendererProps {
@@ -149,16 +150,29 @@ const MessageRenderer: React.FC<MessageRendererProps> = ({ content, isExpertMode
     };
 
     const renderInline = (text: string): string => {
+      // Escape raw HTML first so raw tags/attributes cannot inject markup
+      let result = escapeHtmlText(text);
       // Bold **text**
-      let result = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+      result = result.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
       // Italic *text*
       result = result.replace(/(?<!\*)\*(?!\*)([^*]+)\*(?!\*)/g, '<em>$1</em>');
       // Inline code `code`
       result = result.replace(/`([^`]+)`/g, '<code class="msg-inline-code">$1</code>');
-      // Links [text](url)
-      result = result.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="msg-link">$1</a>');
-      // Emojis stay as is
-      return result;
+      // Links [text](url) — strictly validate protocol via sanitizeUrl
+      result = result.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_match, label: string, rawUrl: string) => {
+        const unescapedUrl = rawUrl
+          .replace(/&amp;/g, '&')
+          .replace(/&quot;/g, '"')
+          .replace(/&#39;/g, "'")
+          .trim();
+        const safeUrl = sanitizeUrl(unescapedUrl);
+        if (!safeUrl) {
+          return label;
+        }
+        return `<a href="${escapeHtmlText(safeUrl)}" target="_blank" rel="noopener noreferrer" class="msg-link">${label}</a>`;
+      });
+      // Wrap in inline span so sanitizeHtml treats input as HTML without double-escaping or decoding escaped tags
+      return sanitizeHtml(`<span>${result}</span>`);
     };
 
     const copyToClipboard = (text: string) => {

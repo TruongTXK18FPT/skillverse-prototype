@@ -39,6 +39,7 @@ import MeowlGuide from "../meowl/MeowlGuide";
 import { resolveRecruitmentAssetUrl } from "../../utils/recruitmentUi";
 import "./odyssey-styles.css";
 import "./GigDetailPage.css";
+import { useSeoMeta } from "../../hooks/useSeoMeta";
 
 const GigDetailPage: React.FC = () => {
   const navigate = useNavigate();
@@ -47,6 +48,12 @@ const GigDetailPage: React.FC = () => {
   const { toast, isVisible, hideToast, showSuccess, showError } = useToast();
 
   const [job, setJob] = useState<ShortTermJobResponse | null>(null);
+
+  useSeoMeta({
+    title: job ? `${job.title} | Dự án ngắn hạn SkillVerse` : "Chi tiết dự án ngắn hạn | SkillVerse",
+    description: job?.description ? job.description.replace(/<[^>]*>/g, " ").slice(0, 155) : undefined,
+    canonical: jobId ? `/short-term-jobs/${jobId}/view` : "/jobs",
+  });
   const [isLoading, setIsLoading] = useState(true);
   const [isApplying, setIsApplying] = useState(false);
   const [showApplyForm, setShowApplyForm] = useState(false);

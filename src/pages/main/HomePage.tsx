@@ -12,6 +12,7 @@ import PremiumVaultSection from "../../components/home/PremiumVaultSection";
 import TeamShowcaseSection from "../../components/home/TeamShowcaseSection";
 import PlatformReviewsSection from "../../components/home/PlatformReviewsSection";
 import ScrollRevealSection from "../../components/home/ScrollRevealSection";
+import { useSeoMeta } from "../../hooks/useSeoMeta";
 import "../../styles/HomePage.css";
 import "../../styles/HomeAwardV2.css";
 import "../../components/home/HomeCosmicUnified.css";
@@ -148,10 +149,16 @@ const HomePage = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [slides, setSlides] = useState<HeroSlideItem[]>(DEFAULT_SLIDES);
 
-  useEffect(() => {
-    document.title =
-      "SkillVerse – Nền tảng AI định hướng nghề nghiệp, lộ trình học & Portfolio thông minh";
+  useSeoMeta({
+    title: "SkillVerse – Nền tảng AI Định hướng & Học tập Nghề nghiệp",
+    description:
+      "SkillVerse – Hệ sinh thái AI định hướng nghề nghiệp cùng Meowl AI, học theo lộ trình cá nhân hóa với Mentor xác thực và tạo CV/Portfolio chỉ 1 click.",
+    canonical: "/",
+    ogType: "website",
+    jsonLd: SEO_STRUCTURED_DATA,
+  });
 
+  useEffect(() => {
     if (window.location.hash) {
       const targetId = window.location.hash.replace("#", "");
       window.setTimeout(() => {
@@ -213,14 +220,6 @@ const HomePage = () => {
 
   return (
     <div className="homepage-container">
-      {/* Structured Data JSON-LD for Search Engines */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(SEO_STRUCTURED_DATA),
-        }}
-      />
-
       {/* 1. Hero Slider Section */}
       <section
         className="slider-hero-section"
@@ -243,13 +242,16 @@ const HomePage = () => {
                     alt={slide.title}
                     className="slider-image"
                     loading={index === 0 ? "eager" : "lazy"}
+                    fetchPriority={index === 0 ? "high" : "auto"}
+                    decoding={index === 0 ? "sync" : "async"}
                   />
                   <div className="slider-overlay"></div>
                 </div>
 
                 <div className="slider-content">
                   <div className="slider-cosmic-dust"></div>
-                  {isActive ? (
+                  {/* Single stable H1 on slide 0 so the page H1 does not mutate every 7s */}
+                  {index === 0 ? (
                     <h1 className="slider-title">{slide.title}</h1>
                   ) : (
                     <h2 className="slider-title">{slide.title}</h2>

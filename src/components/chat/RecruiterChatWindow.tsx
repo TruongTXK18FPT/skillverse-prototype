@@ -78,8 +78,8 @@ const RecruiterChatWindow: React.FC<RecruiterChatWindowProps> = ({
 
     const socketUrl = API_BASE_URL.replace(/\/api\/?$/i, '/ws');
     const token = getAccessToken();
-    const urlWithToken = token ? `${socketUrl}?token=${encodeURIComponent(token)}` : socketUrl;
-    const socket = new SockJS(urlWithToken);
+    // SECURITY: JWT is sent only in the STOMP CONNECT header (never in the URL/query string).
+    const socket = new SockJS(socketUrl);
 
     const client = new Client({
       webSocketFactory: () => socket as any,
