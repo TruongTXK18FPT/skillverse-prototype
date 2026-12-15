@@ -19,12 +19,18 @@ import {
   CheckCircle,
   Loader2,
   ShoppingBag,
+  ScrollText,
 } from "lucide-react";
 import "../../styles/Gamification.css";
+import "../../styles/UserProgressionHud.css";
 import MeowlGuide from "../../components/meowl/MeowlGuide";
 import LoginRequiredModal from "../../components/auth/LoginRequiredModal";
 import TicTacToeGame from "../../components/game/tic-tac-toe/TicTacToeGame";
 import MeowlAdventure from "../../components/game/meowl-adventure/MeowlAdventure";
+import QuestBoardPanel from "../../components/gamification/QuestBoardPanel";
+import LevelTag from "../../components/gamification/LevelTag";
+import { useUserProgression } from "../../context/UserProgressionContext";
+import { premiumService } from "../../services/premiumService";
 import gamificationService, {
   LeaderboardEntry,
   LeaderboardResponse,
@@ -190,15 +196,26 @@ const mockBadges: Badge[] = [
   },
 ];
 
+const calculateCanonicalLevel = (totalXp: number): number => {
+  let lvl = 1;
+  let remaining = Math.max(0, totalXp || 0);
+  while (remaining >= 100 + (lvl - 1) * 50) {
+    remaining -= 100 + (lvl - 1) * 50;
+    lvl++;
+  }
+  return lvl;
+};
+
 const Gamification: React.FC = () => {
   const { theme } = useTheme();
   const navigate = useNavigate();
   const { isAuthenticated, loading: authLoading } = useAuth();
+  const { progression, isEligibleLearner, refreshProgression } = useUserProgression();
 
   // State Management
   const [activeTab, setActiveTab] = useState<
-    "leaderboard" | "badges" | "games" | "achievements"
-  >("leaderboard");
+    "missions" | "leaderboard" | "badges" | "games" | "achievements"
+  >("missions");
   const [leaderboardPeriod, setLeaderboardPeriod] = useState<
     "week" | "month" | "all"
   >("week");
@@ -208,8 +225,8 @@ const Gamification: React.FC = () => {
   const [selectedBadgeCategory, setSelectedBadgeCategory] =
     useState<string>("all");
 
-  // User Premium Status
-  const [userPremium] = useState<"free" | "basic" | "premium" | "pro">("free"); // Mock user status
+  // User Premium Status (synced with real subscription)
+  const [userPremium, setUserPremium] = useState<"free" | "basic" | "premium" | "pro">("free");
 
   // Mini Games State
   const [selectedGameMode, setSelectedGameMode] = useState<"free" | "premium">(
@@ -342,14 +359,15 @@ const Gamification: React.FC = () => {
   // Handle coins earned from games
   const handleCoinsEarned = (coins: number) => {
     console.log(`Coins earned from game: ${coins}`);
-    // Refresh wallet data
     gamificationService
       .getWallet()
       .then((wallet) => {
         setUserWallet(wallet);
-        console.log("Wallet updated after game:", wallet);
       })
       .catch((err) => console.error("Failed to refresh wallet:", err));
+    refreshProgression(true);
+    window.dispatchEvent(new Event("wallet:updated"));
+    window.dispatchEvent(new Event("gamification:updated"));
   };
 
   const convertGameDefinition = (game: MiniGameDefinition): MiniGame => {
@@ -466,13 +484,14 @@ const Gamification: React.FC = () => {
           return;
         }
 
-        // For authenticated users, fetch all data
+        // For authenticated users, fetch all data + real subscription status
         const [
           leaderboardResponse,
           gamesResponse,
           walletResponse,
           badgesResponse,
           badgeDefinitionsResponse,
+          subscriptionResponse,
         ] = await Promise.all([
           gamificationService
             .getLeaderboard(
@@ -505,7 +524,18 @@ const Gamification: React.FC = () => {
             console.error("Badge definitions API error:", err);
             return null;
           }),
+          premiumService.getCurrentSubscription().catch(() => null),
         ]);
+
+        if (subscriptionResponse?.isActive && subscriptionResponse?.plan?.planType) {
+          const pt = subscriptionResponse.plan.planType;
+          if (pt === "PREMIUM_PLUS") setUserPremium("pro");
+          else if (pt === "PREMIUM_BASIC") setUserPremium("premium");
+          else if (pt === "STUDENT_PACK") setUserPremium("basic");
+          else setUserPremium("free");
+        } else {
+          setUserPremium("free");
+        }
 
         // Process leaderboard data - API returns LeaderboardResponse object with topEntries array
         console.log("Leaderboard API Response:", leaderboardResponse);
@@ -824,7 +854,14 @@ const Gamification: React.FC = () => {
                   className="user-avatar"
                 />
                 <div className="user-details">
-                  <h4 className="user-name">{user.name}</h4>
+                  <h4 className="user-name" style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                    <span>{user.name}</span>
+                    <LevelTag
+                      level={calculateCanonicalLevel(user.xp)}
+                      size="xs"
+                      animateOnGain={false}
+                    />
+                  </h4>
                   <div className="user-stats">
                     <span className="stat coin">
                       <Coins />
@@ -1423,12 +1460,27 @@ const Gamification: React.FC = () => {
             </div>
 
             <div className="gami-stats-row">
+              {isEligibleLearner && progression && (
+                <div className="gami-stat-box" style={{ gap: 8 }}>
+                  <LevelTag
+                    level={progression.currentLevel}
+                    tier={progression.rankTier}
+                    size="sm"
+                  />
+                  <span style={{ color: "#22d3ee", fontSize: "0.82rem" }}>
+                    {progression.totalXp.toLocaleString()} XP
+                  </span>
+                </div>
+              )}
               <div className="gami-stat-box">
                 <Coins style={{ color: "#ffff00" }} />
                 <span style={{ color: "#ffff00" }}>
-                  {userWallet?.coinBalance.toLocaleString() ??
-                    currentUser?.coins.toLocaleString() ??
-                    "0"}{" "}
+                  {(
+                    progression?.totalCoins ??
+                    userWallet?.coinBalance ??
+                    currentUser?.coins ??
+                    0
+                  ).toLocaleString()}{" "}
                   xu
                 </span>
               </div>
@@ -1439,7 +1491,11 @@ const Gamification: React.FC = () => {
               <div className="gami-stat-box">
                 <Flame style={{ color: "#ff0088" }} />
                 <span style={{ color: "#ff0088" }}>
-                  {userWallet?.currentStreak ?? currentUser?.streak ?? 0} ngày
+                  {progression?.streakDays ??
+                    userWallet?.currentStreak ??
+                    currentUser?.streak ??
+                    0}{" "}
+                  ngày
                 </span>
               </div>
             </div>
@@ -1449,6 +1505,7 @@ const Gamification: React.FC = () => {
         {/* Navigation Tabs */}
         <div className="gami-nav">
           {[
+            { key: "missions", label: "Nhiệm Vụ & Level", icon: ScrollText },
             { key: "leaderboard", label: "Bảng Xếp Hạng", icon: Trophy },
             { key: "badges", label: "Huy Hiệu", icon: Award },
             { key: "games", label: "Mini Games", icon: Zap },
@@ -1460,6 +1517,7 @@ const Gamification: React.FC = () => {
               onClick={() =>
                 setActiveTab(
                   tab.key as
+                    | "missions"
                     | "leaderboard"
                     | "badges"
                     | "games"
@@ -1469,6 +1527,13 @@ const Gamification: React.FC = () => {
             >
               <tab.icon />
               <span>{tab.label}</span>
+              {tab.key === "missions" &&
+                progression &&
+                progression.claimableMissionsCount > 0 && (
+                  <span className="pilot-tab-badge">
+                    {progression.claimableMissionsCount}
+                  </span>
+                )}
             </button>
           ))}
         </div>
@@ -1477,6 +1542,26 @@ const Gamification: React.FC = () => {
         <div className="gami-content">
           <div className="gamification">
             <div className="gamification-content">
+              {activeTab === "missions" && (
+                <div style={{ padding: "0.25rem 0" }}>
+                  {!isAuthenticated ? (
+                    <div className="empty-state">
+                      <ScrollText size={44} style={{ opacity: 0.45 }} />
+                      <p>Đăng nhập để xem bảng nhiệm vụ hàng ngày, hàng tháng và tăng Level</p>
+                      <button
+                        type="button"
+                        className="sv-q-btn sv-q-btn--claim"
+                        style={{ marginTop: "0.75rem" }}
+                        onClick={() => setShowLoginModal(true)}
+                      >
+                        Đăng nhập ngay
+                      </button>
+                    </div>
+                  ) : (
+                    <QuestBoardPanel showRoadmap />
+                  )}
+                </div>
+              )}
               {activeTab === "leaderboard" && renderLeaderboard()}
               {activeTab === "badges" && renderBadges()}
               {activeTab === "games" && renderMiniGames()}

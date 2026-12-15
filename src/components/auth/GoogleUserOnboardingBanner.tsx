@@ -7,6 +7,8 @@ import "../../styles/OnboardingBanner.css";
 
 export const GOOGLE_PASSWORD_ONBOARDING_SESSION_KEY =
   "googlePasswordOnboardingPending";
+const GOOGLE_PASSWORD_ONBOARDING_DISMISSED_KEY =
+  "googlePasswordOnboardingDismissed";
 
 const GoogleUserOnboardingBanner = () => {
   const { user } = useAuth();
@@ -21,7 +23,10 @@ const GoogleUserOnboardingBanner = () => {
 
     const hasPendingPrompt =
       sessionStorage.getItem(GOOGLE_PASSWORD_ONBOARDING_SESSION_KEY) === "true";
+    const wasDismissed =
+      sessionStorage.getItem(GOOGLE_PASSWORD_ONBOARDING_DISMISSED_KEY) === "true";
     const isEligible =
+      !wasDismissed &&
       (user.authProvider === "GOOGLE" || hasPendingPrompt) &&
       !user.googleLinked &&
       Array.isArray(user.roles) &&
@@ -39,11 +44,13 @@ const GoogleUserOnboardingBanner = () => {
 
   const handleClose = () => {
     sessionStorage.removeItem(GOOGLE_PASSWORD_ONBOARDING_SESSION_KEY);
+    sessionStorage.setItem(GOOGLE_PASSWORD_ONBOARDING_DISMISSED_KEY, "true");
     setIsVisible(false);
   };
 
   const handleSetPassword = () => {
     sessionStorage.removeItem(GOOGLE_PASSWORD_ONBOARDING_SESSION_KEY);
+    sessionStorage.setItem(GOOGLE_PASSWORD_ONBOARDING_DISMISSED_KEY, "true");
     setIsVisible(false);
     navigate("/set-password");
   };

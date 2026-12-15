@@ -1,11 +1,25 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import ReactDOM from "react-dom";
-import { useNavigate } from "react-router-dom";
-import { Shield, Lock } from "lucide-react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import {
+  Award,
+  Crown,
+  FileText,
+  Gem,
+  Lock,
+  Mail,
+  MapPin,
+  Phone,
+  RefreshCw,
+  ScrollText,
+  Shield,
+  Sparkles,
+  User as UserIcon,
+} from "lucide-react";
 import Cropper, { Area } from "react-easy-crop";
 import { useAuth } from "../../context/AuthContext";
-import { useTheme } from "../../context/ThemeContext";
 import { useMeowlSkin, MeowlSkinType } from "../../context/MeowlSkinContext";
+import { useUserProgression } from "../../context/UserProgressionContext";
 import userService from "../../services/userService";
 import { validateImage } from "../../services/fileUploadService";
 import { UserProfileResponse } from "../../data/userDTOs";
@@ -13,19 +27,84 @@ import { premiumService } from "../../services/premiumService";
 import { UserSubscriptionResponse } from "../../data/premiumDTOs";
 import getCroppedImg from "../../utils/cropImage";
 import StudentReviews from "../../components/student/StudentReviews";
-import PilotHeader from "../../components/profile-hud/user/PilotHeader";
+import PilotHeader, { ProfileTierTheme } from "../../components/profile-hud/user/PilotHeader";
 import PilotIdentityForm from "../../components/profile-hud/user/PilotIdentityForm";
 import CompanionPod from "../../components/profile-hud/user/CompanionPod";
 import PilotSkinSelector from "../../components/profile-hud/user/PilotSkinSelector";
+import ProfileCosmeticsWardrobe from "../../components/profile-hud/user/ProfileCosmeticsWardrobe";
+import QuestBoardPanel from "../../components/gamification/QuestBoardPanel";
 import GoogleUserOnboardingBanner from "../../components/auth/GoogleUserOnboardingBanner";
 import MeowlGuide from "../../components/meowl/MeowlGuide";
+import MeowlKuruLoader from "../../components/kuru-loader/MeowlKuruLoader";
 import "../../components/profile-hud/user/pilot-styles.css";
+import "../../components/profile-hud/user/ProfileTierThemes.css";
 import "../../styles/ProfileSecuritySection.css";
+import "../../styles/UserProgressionHud.css";
 
-const ProfilePageCosmic = () => {
+type ProfileTabKey = "overview" | "missions" | "cosmetics" | "account";
+
+const VALID_TABS: ProfileTabKey[] = ["overview", "missions", "cosmetics", "account"];
+
+const TIER_SHOWCASE_ITEMS: Array<{
+  key: ProfileTierTheme;
+  name: string;
+  planLabel: string;
+  tagline: string;
+  orbColor: string;
+}> = [
+  {
+    key: "standard",
+    name: "Cơ bản",
+    planLabel: "Mặc định",
+    tagline: "Cyan công nghệ",
+    orbColor: "#22d3ee",
+  },
+  {
+    key: "silver",
+    name: "Hạng Bạc",
+    planLabel: "Student Pack",
+    tagline: "Thép bạch kim",
+    orbColor: "#e2e8f0",
+  },
+  {
+    key: "gold",
+    name: "Hạng Vàng",
+    planLabel: "Premium Basic",
+    tagline: "Ánh kim hoàng gia",
+    orbColor: "#fbbf24",
+  },
+  {
+    key: "diamond",
+    name: "Hạng Kim Cương",
+    planLabel: "Premium Plus",
+    tagline: "Pha lê đa sắc",
+    orbColor: "#67e8f9",
+  },
+];
+
+const resolveProfileTier = (
+  subscription?: UserSubscriptionResponse | null,
+): ProfileTierTheme => {
+  if (!subscription || !subscription.isActive || !subscription.plan?.planType) {
+    return "standard";
+  }
+  switch (subscription.plan.planType) {
+    case "STUDENT_PACK":
+      return "silver";
+    case "PREMIUM_BASIC":
+      return "gold";
+    case "PREMIUM_PLUS":
+      return "diamond";
+    default:
+      return "standard";
+  }
+};
+
+const ProfilePageCosmic: React.FC = () => {
   const { user, isAuthenticated, loading: authLoading, updateUser } = useAuth();
-  const { theme } = useTheme();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+
   const {
     currentSkin,
     setSkin,
@@ -33,8 +112,38 @@ const ProfilePageCosmic = () => {
     togglePet,
     isPetActive,
     isPremium,
-    checkPremiumStatus,
   } = useMeowlSkin();
+
+  const {
+    progression,
+    refreshProgression,
+    realTierTheme,
+    activeTierTheme,
+    isTierUnlocked,
+    selectTierTheme,
+  } = useUserProgression();
+
+  const initialTabParam = searchParams.get("tab") as ProfileTabKey | null;
+  const [activeTab, setActiveTab] = useState<ProfileTabKey>(
+    initialTabParam && VALID_TABS.includes(initialTabParam)
+      ? initialTabParam
+      : "overview",
+  );
+
+  useEffect(() => {
+    const param = searchParams.get("tab") as ProfileTabKey | null;
+    if (param && VALID_TABS.includes(param) && param !== activeTab) {
+      setActiveTab(param);
+    }
+  }, [searchParams, activeTab]);
+
+  const handleSelectTab = (tab: ProfileTabKey) => {
+    setActiveTab(tab);
+    setSearchParams(tab === "overview" ? {} : { tab }, { replace: true });
+    if (tab === "missions" || tab === "cosmetics") {
+      refreshProgression(true);
+    }
+  };
 
   const [profile, setProfile] = useState<UserProfileResponse | null>(null);
   const [subscription, setSubscription] =
@@ -44,6 +153,7 @@ const ProfilePageCosmic = () => {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+
   const [avatarEditorOpen, setAvatarEditorOpen] = useState(false);
   const [avatarTempUrl, setAvatarTempUrl] = useState<string | null>(null);
   const [avatarCrop, setAvatarCrop] = useState({ x: 0, y: 0 });
@@ -59,59 +169,114 @@ const ProfilePageCosmic = () => {
     bio: "",
   });
 
+  const successTimerRef = useRef<number | null>(null);
+
+  const showTransientSuccess = useCallback((message: string) => {
+    setSuccess(message);
+    if (successTimerRef.current) {
+      window.clearTimeout(successTimerRef.current);
+    }
+    successTimerRef.current = window.setTimeout(() => setSuccess(""), 3200);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (successTimerRef.current) {
+        window.clearTimeout(successTimerRef.current);
+      }
+    };
+  }, []);
+
   const loadProfile = useCallback(async () => {
     try {
       setLoading(true);
+      setError("");
       const [profileData, subData] = await Promise.all([
         userService.getMyProfile(),
-        premiumService.getCurrentSubscription(),
+        premiumService.getCurrentSubscription().catch(() => null),
       ]);
       setProfile(profileData);
       setSubscription(subData);
-
       setEditData({
         fullName: profileData.fullName || "",
         phone: profileData.phone || "",
         address: profileData.address || "",
         bio: profileData.bio || "",
       });
-    } catch (error) {
-      console.error("Error loading profile:", error);
-      setError("Không thể tải hồ sơ");
+    } catch (err) {
+      console.error("Error loading profile:", err);
+      setError("Không thể tải thông tin hồ sơ. Vui lòng thử lại.");
     } finally {
       setLoading(false);
     }
   }, []);
 
+  const userId = user?.id;
+
   useEffect(() => {
-    // Đợi AuthContext tải xong để tránh redirect sớm sang /login
-    if (authLoading) {
-      return;
-    }
+    if (authLoading) return;
     if (!isAuthenticated) {
       navigate("/login");
       return;
     }
-    if (user?.id) {
+    if (userId) {
       loadProfile();
     }
-  }, [authLoading, isAuthenticated, user, navigate, loadProfile]);
+  }, [authLoading, isAuthenticated, userId, navigate, loadProfile]);
+
+  const handleOpenEdit = () => {
+    if (profile) {
+      setEditData({
+        fullName: profile.fullName || "",
+        phone: profile.phone || "",
+        address: profile.address || "",
+        bio: profile.bio || "",
+      });
+    }
+    setActiveTab("overview");
+    setSearchParams({}, { replace: true });
+    setEditing(true);
+  };
+
+  const handleCancelEdit = () => {
+    if (profile) {
+      setEditData({
+        fullName: profile.fullName || "",
+        phone: profile.phone || "",
+        address: profile.address || "",
+        bio: profile.bio || "",
+      });
+    }
+    setEditing(false);
+  };
 
   const handleSave = async () => {
+    if (!user?.id) return;
     try {
       setSaving(true);
       setError("");
-      const updatedProfile = await userService.updateUserProfile(
-        user!.id,
-        editData,
-      );
+      const payload = {
+        fullName: editData.fullName.trim(),
+        phone: editData.phone.trim(),
+        address: editData.address.trim(),
+        bio: editData.bio.trim(),
+      };
+      const updatedProfile = await userService.updateUserProfile(user.id, payload);
       setProfile(updatedProfile);
+      setEditData({
+        fullName: updatedProfile.fullName || "",
+        phone: updatedProfile.phone || "",
+        address: updatedProfile.address || "",
+        bio: updatedProfile.bio || "",
+      });
+      if (updatedProfile.fullName) {
+        updateUser({ fullName: updatedProfile.fullName });
+      }
       setEditing(false);
-      setSuccess("Cập nhật hồ sơ thành công.");
-      setTimeout(() => setSuccess(""), 3000);
-    } catch (error) {
-      console.error("Error updating profile:", error);
-      setError((error as Error).message || "Cập nhật thất bại.");
+      showTransientSuccess("Cập nhật hồ sơ thành công.");
+    } catch (err) {
+      console.error("Error updating profile:", err);
+      setError((err as Error).message || "Cập nhật thất bại.");
     } finally {
       setSaving(false);
     }
@@ -148,6 +313,17 @@ const ProfilePageCosmic = () => {
     setAvatarTempUrl(null);
   }, [avatarTempUrl]);
 
+  useEffect(() => {
+    if (!avatarEditorOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !avatarUploading) {
+        resetAvatarEditor();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [avatarEditorOpen, avatarUploading, resetAvatarEditor]);
+
   const handleAvatarCropComplete = useCallback(
     (_croppedArea: Area, croppedAreaPixels: Area) => {
       setAvatarCroppedAreaPixels(croppedAreaPixels);
@@ -156,10 +332,7 @@ const ProfilePageCosmic = () => {
   );
 
   const handleAvatarCropCancel = () => {
-    if (avatarUploading) {
-      return;
-    }
-
+    if (avatarUploading) return;
     resetAvatarEditor();
   };
 
@@ -196,11 +369,10 @@ const ProfilePageCosmic = () => {
       });
 
       resetAvatarEditor();
-      setSuccess("Cập nhật ảnh đại diện thành công.");
-      setTimeout(() => setSuccess(""), 3000);
-    } catch (error) {
-      console.error("Error uploading avatar:", error);
-      setError("Tải ảnh đại diện thất bại.");
+      showTransientSuccess("Cập nhật ảnh đại diện thành công.");
+    } catch (err) {
+      console.error("Error uploading avatar:", err);
+      setError((err as Error).message || "Tải ảnh đại diện thất bại.");
     } finally {
       setAvatarUploading(false);
     }
@@ -228,59 +400,80 @@ const ProfilePageCosmic = () => {
     Array.isArray(user?.roles) &&
     user.roles.includes("USER");
 
-  if (loading)
+  if (loading) {
     return (
       <div
         className="pilot-container"
         style={{
           display: "flex",
+          flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
+          gap: "1rem",
         }}
       >
-        Đang tải hồ sơ...
+        <MeowlKuruLoader size="medium" text="Đang tải hồ sơ cá nhân..." />
       </div>
     );
-  if (!profile) return <div className="pilot-container">Lỗi tải hồ sơ</div>;
+  }
+
+  if (!profile) {
+    return (
+      <div
+        className="pilot-container"
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: "1rem",
+          padding: "2rem",
+          textAlign: "center",
+        }}
+      >
+        <p style={{ color: "#fca5a5", margin: 0 }}>
+          {error || "Không thể tải hồ sơ cá nhân."}
+        </p>
+        <button type="button" className="pilot-btn" onClick={loadProfile}>
+          <RefreshCw size={15} />
+          <span>Thử lại</span>
+        </button>
+      </div>
+    );
+  }
+
+  const effectiveTier: ProfileTierTheme =
+    realTierTheme !== "standard" ? activeTierTheme : resolveProfileTier(subscription);
 
   return (
-    <div className="pilot-container">
+    <div className="pilot-container" data-tier={effectiveTier}>
       <GoogleUserOnboardingBanner />
+
       <PilotHeader
         user={profile}
         subscription={subscription}
-        onEdit={() => setEditing(true)}
+        tierTheme={effectiveTier}
+        progression={progression}
+        onEdit={editing ? undefined : handleOpenEdit}
+        onOpenMissions={() => handleSelectTab("missions")}
         onAvatarUpload={handleAvatarUpload}
       />
 
+      {/* Avatar Crop Modal */}
       {avatarEditorOpen &&
         avatarTempUrl &&
         ReactDOM.createPortal(
           <div
             className="pilot-avatar-crop-overlay"
-            onClick={handleAvatarCropCancel}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="pilot-avatar-crop-title"
           >
-            <div
-              className="pilot-avatar-crop-modal"
-              onClick={(event) => event.stopPropagation()}
-            >
+            <div className="pilot-avatar-crop-modal">
               <div className="pilot-avatar-crop-modal__header">
-                <h3>Chỉnh ảnh đại diện</h3>
-                <button
-                  type="button"
-                  className="pilot-avatar-crop-modal__close"
-                  onClick={handleAvatarCropCancel}
-                  disabled={avatarUploading}
-                  aria-label="Đóng"
-                >
-                  ×
-                </button>
+                <h3 id="pilot-avatar-crop-title">Chỉnh ảnh đại diện</h3>
+                <p>Kéo hoặc thu phóng để căn chỉnh khuôn mặt vào khung tròn.</p>
               </div>
-
-              <p className="pilot-avatar-crop-modal__hint">
-                Kéo ảnh để căn khung tròn, sau đó tinh chỉnh vị trí trái/phải và
-                mức zoom.
-              </p>
 
               <div className="pilot-avatar-crop-stage">
                 <Cropper
@@ -292,46 +485,48 @@ const ProfilePageCosmic = () => {
                   showGrid={false}
                   objectFit="horizontal-cover"
                   onCropChange={setAvatarCrop}
-                  onCropComplete={handleAvatarCropComplete}
                   onZoomChange={setAvatarZoom}
+                  onCropComplete={handleAvatarCropComplete}
                 />
               </div>
 
-              <div className="pilot-avatar-crop-control">
-                <label htmlFor="avatar-horizontal-position">
-                  Vị trí trái / phải
-                </label>
-                <input
-                  id="avatar-horizontal-position"
-                  type="range"
-                  min={-200}
-                  max={200}
-                  step={1}
-                  value={avatarCrop.x}
-                  disabled={avatarUploading}
-                  onChange={(event) =>
-                    setAvatarCrop((prev) => ({
-                      ...prev,
-                      x: Number(event.target.value),
-                    }))
-                  }
-                />
-              </div>
+              <div className="pilot-avatar-crop-controls">
+                <div className="pilot-avatar-crop-control">
+                  <div className="pilot-avatar-crop-control__head">
+                    <span>Di chuyển ngang</span>
+                    <span>{Math.round(avatarCrop.x)}px</span>
+                  </div>
+                  <input
+                    type="range"
+                    min={-200}
+                    max={200}
+                    step={1}
+                    value={avatarCrop.x}
+                    onChange={(e) =>
+                      setAvatarCrop((prev) => ({
+                        ...prev,
+                        x: Number(e.target.value),
+                      }))
+                    }
+                    disabled={avatarUploading}
+                  />
+                </div>
 
-              <div className="pilot-avatar-crop-control">
-                <label htmlFor="avatar-zoom-level">Zoom</label>
-                <input
-                  id="avatar-zoom-level"
-                  type="range"
-                  min={1}
-                  max={3}
-                  step={0.05}
-                  value={avatarZoom}
-                  disabled={avatarUploading}
-                  onChange={(event) =>
-                    setAvatarZoom(Number(event.target.value))
-                  }
-                />
+                <div className="pilot-avatar-crop-control">
+                  <div className="pilot-avatar-crop-control__head">
+                    <span>Thu phóng</span>
+                    <span>{Math.round(avatarZoom * 100)}%</span>
+                  </div>
+                  <input
+                    type="range"
+                    min={1}
+                    max={3}
+                    step={0.05}
+                    value={avatarZoom}
+                    onChange={(e) => setAvatarZoom(Number(e.target.value))}
+                    disabled={avatarUploading}
+                  />
+                </div>
               </div>
 
               <div className="pilot-avatar-crop-modal__actions">
@@ -349,7 +544,7 @@ const ProfilePageCosmic = () => {
                   onClick={handleAvatarCropConfirm}
                   disabled={avatarUploading}
                 >
-                  {avatarUploading ? "Đang cập nhật..." : "Lưu ảnh đại diện"}
+                  {avatarUploading ? "Đang lưu..." : "Lưu ảnh đại diện"}
                 </button>
               </div>
             </div>
@@ -357,239 +552,393 @@ const ProfilePageCosmic = () => {
           document.body,
         )}
 
+      {/* Alerts */}
       {success && (
         <div
+          role="status"
           style={{
-            color: "#4ade80",
-            padding: "1rem 2rem",
-            border: "1px solid #4ade80",
-            margin: "1rem 2rem",
-            background: "rgba(74, 222, 128, 0.1)",
+            maxWidth: "1200px",
+            margin: "0 auto 1rem",
+            padding: "0.85rem 1.25rem",
+            background: "rgba(16, 185, 129, 0.14)",
+            border: "1px solid #10b981",
+            borderRadius: "4px",
+            color: "#34d399",
           }}
         >
           {success}
         </div>
       )}
+
       {error && (
         <div
+          role="alert"
           style={{
-            color: "#ef4444",
-            padding: "1rem 2rem",
+            maxWidth: "1200px",
+            margin: "0 auto 1rem",
+            padding: "0.85rem 1.25rem",
+            background: "rgba(239, 68, 68, 0.14)",
             border: "1px solid #ef4444",
-            margin: "1rem 2rem",
-            background: "rgba(239, 68, 68, 0.1)",
+            borderRadius: "4px",
+            color: "#fca5a5",
           }}
         >
           {error}
         </div>
       )}
 
-      {shouldShowGooglePasswordCta && !editing && (
-        <section className="pilot-section">
-          <div className="cosmic-security-spotlight">
-            <div className="cosmic-security-spotlight__icon">
-              <Shield size={24} />
-            </div>
-            <div className="cosmic-security-spotlight__content">
-              <div className="cosmic-security-spotlight__eyebrow">
-                Khuyến nghị bảo mật
-              </div>
-              <h2 className="cosmic-security-spotlight__title">
-                Thiết lập mật khẩu dự phòng cho tài khoản Google
-              </h2>
-              <p className="cosmic-security-spotlight__description">
-                Bạn vừa đăng nhập bằng Google. Để tránh mất quyền truy cập khi
-                Google gặp sự cố hoặc bị ngắt phiên, hãy thiết lập mật khẩu dự
-                phòng.
-              </p>
-              <div className="cosmic-security-spotlight__benefits">
-                <span>Đăng nhập bằng email khi cần</span>
-                <span>Khôi phục quyền truy cập dễ dàng</span>
-                <span>Không phụ thuộc Google OAuth</span>
-              </div>
-            </div>
-            <div className="cosmic-security-spotlight__actions">
-              <button
-                onClick={() => navigate("/set-password")}
-                className="cosmic-security-spotlight__btn"
-              >
-                <Shield size={16} /> Thiết lập ngay
-              </button>
-            </div>
-          </div>
-        </section>
-      )}
+      {/* Navigation Tabs */}
+      <nav className="pilot-tabs-bar" aria-label="Điều hướng hồ sơ">
+        <button
+          type="button"
+          className={`pilot-tab-btn ${activeTab === "overview" ? "pilot-tab-btn--active" : ""}`}
+          onClick={() => handleSelectTab("overview")}
+        >
+          <UserIcon size={15} />
+          <span>Hồ sơ cá nhân</span>
+        </button>
 
-      {editing ? (
-        <PilotIdentityForm
-          data={editData}
-          onChange={handleInputChange}
-          onSave={handleSave}
-          onCancel={() => setEditing(false)}
-          loading={saving}
-        />
-      ) : (
-        <>
-          <div className="pilot-section">
-            <div className="pilot-main-grid">
-              {/* Read-only View of Identity */}
-              <div>
-                <h2 className="pilot-section-title">Thông tin cá nhân</h2>
-                <div className="pilot-identity-grid">
-                  <div>
-                    <div className="pilot-label">Họ và tên</div>
-                    <div
-                      className="pilot-stat-value"
-                      style={{ fontSize: "1rem" }}
-                    >
-                      {profile.fullName || "N/A"}
+        <button
+          type="button"
+          className={`pilot-tab-btn ${activeTab === "missions" ? "pilot-tab-btn--active" : ""}`}
+          onClick={() => handleSelectTab("missions")}
+        >
+          <ScrollText size={15} />
+          <span>Nhiệm vụ & Level</span>
+          {progression && progression.claimableMissionsCount > 0 && (
+            <span className="pilot-tab-badge">
+              {progression.claimableMissionsCount}
+            </span>
+          )}
+        </button>
+
+        <button
+          type="button"
+          className={`pilot-tab-btn ${activeTab === "cosmetics" ? "pilot-tab-btn--active" : ""}`}
+          onClick={() => handleSelectTab("cosmetics")}
+        >
+          <Sparkles size={15} />
+          <span>Hiệu ứng & Tủ đồ</span>
+        </button>
+
+        <button
+          type="button"
+          className={`pilot-tab-btn ${activeTab === "account" ? "pilot-tab-btn--active" : ""}`}
+          onClick={() => handleSelectTab("account")}
+        >
+          <Shield size={15} />
+          <span>Đánh giá & Bảo mật</span>
+        </button>
+      </nav>
+
+      {/* TAB 1: OVERVIEW & IDENTITY */}
+      {activeTab === "overview" && (
+        <div className="pilot-section">
+          <div className="pilot-main-grid">
+            <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
+              {editing ? (
+                <PilotIdentityForm
+                  data={editData}
+                  onChange={handleInputChange}
+                  onSave={handleSave}
+                  onCancel={handleCancelEdit}
+                  loading={saving}
+                />
+              ) : (
+                <div className="pilot-panel pilot-dossier-panel">
+                  <div className="pilot-dossier-head">
+                    <div>
+                      <span className="pilot-dossier-eyebrow">HỒ SƠ ĐỊNH DANH</span>
+                      <h2 className="pilot-section-title" style={{ marginBottom: 0 }}>
+                        Thông tin cá nhân
+                      </h2>
                     </div>
                   </div>
-                  <div>
-                    <div className="pilot-label">Liên lạc</div>
-                    <div
-                      className="pilot-stat-value"
-                      style={{ fontSize: "1rem" }}
-                    >
-                      {profile.phone || "N/A"}
+
+                  <div className="pilot-identity-grid">
+                    <div className="pilot-data-cell">
+                      <span className="pilot-label">
+                        <UserIcon size={12} /> Họ và tên
+                      </span>
+                      <div className="pilot-data-value">
+                        {profile.fullName || "Chưa cập nhật"}
+                      </div>
                     </div>
-                  </div>
-                  <div>
-                    <div className="pilot-label">Địa chỉ</div>
-                    <div
-                      className="pilot-stat-value"
-                      style={{ fontSize: "1rem" }}
-                    >
-                      {profile.address || "N/A"}
+                    <div className="pilot-data-cell">
+                      <span className="pilot-label">
+                        <Phone size={12} /> Số điện thoại
+                      </span>
+                      <div className="pilot-data-value">
+                        {profile.phone || "Chưa cập nhật"}
+                      </div>
                     </div>
-                  </div>
-                  <div>
-                    <div className="pilot-label">EMAIL</div>
-                    <div
-                      className="pilot-stat-value"
-                      style={{ fontSize: "1rem" }}
-                    >
-                      {profile.email}
+                    <div className="pilot-data-cell">
+                      <span className="pilot-label">
+                        <MapPin size={12} /> Địa chỉ
+                      </span>
+                      <div className="pilot-data-value">
+                        {profile.address || "Chưa cập nhật"}
+                      </div>
                     </div>
-                  </div>
-                  <div style={{ gridColumn: "1 / -1" }}>
-                    <div className="pilot-label">Giới thiệu / Nhật ký</div>
-                    <div
-                      style={{
-                        color: "var(--pilot-text-dim)",
-                        marginTop: "0.5rem",
-                      }}
-                    >
-                      {profile.bio || "Chưa có nội dung."}
+                    <div className="pilot-data-cell">
+                      <span className="pilot-label">
+                        <Mail size={12} /> Email
+                      </span>
+                      <div className="pilot-data-value">
+                        {user?.email || "Chưa cập nhật"}
+                      </div>
+                    </div>
+                    <div className="pilot-data-cell" style={{ gridColumn: "1 / -1" }}>
+                      <span className="pilot-label">
+                        <FileText size={12} /> Giới thiệu bản thân
+                      </span>
+                      <div className="pilot-data-bio">
+                        {profile.bio || "Bạn chưa thêm phần giới thiệu bản thân."}
+                      </div>
                     </div>
                   </div>
                 </div>
+              )}
+
+              {progression?.nextReward && (
+                <div className="pilot-panel" style={{ borderLeft: "3px solid #f59e0b" }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      flexWrap: "wrap",
+                      gap: "0.75rem",
+                    }}
+                  >
+                    <div>
+                      <span className="pilot-label" style={{ color: "#fbbf24" }}>
+                        Mốc hiệu ứng kế tiếp • Level {progression.nextReward.requiredLevel}
+                      </span>
+                      <div style={{ fontSize: "1.05rem", fontWeight: 700, color: "#f8fafc", marginTop: "0.25rem" }}>
+                        {progression.nextReward.name}
+                      </div>
+                      <p style={{ margin: "0.25rem 0 0", fontSize: "0.84rem", color: "#94a3b8" }}>
+                        {progression.nextReward.description}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      className="sv-q-btn sv-q-btn--go"
+                      onClick={() => handleSelectTab("missions")}
+                    >
+                      <ScrollText size={14} />
+                      <span>Làm nhiệm vụ tăng cấp</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <CompanionPod
+              isPetActive={isPetActive}
+              onTogglePet={togglePet}
+              isPremium={isPremium}
+              onUpgrade={() => navigate("/premium")}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* TAB 2: MISSIONS & LEVEL */}
+      {activeTab === "missions" && (
+        <div className="pilot-section">
+          <div className="pilot-panel">
+            <h2 className="pilot-section-title">Nhiệm vụ & Tiến trình thăng cấp</h2>
+            <QuestBoardPanel showRoadmap />
+          </div>
+        </div>
+      )}
+
+      {/* TAB 3: COSMETICS & MEOWL SKINS */}
+      {activeTab === "cosmetics" && (
+        <>
+          <div className="pilot-section">
+            <div className="pilot-panel sv-tier-showcase">
+              <div className="pilot-dossier-head" style={{ marginBottom: "0.4rem" }}>
+                <div>
+                  <span className="pilot-dossier-eyebrow">GIAO DIỆN & KHUNG THEO GÓI</span>
+                  <h2 className="pilot-section-title" style={{ marginBottom: 0 }}>
+                    Chủ đề Hạng Bạc • Vàng • Kim Cương
+                  </h2>
+                </div>
+                {realTierTheme !== "diamond" && (
+                  <button
+                    type="button"
+                    className="sv-q-btn sv-q-btn--claim"
+                    onClick={() => navigate("/premium")}
+                  >
+                    <Crown size={13} />
+                    <span>Nâng cấp mở khóa</span>
+                  </button>
+                )}
               </div>
 
-              {/* Companion Pod */}
-              <CompanionPod
-                isPetActive={isPetActive}
-                onTogglePet={togglePet}
-                isPremium={isPremium}
-              />
+              <div className="sv-tier-showcase__grid">
+                {TIER_SHOWCASE_ITEMS.map((item) => {
+                  const unlocked = isTierUnlocked(item.key);
+                  const isActive = item.key === effectiveTier;
+                  return (
+                    <button
+                      key={item.key}
+                      type="button"
+                      disabled={!unlocked}
+                      className={`sv-tier-option sv-tier-option--${item.key} ${
+                        isActive ? "sv-tier-option--active" : ""
+                      } ${!unlocked ? "sv-tier-option--locked" : ""}`}
+                      onClick={() => {
+                        if (unlocked) {
+                          selectTierTheme(item.key);
+                        }
+                      }}
+                    >
+                      <div className={`sv-tier-option__visual sv-tier-option__visual--${item.key}`}>
+                        <span
+                          className="sv-tier-option__orb"
+                          style={{ color: item.orbColor }}
+                        >
+                          {item.key === "diamond" && <Gem size={15} />}
+                          {item.key === "gold" && <Crown size={15} />}
+                          {item.key === "silver" && <Award size={15} />}
+                          {item.key === "standard" && <Shield size={15} />}
+                        </span>
+                        <span className={`sv-tier-emblem sv-tier-emblem--${item.key}`}>
+                          {item.planLabel}
+                        </span>
+                      </div>
+                      <div className="sv-tier-option__head">
+                        <span className="sv-tier-option__name">{item.name}</span>
+                        {isActive ? (
+                          <span style={{ fontSize: "0.7rem", color: "#34d399", fontWeight: 800 }}>
+                            Đang dùng
+                          </span>
+                        ) : unlocked ? (
+                          <span style={{ fontSize: "0.7rem", color: "#38bdf8", fontWeight: 700 }}>
+                            Đã mở
+                          </span>
+                        ) : (
+                          <span
+                            style={{
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: 4,
+                              fontSize: "0.7rem",
+                              color: "#94a3b8",
+                              fontWeight: 700,
+                            }}
+                          >
+                            <Lock size={11} />
+                            Khóa
+                          </span>
+                        )}
+                      </div>
+                      <span className="sv-tier-option__tag">{item.tagline}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
 
-
-          {/* Skin Selection */}
+          <ProfileCosmeticsWardrobe />
           <PilotSkinSelector
             currentSkin={currentSkin}
             skins={skins}
             onSelectSkin={handleSkinSelect}
           />
+        </>
+      )}
 
-          {/* Student Reviews */}
+      {/* TAB 4: REVIEWS & ACCOUNT SECURITY */}
+      {activeTab === "account" && (
+        <>
           <div className="pilot-section">
-            <h2 className="pilot-section-title">Đánh giá học viên</h2>
-            <StudentReviews />
+            <div className="pilot-panel">
+              <StudentReviews />
+            </div>
           </div>
 
-          {/* Security Section */}
           <div className="pilot-section">
-            <h2
-              className="pilot-section-title"
-              style={{ color: "#ef4444", borderColor: "#ef4444" }}
-            >
-              Bảo mật
-            </h2>
-            <div
-              className="security-actions"
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
-                gap: "1rem",
-              }}
-            >
-              {user?.authProvider === "GOOGLE" && !user?.googleLinked && (
-                <div
-                  style={{
-                    border: "1px solid #ef4444",
-                    padding: "1rem",
-                    background: "rgba(239, 68, 68, 0.05)",
-                  }}
-                >
-                  <h3 style={{ color: "#ef4444", margin: "0 0 0.5rem 0" }}>
-                    Mật khẩu dự phòng
-                  </h3>
-                  <p
+            <div className="pilot-panel">
+              <h2 className="pilot-section-title">Bảo mật tài khoản</h2>
+              <div className="security-actions">
+                {shouldShowGooglePasswordCta && (
+                  <div
+                    className="security-action-card"
                     style={{
-                      fontSize: "0.8rem",
-                      color: "var(--pilot-text-dim)",
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      flexWrap: "wrap",
+                      gap: "1rem",
+                      padding: "1.25rem",
+                      background: "rgba(239, 68, 68, 0.08)",
+                      border: "1px solid rgba(239, 68, 68, 0.4)",
+                      borderRadius: "6px",
                     }}
                   >
-                    Đặt mật khẩu để đăng nhập dự phòng.
-                  </p>
-                  <button
-                    onClick={() => navigate("/set-password")}
-                    className="pilot-btn"
-                    style={{
-                      marginTop: "1rem",
-                      background: "#ef4444",
-                      color: "white",
-                    }}
-                  >
-                    <Shield size={16} /> Đặt mật khẩu
-                  </button>
-                </div>
-              )}
+                    <div style={{ display: "flex", alignItems: "center", gap: "0.85rem" }}>
+                      <Shield size={24} color="#ef4444" />
+                      <div>
+                        <h3 style={{ margin: 0, fontSize: "1rem", color: "#f8fafc" }}>
+                          Tạo mật khẩu dự phòng (Tài khoản Google)
+                        </h3>
+                        <p style={{ margin: "0.25rem 0 0", fontSize: "0.85rem", color: "#94a3b8" }}>
+                          Cho phép đăng nhập bằng email & mật khẩu khi cần thiết.
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className="pilot-btn"
+                      onClick={() => navigate("/set-password")}
+                    >
+                      Tạo mật khẩu ngay
+                    </button>
+                  </div>
+                )}
 
-              {(user?.authProvider === "LOCAL" || user?.googleLinked) && (
-                <div
-                  style={{
-                    border: "1px solid var(--pilot-border)",
-                    padding: "1rem",
-                  }}
-                >
-                  <h3
+                {(user?.authProvider === "LOCAL" || user?.googleLinked) && (
+                  <div
+                    className="security-action-card"
                     style={{
-                      color: "var(--pilot-text-white)",
-                      margin: "0 0 0.5rem 0",
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      flexWrap: "wrap",
+                      gap: "1rem",
+                      padding: "1.25rem",
+                      background: "rgba(34, 211, 238, 0.06)",
+                      border: "1px solid rgba(34, 211, 238, 0.3)",
+                      borderRadius: "6px",
                     }}
                   >
-                    Đổi mật khẩu
-                  </h3>
-                  <p
-                    style={{
-                      fontSize: "0.8rem",
-                      color: "var(--pilot-text-dim)",
-                    }}
-                  >
-                    Cập nhật mật khẩu định kỳ.
-                  </p>
-                  <button
-                    onClick={() => navigate("/change-password")}
-                    className="pilot-btn pilot-btn-secondary"
-                    style={{ marginTop: "1rem" }}
-                  >
-                    <Lock size={16} /> Cập nhật
-                  </button>
-                </div>
-              )}
+                    <div style={{ display: "flex", alignItems: "center", gap: "0.85rem" }}>
+                      <Lock size={24} color="#22d3ee" />
+                      <div>
+                        <h3 style={{ margin: 0, fontSize: "1rem", color: "#f8fafc" }}>
+                          Đổi mật khẩu
+                        </h3>
+                        <p style={{ margin: "0.25rem 0 0", fontSize: "0.85rem", color: "#94a3b8" }}>
+                          Cập nhật mật khẩu định kỳ để bảo vệ tài khoản học tập.
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className="pilot-btn pilot-btn-secondary"
+                      onClick={() => navigate("/change-password")}
+                    >
+                      Đổi mật khẩu
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </>

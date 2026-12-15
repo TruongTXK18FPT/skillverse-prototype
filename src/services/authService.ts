@@ -33,6 +33,7 @@ import {
   broadcastLogoutToOtherTabs,
   broadcastSessionToOtherTabs,
 } from "../utils/authTabSync";
+import { clearAdminGateSession } from "../utils/adminGateStorage";
 import { clearPersistedMeowlChatState } from "./meowlChatService";
 
 // Helper type for axios error handling
@@ -461,11 +462,7 @@ class AuthService {
       clearPersistedMeowlChatState();
       // Clear guest session
       sessionStorage.removeItem("meowl_guest_session");
-      try {
-        sessionStorage.removeItem("adminKeyVerified");
-      } catch (e) {
-        void e;
-      }
+      clearAdminGateSession();
 
       // Dispatch event to immediately clear Meowl chat UI
       window.dispatchEvent(new CustomEvent("meowl-logout"));
@@ -485,11 +482,7 @@ class AuthService {
       localStorage.removeItem("meowl_theme");
       clearPersistedMeowlChatState();
       sessionStorage.removeItem("meowl_guest_session");
-      try {
-        sessionStorage.removeItem("adminKeyVerified");
-      } catch (e) {
-        void e;
-      }
+      clearAdminGateSession();
       window.dispatchEvent(new CustomEvent("meowl-logout"));
     }
   }

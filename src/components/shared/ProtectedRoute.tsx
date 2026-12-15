@@ -1,6 +1,7 @@
 import React from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { hasValidAdminGateSession } from '../../utils/adminGateStorage';
 import MeowlKuruLoader from '../kuru-loader/MeowlKuruLoader';
 
 interface ProtectedRouteProps {
@@ -50,10 +51,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   }
 
   if (requireAdminGate) {
-    const verified = sessionStorage.getItem('adminKeyVerified') === 'true';
-    const expiryStr = sessionStorage.getItem('adminKeyVerifiedExpiry');
-    const notExpired = expiryStr ? parseInt(expiryStr, 10) > Date.now() : false;
-    if (!verified || !notExpired) {
+    if (!hasValidAdminGateSession()) {
       return <Navigate to="/admin-security" replace />;
     }
   }

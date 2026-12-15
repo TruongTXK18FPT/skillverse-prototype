@@ -1,299 +1,593 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Lock, Shield, Eye, EyeOff } from 'lucide-react';
+import {
+  AlertTriangle,
+  ArrowLeft,
+  Check,
+  Clock,
+  Copy,
+  Eye,
+  EyeOff,
+  KeyRound,
+  Lock,
+  LogOut,
+  Shield,
+  ShieldAlert,
+  ShieldCheck,
+  Smartphone,
+  XCircle,
+} from 'lucide-react';
 import MeowlKuruLoader from '../../components/kuru-loader/MeowlKuruLoader';
+import OtpSixBoxes from '../../components/admin/OtpSixBoxes';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../hooks/useToast';
 import Toast from '../../components/shared/Toast';
 import axiosInstance from '../../services/axiosInstance';
+import {
+  clearAdminGateSession,
+  hasValidAdminGateSession,
+  setAdminGateSession,
+} from '../../utils/adminGateStorage';
+import portalBg from '../../assets/background/admin-security-portal.png';
 import './admin-security-page.css';
 
+interface SecurityStatus {
+  gateVerified: boolean;
+  gateExpiresAt: number | null;
+  totpEnabled: boolean;
+  serverTimeEpochMs: number;
+  locked: boolean;
+  retryAfterSeconds: number;
+  maxAttempts: number;
+  attemptsRemaining: number;
+}
+
+interface TotpSetupPayload {
+  otpauthUri: string;
+  manualKey: string;
+  issuer: string;
+  account: string;
+}
+
+type UnlockMode = 'security-key' | 'authenticator';
+
+const ADMIN_ROLES = [
+  'ADMIN',
+  'USER_ADMIN',
+  'CONTENT_ADMIN',
+  'COMMUNITY_ADMIN',
+  'FINANCE_ADMIN',
+  'PREMIUM_ADMIN',
+  'AI_ADMIN',
+  'SUPPORT_ADMIN',
+  'SYSTEM_ADMIN',
+];
+
+const formatManualKey = (key?: string | null): string =>
+  key ? key.replace(/(.{4})/g, '$1 ').trim() : '';
+
 const AdminSecurityPage = () => {
-  const { user, loading } = useAuth();
+  const { user, loading, logout } = useAuth();
   const navigate = useNavigate();
   const { toast, isVisible, hideToast, showError, showSuccess } = useToast();
+
+  const [statusLoading, setStatusLoading] = useState(true);
+  const [status, setStatus] = useState<SecurityStatus | null>(null);
+  const [clockSkewSec, setClockSkewSec] = useState<number>(0);
+
+  const [unlockMode, setUnlockMode] = useState<UnlockMode>('security-key');
   const [keyInput, setKeyInput] = useState('');
-  const [submitting, setSubmitting] = useState(false);
+  const [totpCode, setTotpCode] = useState('');
   const [showCode, setShowCode] = useState(false);
-  const [lockedUntil, setLockedUntil] = useState<number | null>(null);
-  const [attempts, setAttempts] = useState(0);
-  const maxAttempts = 10;
-  const lockDurationMs = 5 * 60 * 1000;
-  const verifyWindowMs = 15 * 60 * 1000;
-  const [countdownSec, setCountdownSec] = useState<number>(0);
-  const [showQuestions, setShowQuestions] = useState(false);
-  const [q1, setQ1] = useState('');
-  const [q2, setQ2] = useState('');
-  const [q3, setQ3] = useState('');
-  const now = useMemo(() => Date.now(), []);
-  const audioCtxRef = useRef<AudioContext | null>(null);
-  const masterGainRef = useRef<GainNode | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [countdownSec, setCountdownSec] = useState(0);
+
+  // Inline 2FA setup state
+  const [showTotpSetup, setShowTotpSetup] = useState(false);
+  const [setupKeyInput, setSetupKeyInput] = useState('');
+  const [totpSetupLoading, setTotpSetupLoading] = useState(false);
+  const [totpSetupData, setTotpSetupData] = useState<TotpSetupPayload | null>(null);
+  const [totpConfirmCode, setTotpConfirmCode] = useState('');
+  const [totpConfirmLoading, setTotpConfirmLoading] = useState(false);
+  const [copiedSecret, setCopiedSecret] = useState(false);
+
+  const fetchSecurityStatus = useCallback(async () => {
+    try {
+      setStatusLoading(true);
+      const { data } = await axiosInstance.get<SecurityStatus>('/admin/security/status');
+      setStatus(data);
+
+      if (typeof data.serverTimeEpochMs === 'number') {
+        setClockSkewSec(Math.round((data.serverTimeEpochMs - Date.now()) / 1000));
+      }
+
+      setCountdownSec(data.locked && data.retryAfterSeconds > 0 ? data.retryAfterSeconds : 0);
+
+      if (data.gateVerified && hasValidAdminGateSession()) {
+        navigate('/admin', { replace: true });
+      }
+    } catch {
+      // Non-fatal
+    } finally {
+      setStatusLoading(false);
+    }
+  }, [navigate]);
 
   useEffect(() => {
     if (loading) return;
-
     if (!user) {
       navigate('/login', { replace: true });
       return;
     }
-
-    const ADMIN_ROLES = [
-      'ADMIN', 'USER_ADMIN', 'CONTENT_ADMIN', 'COMMUNITY_ADMIN',
-      'FINANCE_ADMIN', 'PREMIUM_ADMIN', 'AI_ADMIN', 'SUPPORT_ADMIN', 'SYSTEM_ADMIN'
-    ];
-    
-    const isAdmin = user.roles?.some(r => ADMIN_ROLES.includes(r.toUpperCase()));
+    const isAdmin = user.roles?.some((r) => ADMIN_ROLES.includes(r.toUpperCase()));
     if (!isAdmin) {
       navigate('/unauthorized', { replace: true });
       return;
     }
-
-    const verified = sessionStorage.getItem('adminKeyVerified') === 'true';
-    const expiryStr = sessionStorage.getItem('adminKeyVerifiedExpiry');
-    const notExpired = expiryStr ? parseInt(expiryStr, 10) > Date.now() : false;
-    if (verified && notExpired) {
-      navigate('/admin', { replace: true });
-    }
-  }, [user, loading, navigate]);
+    fetchSecurityStatus();
+  }, [user, loading, navigate, fetchSecurityStatus]);
 
   useEffect(() => {
-    const lockStr = localStorage.getItem('adminSecurityLockUntil');
-    const attStr = localStorage.getItem('adminSecurityAttempts');
-    setLockedUntil(lockStr ? parseInt(lockStr, 10) : null);
-    setAttempts(attStr ? parseInt(attStr, 10) : 0);
-  }, []);
-
-  useEffect(() => {
-    try {
-      const AC = (window as any).AudioContext || (window as any).webkitAudioContext;
-      const ctx: AudioContext = new AC();
-      audioCtxRef.current = ctx;
-      const gain = ctx.createGain();
-      gain.gain.value = 0.6;
-      gain.connect(ctx.destination);
-      masterGainRef.current = gain;
-    } catch (e) { void e; }
-    return () => {
-      try { audioCtxRef.current?.close(); } catch (e) { void e; }
-      audioCtxRef.current = null;
-      masterGainRef.current = null;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!lockedUntil) {
-      setCountdownSec(0);
-      return;
-    }
-    const update = () => {
-      const remain = Math.max(0, Math.ceil((lockedUntil - Date.now()) / 1000));
-      setCountdownSec(remain);
-      if (remain === 0) {
-        localStorage.removeItem('adminSecurityLockUntil');
-        setLockedUntil(null);
-        setAttempts(0);
-        localStorage.removeItem('adminSecurityAttempts');
-      }
-    };
-    update();
-    const id = setInterval(update, 1000);
+    if (countdownSec <= 0) return;
+    const id = setInterval(() => {
+      setCountdownSec((prev) => {
+        if (prev <= 1) {
+          fetchSecurityStatus();
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
     return () => clearInterval(id);
-  }, [lockedUntil]);
+  }, [countdownSec, fetchSecurityStatus]);
 
-  const playClick = () => {
-    try {
-      const ctx = audioCtxRef.current;
-      const mg = masterGainRef.current;
-      if (!ctx || !mg) return;
-      const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'square';
-      osc.frequency.setValueAtTime(880, now);
-      gain.gain.setValueAtTime(0, now);
-      gain.gain.linearRampToValueAtTime(0.08, now + 0.01);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
-      osc.connect(gain);
-      gain.connect(mg);
-      osc.start(now);
-      osc.stop(now + 0.12);
-    } catch (e) { void e; }
+  const handleVerifyError = async (err: unknown) => {
+    const response = (
+      err as { response?: { status?: number; data?: { message?: string; retryAfterSeconds?: number } } }
+    ).response;
+
+    if (response?.status === 429) {
+      setCountdownSec(response.data?.retryAfterSeconds ?? 900);
+      showError('Tài khoản tạm khóa', response.data?.message || 'Thử sai quá nhiều lần.');
+      await fetchSecurityStatus();
+    } else if (response?.status === 503) {
+      showError('Lỗi máy chủ', 'Khóa bảo mật Admin chưa được thiết lập.');
+    } else {
+      showError('Lỗi kết nối', 'Không thể xác thực lúc này.');
+    }
   };
 
-  const logAccess = (status: 'SUCCESS' | 'FAIL', reason?: string) => {
-    try {
-      const logsStr = localStorage.getItem('adminSecurityLogs');
-      const logs = logsStr ? JSON.parse(logsStr) : [];
-      const entry = { ts: Date.now(), status, reason: reason || null, user: user?.email || null };
-      logs.push(entry);
-      if (logs.length > 200) logs.shift();
-      localStorage.setItem('adminSecurityLogs', JSON.stringify(logs));
-    } catch (e) { void e; }
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
+  const submitSecurityKey = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (submitting) return;
+    if (submitting || countdownSec > 0 || !keyInput.trim()) return;
+
     setSubmitting(true);
-
     try {
-      if (lockedUntil && lockedUntil > Date.now()) {
-        showError('Tạm khóa', 'Bạn đang bị khóa do thử sai nhiều lần.');
-        logAccess('FAIL', 'LOCKED');
-        return;
-      }
+      const { data } = await axiosInstance.post('/admin/security/verify-key', {
+        securityKey: keyInput.trim(),
+      });
 
-      // Server-side verification: the admin key is never shipped in the JS bundle.
-      let verified = false;
-      try {
-        const { data } = await axiosInstance.post('/admin/security/verify-key', { securityKey: keyInput });
-        verified = data?.verified === true;
-      } catch (err: unknown) {
-        const response = (err as { response?: { status?: number; data?: { message?: string; retryAfterSeconds?: number } } }).response;
-        if (response?.status === 429) {
-          const retry = response.data?.retryAfterSeconds ?? lockDurationMs / 1000;
-          const lu = Date.now() + retry * 1000;
-          setLockedUntil(lu);
-          localStorage.setItem('adminSecurityLockUntil', String(lu));
-          showError('Tạm khóa', response.data?.message || 'Bạn đang bị khóa do thử sai nhiều lần.');
-          logAccess('FAIL', 'LOCKED');
-          return;
-        }
-        if (response?.status === 503) {
-          showError('Lỗi cấu hình', 'Khóa bảo mật admin chưa được thiết lập trên máy chủ.');
-          return;
-        }
-        showError('Lỗi kết nối', 'Không thể xác thực lúc này. Vui lòng thử lại.');
-        return;
-      }
-
-      if (verified) {
-        sessionStorage.setItem('adminKeyVerified', 'true');
-        sessionStorage.setItem('adminKeyVerifiedExpiry', String(Date.now() + verifyWindowMs));
-        localStorage.removeItem('adminSecurityAttempts');
-        localStorage.removeItem('adminSecurityLockUntil');
-        logAccess('SUCCESS');
-        showSuccess('Xác thực thành công', 'Bạn đã mở khóa khu vực Admin.');
+      if (data?.verified === true && data?.gateToken && data?.expiresAt) {
+        setAdminGateSession(data.gateToken, data.expiresAt);
+        showSuccess('Mở khóa thành công', 'Chào mừng trở lại khu vực Admin.');
         navigate('/admin', { replace: true });
-      } else {
-        const nextAttempts = attempts + 1;
-        setAttempts(nextAttempts);
-        localStorage.setItem('adminSecurityAttempts', String(nextAttempts));
-        if (nextAttempts >= maxAttempts) {
-          const lu = Date.now() + lockDurationMs;
-          setLockedUntil(lu);
-          localStorage.setItem('adminSecurityLockUntil', String(lu));
-          showError('Quá số lần thử', 'Bạn bị khóa 5 phút.');
-          logAccess('FAIL', 'MAX_ATTEMPTS');
-        } else {
-          showError('Sai mã xác thực', `Còn ${maxAttempts - nextAttempts} lần thử.`);
-          logAccess('FAIL', 'WRONG_CODE');
-        }
+        return;
       }
+
+      const remain = typeof data?.attemptsRemaining === 'number' ? ` (Còn ${data.attemptsRemaining} lần)` : '';
+      showError('Sai mã bảo mật', (data?.message || 'Mã bảo mật không chính xác.') + remain);
+      await fetchSecurityStatus();
+    } catch (err: unknown) {
+      await handleVerifyError(err);
     } finally {
       setSubmitting(false);
     }
   };
 
-  const handleQuestionsSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    // Server-side verification: recovery answers are never shipped in the JS bundle.
-    let verified = false;
+  const submitTotpCode = async (codeOverride?: string) => {
+    const code = (codeOverride ?? totpCode).replace(/\D/g, '');
+    if (submitting || countdownSec > 0 || code.length !== 6) return;
+
+    setSubmitting(true);
     try {
-      const { data } = await axiosInstance.post('/admin/security/verify-recovery', {
-        answer1: q1,
-        answer2: q2,
-        answer3: q3,
-      });
-      verified = data?.verified === true;
-    } catch (err: unknown) {
-      const response = (err as { response?: { status?: number; data?: { message?: string } } }).response;
-      if (response?.status === 429) {
-        showError('Tạm khóa', response.data?.message || 'Thử sai quá nhiều lần. Vui lòng thử lại sau.');
-        logAccess('FAIL', 'LOCKED');
+      const { data } = await axiosInstance.post('/admin/security/verify-totp', { totpCode: code });
+
+      if (data?.verified === true && data?.gateToken && data?.expiresAt) {
+        setAdminGateSession(data.gateToken, data.expiresAt);
+        showSuccess('Mở khóa thành công', 'Xác thực Authenticator hoàn tất.');
+        navigate('/admin', { replace: true });
         return;
       }
-      showError('Lỗi kết nối', 'Không thể xác thực lúc này. Vui lòng thử lại.');
-      return;
-    }
-    if (verified) {
-      sessionStorage.setItem('adminKeyVerified', 'true');
-      sessionStorage.setItem('adminKeyVerifiedExpiry', String(Date.now() + verifyWindowMs));
-      localStorage.removeItem('adminSecurityAttempts');
-      localStorage.removeItem('adminSecurityLockUntil');
-      logAccess('SUCCESS', 'QUESTIONS');
-      showSuccess('Xác thực thành công', 'Bạn đã mở khóa khu vực Admin.');
-      navigate('/admin', { replace: true });
-    } else {
-      showError('Sai câu trả lời', 'Vui lòng kiểm tra lại 3 câu hỏi.');
-      logAccess('FAIL', 'WRONG_QUESTIONS');
+
+      setTotpCode('');
+      const remain = typeof data?.attemptsRemaining === 'number' ? ` (Còn ${data.attemptsRemaining} lần)` : '';
+      showError('Mã không hợp lệ', (data?.message || 'Mã 6 số không chính xác.') + remain);
+      await fetchSecurityStatus();
+    } catch (err: unknown) {
+      setTotpCode('');
+      await handleVerifyError(err);
+    } finally {
+      setSubmitting(false);
     }
   };
 
-  if (loading) {
+  const handleStartTotpSetup = async () => {
+    const effectiveKey = (setupKeyInput || keyInput).trim();
+    if (!effectiveKey) {
+      showError('Thiếu Security Key', 'Nhập Security Key để khởi tạo Authenticator.');
+      return;
+    }
+    setTotpSetupLoading(true);
+    try {
+      const { data } = await axiosInstance.post<
+        TotpSetupPayload & { verified?: boolean; message?: string; attemptsRemaining?: number }
+      >('/admin/security/totp/setup', { securityKey: effectiveKey });
+
+      if (!data?.manualKey) {
+        const remain = typeof data?.attemptsRemaining === 'number' ? ` (Còn ${data.attemptsRemaining} lần)` : '';
+        showError('Sai Security Key', (data?.message || 'Mã Security Key không chính xác.') + remain);
+        await fetchSecurityStatus();
+        return;
+      }
+
+      setTotpSetupData(data);
+      setShowTotpSetup(true);
+      setTotpConfirmCode('');
+    } catch (err: unknown) {
+      await handleVerifyError(err);
+    } finally {
+      setTotpSetupLoading(false);
+    }
+  };
+
+  const handleConfirmTotp = async (codeOverride?: string) => {
+    const code = (codeOverride ?? totpConfirmCode).replace(/\D/g, '');
+    if (totpConfirmLoading || code.length !== 6) return;
+
+    setTotpConfirmLoading(true);
+    try {
+      const { data } = await axiosInstance.post('/admin/security/totp/confirm', { totpCode: code });
+      if (data?.verified === true && data?.gateToken && data?.expiresAt) {
+        setAdminGateSession(data.gateToken, data.expiresAt);
+        showSuccess('Đã bật Authenticator', 'Mở khóa khu vực Admin thành công.');
+        navigate('/admin', { replace: true });
+      } else {
+        setTotpConfirmCode('');
+        showError('Mã không khớp', data?.message || 'Mã 6 số không chính xác.');
+      }
+    } catch {
+      showError('Lỗi xác nhận', 'Không thể kích hoạt Authenticator.');
+    } finally {
+      setTotpConfirmLoading(false);
+    }
+  };
+
+  const handleCopyManualKey = async () => {
+    if (!totpSetupData?.manualKey) return;
+    try {
+      await navigator.clipboard.writeText(totpSetupData.manualKey);
+      setCopiedSecret(true);
+      setTimeout(() => setCopiedSecret(false), 2000);
+    } catch {
+      // Ignore
+    }
+  };
+
+  const handleLogout = async () => {
+    clearAdminGateSession();
+    await logout();
+    navigate('/login', { replace: true });
+  };
+
+  if (loading || (statusLoading && !status)) {
     return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
-        <MeowlKuruLoader size="medium" text="Loading..." />
+      <div className="asv-loader-screen">
+        <MeowlKuruLoader size="medium" text="Đang tải cổng bảo mật..." />
       </div>
     );
   }
 
+  const maxAttempts = status?.maxAttempts ?? 3;
+  const attemptsRemaining = status?.attemptsRemaining ?? maxAttempts;
+  const failedCount = Math.max(0, maxAttempts - attemptsRemaining);
+  const isLocked = countdownSec > 0;
+  const primaryRole = user?.roles?.find((r) => ADMIN_ROLES.includes(r.toUpperCase())) || 'ADMIN';
+  const hasClockDrift = Math.abs(clockSkewSec) > 30;
+
   return (
-    <div className="admin-security admin-security--neon">
-      <div className="admin-security__card">
-        <form className="admin-security__form" onSubmit={handleSubmit}>
-          <div className="admin-security__input-group">
-            <Lock size={20} className="admin-security__input-icon" />
-            <input
-              type={showCode ? 'text' : 'password'}
-              value={keyInput}
-              onChange={(e) => setKeyInput(e.target.value)}
-              placeholder="Nhập mã xác thực admin"
-              className="admin-security__password-input"
-              onFocus={playClick}
-            />
-            <button type="button" className="admin-security__toggle-btn" onClick={() => { playClick(); setShowCode(s => !s); }} aria-label="toggle">
-              {showCode ? <EyeOff size={18} /> : <Eye size={18} />}
-            </button>
-          </div>
-
-          <div className="admin-security__actions">
-            <button className="admin-security__submit-btn" type="submit" disabled={submitting} onClick={playClick}>
-              {submitting ? 'Đang xác thực...' : 'Mở khóa Admin'}
-            </button>
-            <button type="button" className="admin-security__forgot-btn" onClick={() => { playClick(); setShowQuestions(true); }}>Quên mã?</button>
-          </div>
-
-          {lockedUntil && lockedUntil > Date.now() && (
-            <div className="admin-security__lock-notice">
-              Bị khóa: còn <span className="admin-security__countdown">{Math.floor(countdownSec / 60)}:{String(countdownSec % 60).padStart(2, '0')}</span>
-            </div>
-          )}
-        </form>
+    <div
+      className="asv-page"
+      style={{ backgroundImage: `url(${portalBg})` }}
+    >
+      <div className="asv-backdrop" aria-hidden="true">
+        <div className="asv-vignette" />
       </div>
 
-      {showQuestions && (
-        <div className="admin-security__questions">
-          <div className="admin-security__questions-card">
-            <h2 className="admin-security__questions-title">Xác thực phụ trợ</h2>
-            <form onSubmit={(e) => { playClick(); handleQuestionsSubmit(e); }}>
-              <label className="admin-security__question-label">Question 1 – Learning Goal</label>
-              <input className="admin-security__question-input" value={q1} onChange={e => setQ1(e.target.value)} placeholder="Nhập câu trả lời" onFocus={playClick} />
+      {/* Top-right floating navigation so top-left background logo remains unobstructed */}
+      <div className="asv-floating-nav">
+        <button type="button" className="asv-ghost-btn" onClick={() => navigate('/')}>
+          <ArrowLeft size={16} />
+          <span>Trang chủ</span>
+        </button>
+        <button type="button" className="asv-ghost-btn asv-ghost-btn--danger" onClick={handleLogout}>
+          <LogOut size={16} />
+          <span>Đăng xuất</span>
+        </button>
+      </div>
 
-              <label className="admin-security__question-label">Question 2 – Inspiration</label>
-              <input className="admin-security__question-input" value={q2} onChange={e => setQ2(e.target.value)} placeholder="Nhập câu trả lời" onFocus={playClick} />
-
-              <label className="admin-security__question-label">Question 3 – Secret Roadmap Name</label>
-              <input className="admin-security__question-input" value={q3} onChange={e => setQ3(e.target.value)} placeholder="Nhập câu trả lời" onFocus={playClick} />
-
-              <div className="admin-security__questions-actions">
-                <button type="submit" className="admin-security__questions-submit" onClick={playClick}>Xác nhận</button>
-                <button type="button" className="admin-security__questions-cancel" onClick={() => { playClick(); setShowQuestions(false); }}>Hủy</button>
-              </div>
-            </form>
+      <div className="asv-shell asv-shell--centered">
+        {/* Commanding Frosted Glass Vault Card */}
+        <section className="asv-card asv-card--primary">
+          <div className="asv-vault-hero">
+            <div className="asv-brand-icon">
+              <ShieldCheck size={28} />
+            </div>
+            <div className="asv-vault-hero-text">
+              <span className="asv-brand-kicker">SKILLVERSE SECURITY PORTAL</span>
+              <h1 className="asv-brand-title">Cổng Xác Thực Quản Trị Viên</h1>
+            </div>
+            <span className={`asv-status-dot ${isLocked ? 'is-locked' : 'is-ready'}`}>
+              {isLocked ? 'Tạm khóa' : 'Sẵn sàng'}
+            </span>
           </div>
-        </div>
-      )}
+
+          <div className="asv-operator-bar">
+            <div className="asv-operator-info">
+              <div className="asv-avatar">{(user?.email?.[0] || 'A').toUpperCase()}</div>
+              <div>
+                <div className="asv-operator-email">{user?.email}</div>
+                <div className="asv-operator-meta">
+                  <span className="asv-role-badge">{primaryRole}</span>
+                  <span className={`asv-mfa-badge ${status?.totpEnabled ? 'is-active' : ''}`}>
+                    <Smartphone size={12} />
+                    {status?.totpEnabled ? 'Authenticator: Đã bật' : 'Authenticator: Chưa bật'}
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div className="asv-security-pills">
+              <div className="asv-pill">
+                <Shield size={13} />
+                <span>Backend Step-Up</span>
+              </div>
+              <div className="asv-pill">
+                <Clock size={13} />
+                <span>15 phút</span>
+              </div>
+            </div>
+          </div>
+
+          {hasClockDrift && (
+            <div className="asv-warning-banner" role="status">
+              <AlertTriangle size={17} />
+              <div>
+                <strong>Lệch giờ máy chủ ({Math.abs(clockSkewSec)}s)</strong>
+                <p>Đồng bộ lại đồng hồ thiết bị nếu mã 6 số không khớp.</p>
+              </div>
+            </div>
+          )}
+
+          {isLocked && (
+            <div className="asv-lock-banner" role="alert">
+              <ShieldAlert size={19} />
+              <div>
+                <strong>Tạm khóa do sai {maxAttempts} lần</strong>
+                <p>
+                  Thử lại sau{' '}
+                  <span className="asv-countdown">
+                    {String(Math.floor(countdownSec / 60)).padStart(2, '0')}:
+                    {String(countdownSec % 60).padStart(2, '0')}
+                  </span>
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* 2-Mode Switcher */}
+          <div className="asv-mode-tabs" role="tablist" aria-label="Chế độ mở khóa">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={unlockMode === 'security-key'}
+              className={`asv-mode-tab ${unlockMode === 'security-key' ? 'is-active' : ''}`}
+              onClick={() => {
+                setUnlockMode('security-key');
+                setShowTotpSetup(false);
+              }}
+            >
+              <KeyRound size={15} />
+              <span>Security Key</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={unlockMode === 'authenticator'}
+              className={`asv-mode-tab ${unlockMode === 'authenticator' ? 'is-active' : ''}`}
+              onClick={() => setUnlockMode('authenticator')}
+            >
+              <Smartphone size={15} />
+              <span>Authenticator</span>
+              {status?.totpEnabled && <span className="asv-tab-dot" />}
+            </button>
+          </div>
+
+          {/* MODE 1: Security Key */}
+          {unlockMode === 'security-key' && (
+            <form className="asv-form" onSubmit={submitSecurityKey}>
+              <div className="asv-field">
+                <label className="asv-label" htmlFor="admin-security-key">
+                  <Lock size={14} />
+                  <span>Admin Security Key</span>
+                </label>
+                <div className={`asv-input-wrap ${isLocked ? 'is-disabled' : ''}`}>
+                  <KeyRound size={17} className="asv-input-icon" />
+                  <input
+                    id="admin-security-key"
+                    type={showCode ? 'text' : 'password'}
+                    value={keyInput}
+                    onChange={(e) => setKeyInput(e.target.value)}
+                    placeholder="Nhập Security Key..."
+                    className="asv-input"
+                    disabled={isLocked || submitting}
+                    autoComplete="off"
+                    autoFocus
+                  />
+                  <button
+                    type="button"
+                    className="asv-icon-btn"
+                    onClick={() => setShowCode((s) => !s)}
+                    aria-label={showCode ? 'Ẩn' : 'Hiện'}
+                  >
+                    {showCode ? <EyeOff size={17} /> : <Eye size={17} />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="asv-attempts-row">
+                <span className="asv-attempts-label">
+                  Còn <strong>{attemptsRemaining}/{maxAttempts}</strong> lần thử
+                </span>
+                <div className="asv-attempt-dots" aria-hidden="true">
+                  {Array.from({ length: maxAttempts }).map((_, idx) => (
+                    <span key={idx} className={`asv-attempt-dot ${idx < failedCount ? 'is-used' : ''}`} />
+                  ))}
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                className="asv-primary-btn"
+                disabled={submitting || isLocked || !keyInput.trim()}
+              >
+                <ShieldCheck size={18} />
+                <span>{submitting ? 'Đang xác thực...' : 'Mở khóa Admin'}</span>
+              </button>
+            </form>
+          )}
+
+          {/* MODE 2: Authenticator 6-Box OTP */}
+          {unlockMode === 'authenticator' && (
+            <div className="asv-form">
+              {status?.totpEnabled ? (
+                <form
+                  className="asv-form"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    submitTotpCode();
+                  }}
+                >
+                  <OtpSixBoxes
+                    value={totpCode}
+                    onChange={setTotpCode}
+                    disabled={isLocked || submitting}
+                    autoFocus
+                    showTimer
+                    onComplete={(code) => submitTotpCode(code)}
+                  />
+
+                  <div className="asv-attempts-row">
+                    <span className="asv-attempts-label">
+                      Còn <strong>{attemptsRemaining}/{maxAttempts}</strong> lần thử
+                    </span>
+                    <div className="asv-attempt-dots" aria-hidden="true">
+                      {Array.from({ length: maxAttempts }).map((_, idx) => (
+                        <span key={idx} className={`asv-attempt-dot ${idx < failedCount ? 'is-used' : ''}`} />
+                      ))}
+                    </div>
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="asv-primary-btn"
+                    disabled={submitting || isLocked || totpCode.length !== 6}
+                  >
+                    <ShieldCheck size={18} />
+                    <span>{submitting ? 'Đang xác thực...' : 'Xác nhận 6 số'}</span>
+                  </button>
+                </form>
+              ) : (
+                <div className="asv-totp-empty-box">
+                  {!showTotpSetup ? (
+                    <div className="asv-inline-setup">
+                      <span className="asv-label">
+                        <Smartphone size={14} />
+                        <span>Kích hoạt Google Authenticator</span>
+                      </span>
+                      <div className="asv-input-wrap">
+                        <KeyRound size={16} className="asv-input-icon" />
+                        <input
+                          type="password"
+                          value={setupKeyInput || keyInput}
+                          onChange={(e) => setSetupKeyInput(e.target.value)}
+                          placeholder="Nhập Security Key để tạo mã..."
+                          className="asv-input"
+                          disabled={isLocked || totpSetupLoading}
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        className="asv-secondary-btn"
+                        onClick={handleStartTotpSetup}
+                        disabled={totpSetupLoading || isLocked || !(setupKeyInput || keyInput).trim()}
+                      >
+                        <Smartphone size={16} />
+                        <span>{totpSetupLoading ? 'Đang tạo...' : 'Tạo khóa Authenticator'}</span>
+                      </button>
+                    </div>
+                  ) : (
+                    totpSetupData && (
+                      <div className="asv-totp-drawer">
+                        <div className="asv-totp-drawer-head">
+                          <h4>1. Thêm khóa vào Authenticator (Time-based)</h4>
+                          <button
+                            type="button"
+                            className="asv-icon-btn"
+                            onClick={() => setShowTotpSetup(false)}
+                            aria-label="Đóng"
+                          >
+                            <XCircle size={17} />
+                          </button>
+                        </div>
+
+                        <div className="asv-secret-box">
+                          <code>{formatManualKey(totpSetupData.manualKey)}</code>
+                          <button type="button" className="asv-copy-btn" onClick={handleCopyManualKey}>
+                            {copiedSecret ? <Check size={14} /> : <Copy size={14} />}
+                            <span>{copiedSecret ? 'Đã chép' : 'Chép'}</span>
+                          </button>
+                        </div>
+
+                        <div className="asv-otp-header" style={{ margin: '14px 0 6px' }}>
+                          <span className="asv-label">2. Nhập 6 số để kích hoạt</span>
+                        </div>
+
+                        <OtpSixBoxes
+                          value={totpConfirmCode}
+                          onChange={setTotpConfirmCode}
+                          disabled={totpConfirmLoading}
+                          showTimer
+                          onComplete={(code) => handleConfirmTotp(code)}
+                        />
+
+                        <button
+                          type="button"
+                          className="asv-primary-btn"
+                          style={{ marginTop: 14 }}
+                          onClick={() => handleConfirmTotp()}
+                          disabled={totpConfirmLoading || totpConfirmCode.length !== 6}
+                        >
+                          <ShieldCheck size={18} />
+                          <span>{totpConfirmLoading ? 'Đang kích hoạt...' : 'Kích hoạt & Mở khóa'}</span>
+                        </button>
+                      </div>
+                    )
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+        </section>
+      </div>
 
       {toast && (
         <Toast

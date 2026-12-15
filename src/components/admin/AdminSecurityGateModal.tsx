@@ -48,7 +48,10 @@ const AdminSecurityGateModal: React.FC<AdminSecurityGateModalProps> = ({
         setPassword('');
         onSuccess();
       } else {
-        setError(data?.message || 'Mã bảo mật không chính xác!');
+        const remainText = typeof data?.attemptsRemaining === 'number'
+          ? ` (Còn ${data.attemptsRemaining} lần thử)`
+          : '';
+        setError((data?.message || 'Mã bảo mật không chính xác!') + remainText);
       }
     } catch (err: unknown) {
       const response = (err as { response?: { status?: number; data?: { message?: string } } }).response;

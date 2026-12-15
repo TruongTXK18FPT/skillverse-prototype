@@ -9,6 +9,7 @@ import ReportsTabCosmic from "../../components/admin/ReportsTabCosmic";
 import TransactionManagementTabCosmic from "../../components/admin/TransactionManagementTabCosmic";
 import WithdrawalApprovalTab from "../../components/admin/WithdrawalApprovalTab";
 import SkillPointManagementTabCosmic from "../../components/admin/SkillPointManagementTabCosmic";
+import MissionManagementTabCosmic from "../../components/admin/MissionManagementTabCosmic";
 import SystemSettingsTabCosmic from "../../components/admin/SystemSettingsTabCosmic";
 import PremiumPlansManagementTab from "../../components/admin/PremiumPlansManagementTab";
 import SupportTicketsTab from "../../components/admin/SupportTicketsTab";
@@ -35,6 +36,7 @@ import supportService from "../../services/supportService";
 import walletService from "../../services/walletService";
 import AdminSidebar from "../../components/admin/AdminSidebar";
 import AdminBookingManagementTab from "../../components/admin/AdminBookingManagementTab";
+import AdminSecuritySettingsTab from "../../components/admin/AdminSecuritySettingsTab";
 import { getStoredUserRaw } from "../../utils/authStorage";
 import "../../styles/AdminPageCosmic.css";
 import "../../styles/AdminLayoutHUD.css";
@@ -153,12 +155,16 @@ const AdminPage: React.FC = () => {
         return <WithdrawalApprovalTab />;
       case "skillpoints":
         return <SkillPointManagementTabCosmic />;
+      case "missions":
+        return <MissionManagementTabCosmic />;
       case "premium":
         return <PremiumPlansManagementTab />;
       case "support":
         return <SupportTicketsTab />;
       case "settings":
         return <SystemSettingsTabCosmic />;
+      case "security":
+        return <AdminSecuritySettingsTab />;
       case "ai-experts":
         return <AIExpertManagementTab />;
       case "ai-grading":

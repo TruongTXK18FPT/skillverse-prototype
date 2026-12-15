@@ -401,11 +401,256 @@ export const calculateActivityDays = (totalMinutes: number): number => {
   return parseFloat((totalMinutes / 1440).toFixed(1));
 };
 
+export type CosmeticCategory = "FRAME" | "BANNER" | "NAME" | "AURA";
+export type CosmeticRarity = "COMMON" | "RARE" | "EPIC" | "LEGENDARY";
+export type RankTier = "BRONZE" | "SILVER" | "GOLD" | "PLATINUM" | "DIAMOND" | "LEGEND";
+export type MissionPeriodType = "DAILY" | "MONTHLY" | "ONE_TIME";
+export type MissionStatus = "IN_PROGRESS" | "COMPLETED" | "CLAIMED";
+
+export interface CosmeticEffectItem {
+  code: string;
+  category: CosmeticCategory;
+  name: string;
+  description: string;
+  requiredLevel: number;
+  rarity: CosmeticRarity;
+  unlocked: boolean;
+  equipped: boolean;
+}
+
+export interface UserCosmetics {
+  equippedFrameCode: string | null;
+  equippedBannerEffectCode: string | null;
+  equippedNameEffectCode: string | null;
+  equippedAuraCode: string | null;
+  catalog: CosmeticEffectItem[];
+}
+
+export interface UserProgression {
+  userId: number;
+  currentLevel: number;
+  rankTitle: string;
+  rankTier: RankTier;
+  totalXp: number;
+  currentLevelXp: number;
+  xpForNextLevel: number;
+  progressPercent: number;
+  totalCoins: number;
+  streakDays: number;
+  claimableMissionsCount: number;
+  dailyCompletedCount: number;
+  dailyTotalCount: number;
+  cosmetics: UserCosmetics;
+  nextReward: CosmeticEffectItem | null;
+}
+
+export interface UserMission {
+  userMissionId: number;
+  missionKey: string;
+  title: string;
+  description: string;
+  periodType: MissionPeriodType;
+  periodKey: string;
+  actionType: string;
+  currentProgress: number;
+  targetCount: number;
+  progressPercent: number;
+  xpReward: number;
+  coinReward: number;
+  status: MissionStatus;
+  actionUrl: string | null;
+  completedAt: string | null;
+  claimedAt: string | null;
+  displayOrder: number;
+}
+
+export interface MissionBoardResponse {
+  dailyMissions: UserMission[];
+  monthlyMissions: UserMission[];
+  milestoneMissions: UserMission[];
+  dailyResetAt: string;
+  monthlyResetAt: string;
+  claimableCount: number;
+  progression: UserProgression;
+}
+
+export interface MissionClaimResponse {
+  claimedCount: number;
+  xpAwarded: number;
+  coinsAwarded: number;
+  previousLevel: number;
+  newLevel: number;
+  leveledUp: boolean;
+  newlyUnlockedEffects: CosmeticEffectItem[];
+  progression: UserProgression;
+}
+
+export interface EquipCosmeticsRequest {
+  frameCode: string | null;
+  bannerEffectCode: string | null;
+  nameEffectCode: string | null;
+  auraCode: string | null;
+}
+
+export const getProgression = async (): Promise<UserProgression> => {
+  const response = await axiosInstance.get("/gamification/progression");
+  return response.data;
+};
+
+export const getMissions = async (
+  period: "ALL" | "DAILY" | "MONTHLY" | "ONE_TIME" = "ALL",
+): Promise<MissionBoardResponse> => {
+  const response = await axiosInstance.get("/gamification/missions", {
+    params: { period },
+  });
+  return response.data;
+};
+
+export const claimMission = async (
+  userMissionId: number,
+): Promise<MissionClaimResponse> => {
+  const response = await axiosInstance.post(
+    `/gamification/missions/${userMissionId}/claim`,
+  );
+  return response.data;
+};
+
+export const claimAllMissions = async (): Promise<MissionClaimResponse> => {
+  const response = await axiosInstance.post("/gamification/missions/claim-all");
+  return response.data;
+};
+
+export const equipCosmetics = async (
+  request: EquipCosmeticsRequest,
+): Promise<UserCosmetics> => {
+  const response = await axiosInstance.put("/gamification/cosmetics", request);
+  return response.data;
+};
+
+export interface AdminMissionDefinition {
+  missionDefId: number;
+  missionKey: string;
+  title: string;
+  description: string;
+  periodType: MissionPeriodType;
+  actionType: string;
+  targetCount: number;
+  xpReward: number;
+  coinReward: number;
+  actionUrl: string | null;
+  displayOrder: number;
+  isActive: boolean;
+  totalParticipants: number;
+  completedCount: number;
+  claimedCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdminMissionOverview {
+  totalMissions: number;
+  activeMissions: number;
+  dailyCount: number;
+  monthlyCount: number;
+  milestoneCount: number;
+  totalCompletedRecords: number;
+  totalClaimedRecords: number;
+  missions: AdminMissionDefinition[];
+}
+
+export interface AdminMissionMeta {
+  periodTypes: Array<{
+    code: MissionPeriodType;
+    label: string;
+    description: string;
+  }>;
+  actionTypes: Array<{
+    code: string;
+    label: string;
+    description: string;
+    suggestedActionUrl: string;
+    suggestedXp: number;
+    suggestedCoins: number;
+  }>;
+}
+
+export interface AdminMissionFormPayload {
+  missionKey: string;
+  title: string;
+  description: string;
+  periodType: MissionPeriodType;
+  actionType: string;
+  targetCount: number;
+  xpReward: number;
+  coinReward: number;
+  actionUrl: string;
+  displayOrder: number;
+  isActive: boolean;
+}
+
+export const adminGetMissions = async (params?: {
+  periodType?: string;
+  actionType?: string;
+  active?: boolean;
+  search?: string;
+}): Promise<AdminMissionOverview> => {
+  const response = await axiosInstance.get("/admin/gamification/missions", {
+    params,
+  });
+  return response.data;
+};
+
+export const adminGetMissionMeta = async (): Promise<AdminMissionMeta> => {
+  const response = await axiosInstance.get("/admin/gamification/missions/meta");
+  return response.data;
+};
+
+export const adminCreateMission = async (
+  payload: AdminMissionFormPayload,
+): Promise<AdminMissionDefinition> => {
+  const response = await axiosInstance.post("/admin/gamification/missions", payload);
+  return response.data;
+};
+
+export const adminUpdateMission = async (
+  missionDefId: number,
+  payload: AdminMissionFormPayload,
+): Promise<AdminMissionDefinition> => {
+  const response = await axiosInstance.put(
+    `/admin/gamification/missions/${missionDefId}`,
+    payload,
+  );
+  return response.data;
+};
+
+export const adminToggleMission = async (
+  missionDefId: number,
+  active: boolean,
+): Promise<AdminMissionDefinition> => {
+  const response = await axiosInstance.put(
+    `/admin/gamification/missions/${missionDefId}/toggle`,
+    null,
+    { params: { active } },
+  );
+  return response.data;
+};
+
+export const adminDeleteMission = async (missionDefId: number): Promise<void> => {
+  await axiosInstance.delete(`/admin/gamification/missions/${missionDefId}`);
+};
+
 const gamificationService = {
   // Dashboard
   getDashboard,
   getWallet,
   getTransactions,
+
+  // Progression, Missions & Profile Cosmetics
+  getProgression,
+  getMissions,
+  claimMission,
+  claimAllMissions,
+  equipCosmetics,
 
   // Badges
   getUserBadges,
@@ -429,6 +674,12 @@ const gamificationService = {
   adminGetAllGames,
   adminAdjustCoins,
   adminAwardBadge,
+  adminGetMissions,
+  adminGetMissionMeta,
+  adminCreateMission,
+  adminUpdateMission,
+  adminToggleMission,
+  adminDeleteMission,
 };
 
 export default gamificationService;

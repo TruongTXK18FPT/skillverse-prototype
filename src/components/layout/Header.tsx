@@ -34,8 +34,11 @@ import {
   Sparkles,
   ArrowRight,
   FileText,
+  ScrollText,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+import { useUserProgression } from "../../context/UserProgressionContext";
+import LevelTag from "../gamification/LevelTag";
 import { useTheme } from "../../context/ThemeContext";
 import walletService from "../../services/walletService";
 import userService from "../../services/userService";
@@ -56,11 +59,17 @@ import LoginRequiredModal from "../auth/LoginRequiredModal";
 import Logo from "../../assets/brand/skillverse.png";
 import LogoNoel from "../../assets/brand/logoNoel.png";
 import LogoTet from "../../assets/brand/logo-tet.png";
+import silverFrame from "../../assets/premium/silver_avatar.png";
+import goldenFrame from "../../assets/premium/golden_avatar.png";
+import diamondFrame from "../../assets/premium/diamond_avatar.png";
 import { resolveRecruitmentAssetUrl } from "../../utils/recruitmentUi";
 import "../../styles/Header.css";
+import "../profile-hud/user/ProfileTierThemes.css";
 
 const Header: React.FC = () => {
   const { user, logout, isAuthenticated } = useAuth();
+  const { progression, isEligibleLearner, activeTierTheme, openQuestDrawer } =
+    useUserProgression();
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const [showUserMenu, setShowUserMenu] = useState(false);
@@ -283,6 +292,19 @@ const Header: React.FC = () => {
   }, []);
 
   const getPremiumColor = () => {
+    if (isEligibleLearner) {
+      switch (activeTierTheme) {
+        case "silver":
+          return "#cbd5e1";
+        case "gold":
+          return "#fbbf24";
+        case "diamond":
+          return "#67e8f9";
+        default:
+          return null;
+      }
+    }
+
     if (!subscription || !subscription.isActive) return null;
 
     const planType = subscription.plan.planType;
@@ -293,6 +315,20 @@ const Header: React.FC = () => {
         return "#ffd700"; // Gold
       case "PREMIUM_PLUS":
         return "#b9f2ff"; // Diamond
+      default:
+        return null;
+    }
+  };
+
+  const getHeaderAvatarFrame = () => {
+    if (!isEligibleLearner) return null;
+    switch (activeTierTheme) {
+      case "silver":
+        return silverFrame;
+      case "gold":
+        return goldenFrame;
+      case "diamond":
+        return diamondFrame;
       default:
         return null;
     }
@@ -961,6 +997,13 @@ const Header: React.FC = () => {
                           ...(hasLearnerRole
                             ? [
                               {
+                                name: "Trò Chơi & Nhiệm Vụ",
+                                description:
+                                  "Nhiệm vụ tăng cấp, bảng xếp hạng & mini-games",
+                                path: "/gamification",
+                                icon: Trophy,
+                              },
+                              {
                                 name: "Meowl Shop",
                                 description:
                                   "Cửa hàng Skin Neon Tech độc quyền",
@@ -970,6 +1013,13 @@ const Header: React.FC = () => {
                               },
                             ]
                             : [
+                              {
+                                name: "Trò Chơi",
+                                description:
+                                  "Bảng xếp hạng, huy hiệu và mini-games",
+                                path: "/gamification",
+                                icon: Trophy,
+                              },
                               {
                                 name: "Việc Làm",
                                 description:
@@ -1112,9 +1162,13 @@ const Header: React.FC = () => {
                       <div
                         className="header-user-avatar"
                         style={{
-                          border: getPremiumColor()
-                            ? `3px solid ${getPremiumColor()}`
-                            : "2px solid rgba(255,255,255,0.2)",
+                          position: "relative",
+                          overflow: getHeaderAvatarFrame() ? "visible" : "hidden",
+                          border: getHeaderAvatarFrame()
+                            ? "none"
+                            : getPremiumColor()
+                              ? `3px solid ${getPremiumColor()}`
+                              : "2px solid rgba(255,255,255,0.2)",
                           boxShadow: getPremiumColor()
                             ? `0 0 15px ${getPremiumColor()}`
                             : undefined,
@@ -1128,19 +1182,46 @@ const Header: React.FC = () => {
                               ? " header-avatar-img--company-logo"
                               : ""
                               }`}
+                            style={{ borderRadius: "50%" }}
                           />
                         ) : (
                           <User size={18} />
                         )}
+                        {getHeaderAvatarFrame() && (
+                          <img
+                            src={getHeaderAvatarFrame()!}
+                            alt="Khung thành viên"
+                            style={{
+                              position: "absolute",
+                              top: "50%",
+                              left: "50%",
+                              width: "148%",
+                              height: "148%",
+                              transform: "translate(-50%, -50%)",
+                              objectFit: "contain",
+                              pointerEvents: "none",
+                              zIndex: 5,
+                            }}
+                          />
+                        )}
                       </div>
                       <div className="user-info-inline">
-                        <span className="user-greeting">
-                          Xin chào,{" "}
-                          <strong
-                            style={{ color: getPremiumColor() || undefined }}
-                          >
-                            {userProfile?.fullName || user.fullName}
-                          </strong>
+                        <span className="user-greeting" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                          <span>
+                            Xin chào,{" "}
+                            <strong
+                              style={{ color: getPremiumColor() || undefined }}
+                            >
+                              {userProfile?.fullName || user.fullName}
+                            </strong>
+                          </span>
+                          {isEligibleLearner && progression && (
+                            <LevelTag
+                              level={progression.currentLevel}
+                              tier={progression.rankTier}
+                              size="xs"
+                            />
+                          )}
                         </span>
                         <span
                           className="user-balance"
@@ -1160,8 +1241,66 @@ const Header: React.FC = () => {
                   </button>
 
                   {showUserMenu && (
-                    <div className="user-dropdown">
+                    <div
+                      className="user-dropdown"
+                      data-tier={isEligibleLearner ? activeTierTheme : undefined}
+                    >
                       <div className="dropdown-content-scroll">
+                        {isEligibleLearner && progression && (
+                          <div className="sv-dd-quest-card">
+                            <div className="sv-dd-quest-card__top">
+                              <LevelTag
+                                level={progression.currentLevel}
+                                tier={progression.rankTier}
+                                size="sm"
+                              />
+                              <span className="sv-dd-quest-card__rank">
+                                {progression.rankTitle}
+                              </span>
+                            </div>
+                            <div className="sv-q-xp-bar sv-q-xp-bar--compact">
+                              <div
+                                className="sv-q-xp-bar__fill"
+                                style={{
+                                  width: `${Math.min(100, progression.progressPercent)}%`,
+                                }}
+                              />
+                            </div>
+                            <div className="sv-dd-quest-card__xp-row">
+                              <span>
+                                {progression.currentLevelXp}/{progression.xpForNextLevel} XP
+                              </span>
+                              <span>Tổng {progression.totalXp} XP</span>
+                            </div>
+                            <button
+                              type="button"
+                              className={`sv-dd-quest-card__cta ${progression.claimableMissionsCount > 0
+                                ? "sv-dd-quest-card__cta--claimable"
+                                : ""
+                                }`}
+                              onClick={() => {
+                                setShowUserMenu(false);
+                                openQuestDrawer("DAILY");
+                              }}
+                            >
+                              <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                                <ScrollText size={14} />
+                                <span>
+                                  Nhiệm vụ ngày ({progression.dailyCompletedCount}/
+                                  {progression.dailyTotalCount})
+                                </span>
+                              </span>
+                              {progression.claimableMissionsCount > 0 ? (
+                                <span className="sv-dd-quest-card__badge">
+                                  Nhận ({progression.claimableMissionsCount})
+                                </span>
+                              ) : (
+                                <ArrowRight size={13} />
+                              )}
+                            </button>
+                          </div>
+                        )}
+
                         <div className="dropdown-notification-panel">
                           <NotificationDropdown inline collapsible />
                         </div>
@@ -1352,10 +1491,50 @@ const Header: React.FC = () => {
                         )}
                       </div>
                       <div className="user-details">
-                        <p className="user-name">{user.fullName}</p>
+                        <p className="user-name" style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                          <span>{user.fullName}</span>
+                          {isEligibleLearner && progression && (
+                            <LevelTag
+                              level={progression.currentLevel}
+                              tier={progression.rankTier}
+                              size="xs"
+                            />
+                          )}
+                        </p>
                         <p className="user-email">{user.email}</p>
                       </div>
                     </div>
+
+                    {isEligibleLearner && progression && (
+                      <div className="sv-dd-quest-card" style={{ marginTop: 8 }}>
+                        <button
+                          type="button"
+                          className={`sv-dd-quest-card__cta ${progression.claimableMissionsCount > 0
+                            ? "sv-dd-quest-card__cta--claimable"
+                            : ""
+                            }`}
+                          onClick={() => {
+                            setIsMobileMenuOpen(false);
+                            openQuestDrawer("DAILY");
+                          }}
+                        >
+                          <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                            <ScrollText size={14} />
+                            <span>
+                              Nhiệm vụ ngày ({progression.dailyCompletedCount}/
+                              {progression.dailyTotalCount})
+                            </span>
+                          </span>
+                          {progression.claimableMissionsCount > 0 ? (
+                            <span className="sv-dd-quest-card__badge">
+                              Nhận ({progression.claimableMissionsCount})
+                            </span>
+                          ) : (
+                            <ArrowRight size={13} />
+                          )}
+                        </button>
+                      </div>
+                    )}
 
                     {/* Mobile User Actions - Integrated */}
                     <div className="mobile-user-actions-grid">

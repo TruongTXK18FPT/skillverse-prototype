@@ -1,0 +1,760 @@
+/* ==========================================================================
+   FUTURISTIC PROFILE ARMORY, SLIDING VAULT DOOR & COSMETICS WARDROBE
+   Strictly scoped prefixes: .sv-vault-*, .sv-ward-*, .sv-pod-*
+   ========================================================================== */
+
+/* ===========================
+   1. MEOWL FUTURE VAULT DOOR & DRAGGABLE SHOWCASE (.sv-vault-*)
+   =========================== */
+.sv-vault-shell {
+  position: relative;
+  max-width: 1200px;
+  margin: 1.5rem auto;
+  padding: 0 2rem;
+}
+
+.sv-vault-frame {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(14, 165, 233, 0.14) 0%, transparent 60%),
+    linear-gradient(180deg, #080f1e 0%, #060b16 100%);
+  border: 1px solid rgba(34, 211, 238, 0.42);
+  border-radius: 6px;
+  box-shadow:
+    0 20px 55px rgba(2, 6, 23, 0.72),
+    inset 0 0 36px rgba(14, 165, 233, 0.08);
+}
+
+/* Corner HUD brackets */
+.sv-vault-frame::before,
+.sv-vault-frame::after {
+  content: "";
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  pointer-events: none;
+  z-index: 25;
+}
+
+.sv-vault-frame::before {
+  top: 8px;
+  left: 8px;
+  border-top: 2px solid #22d3ee;
+  border-left: 2px solid #22d3ee;
+}
+
+.sv-vault-frame::after {
+  bottom: 8px;
+  right: 8px;
+  border-bottom: 2px solid #22d3ee;
+  border-right: 2px solid #22d3ee;
+}
+
+/* Top Control Bar */
+.sv-vault-topbar {
+  position: relative;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 1rem 1.35rem;
+  background: linear-gradient(90deg, rgba(11, 20, 38, 0.96), rgba(8, 15, 30, 0.96));
+  border-bottom: 1px solid rgba(34, 211, 238, 0.25);
+}
+
+.sv-vault-topbar__left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sv-vault-eyebrow {
+  font-family: 'JetBrains Mono', 'Consolas', monospace;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: #22d3ee;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sv-vault-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #f8fafc;
+  letter-spacing: 0.03em;
+}
+
+.sv-vault-topbar__right {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.sv-vault-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  font-family: 'JetBrains Mono', 'Consolas', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border-radius: 2px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(34, 211, 238, 0.35);
+  color: #38bdf8;
+}
+
+.sv-vault-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 8px #10b981;
+}
+
+.sv-vault-status-dot--locked {
+  background: #f59e0b;
+  box-shadow: 0 0 8px #f59e0b;
+}
+
+/* Chamber Wrapper holding Doors + Interior */
+.sv-vault-chamber {
+  position: relative;
+  min-height: 455px;
+  overflow: hidden;
+}
+
+/* Dual Mechanical Futuristic Sliding Doors */
+.sv-vault-doors {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  pointer-events: auto;
+  transition: pointer-events 0s linear 0.65s;
+}
+
+.sv-vault-doors--open {
+  pointer-events: none;
+}
+
+.sv-vault-door {
+  position: relative;
+  width: 50%;
+  height: 100%;
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(34, 211, 238, 0.04) 0px,
+      rgba(34, 211, 238, 0.04) 10px,
+      transparent 10px,
+      transparent 20px
+    ),
+    linear-gradient(180deg, #0d1629 0%, #09101f 55%, #0d1629 100%);
+  transition: transform 0.8s cubic-bezier(0.76, 0, 0.24, 1);
+  will-change: transform;
+}
+
+.sv-vault-door--left {
+  border-right: 2px solid #22d3ee;
+  box-shadow: inset -14px 0 28px rgba(34, 211, 238, 0.12);
+}
+
+.sv-vault-door--right {
+  border-left: 2px solid #22d3ee;
+  box-shadow: inset 14px 0 28px rgba(34, 211, 238, 0.12);
+}
+
+/* Tech panel seams on doors */
+.sv-vault-door::before {
+  content: "";
+  position: absolute;
+  top: 18%;
+  bottom: 18%;
+  width: 65%;
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.5), rgba(15, 23, 42, 0.2));
+}
+
+.sv-vault-door--left::before {
+  right: 16px;
+  border-right: 3px solid rgba(34, 211, 238, 0.45);
+}
+
+.sv-vault-door--right::before {
+  left: 16px;
+  border-left: 3px solid rgba(34, 211, 238, 0.45);
+}
+
+.sv-vault-doors--open .sv-vault-door--left {
+  transform: translateX(-102%);
+}
+
+.sv-vault-doors--open .sv-vault-door--right {
+  transform: translateX(102%);
+}
+
+/* Central Iris Lock Button */
+.sv-vault-lock-core {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 22;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  transition: opacity 0.35s ease, transform 0.45s ease;
+}
+
+.sv-vault-doors--open .sv-vault-lock-core {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.75);
+  pointer-events: none;
+}
+
+.sv-vault-unlock-btn {
+  width: 122px;
+  height: 122px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #102542 0%, #081122 72%);
+  border: 2px solid #22d3ee;
+  box-shadow:
+    0 0 28px rgba(34, 211, 238, 0.45),
+    inset 0 0 18px rgba(34, 211, 238, 0.25);
+  color: #e0f2fe;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  font-family: 'JetBrains Mono', 'Consolas', monospace;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sv-vault-unlock-btn:hover {
+  transform: scale(1.06);
+  box-shadow:
+    0 0 42px rgba(34, 211, 238, 0.72),
+    inset 0 0 24px rgba(34, 211, 238, 0.4);
+}
+
+.sv-vault-lock-caption {
+  padding: 5px 12px;
+  background: rgba(6, 11, 22, 0.92);
+  border: 1px solid rgba(34, 211, 238, 0.38);
+  border-radius: 2px;
+  font-family: 'JetBrains Mono', 'Consolas', monospace;
+  font-size: 0.74rem;
+  color: #bae6fd;
+  letter-spacing: 0.06em;
+}
+
+/* Laser Sweep Line when Doors Open */
+.sv-vault-laser {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #22d3ee, #ffffff, #22d3ee, transparent);
+  box-shadow: 0 0 16px #22d3ee;
+  z-index: 15;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sv-vault-laser--active {
+  animation: svVaultScan 1.15s ease-out 0.25s forwards;
+}
+
+@keyframes svVaultScan {
+  0% {
+    top: 0%;
+    opacity: 0.95;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+
+/* Vault Interior Content */
+.sv-vault-interior {
+  position: relative;
+  z-index: 5;
+  padding: 1.5rem 1.35rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+  background-image:
+    linear-gradient(rgba(34, 211, 238, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34, 211, 238, 0.04) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Central Hologram Inspection Stage */
+.sv-vault-stage {
+  display: grid;
+  grid-template-columns: minmax(220px, 310px) 1fr;
+  gap: 1.5rem;
+  align-items: center;
+  padding: 1.25rem;
+  background: linear-gradient(135deg, rgba(13, 24, 46, 0.85), rgba(8, 15, 29, 0.92));
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  border-radius: 5px;
+}
+
+.sv-vault-pedestal-box {
+  position: relative;
+  height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 4px;
+  background: radial-gradient(circle at 50% 62%, rgba(34, 211, 238, 0.16), transparent 68%);
+}
+
+.sv-vault-beam {
+  position: absolute;
+  inset: 0;
+  background: conic-gradient(
+    from 180deg at 50% 90%,
+    transparent 35deg,
+    rgba(34, 211, 238, 0.14) 140deg,
+    rgba(56, 189, 248, 0.22) 180deg,
+    rgba(34, 211, 238, 0.14) 220deg,
+    transparent 325deg
+  );
+  pointer-events: none;
+}
+
+.sv-vault-ring {
+  position: absolute;
+  bottom: 18px;
+  width: 165px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid rgba(34, 211, 238, 0.6);
+  background: radial-gradient(ellipse at center, rgba(34, 211, 238, 0.32), transparent 72%);
+  box-shadow: 0 0 24px rgba(34, 211, 238, 0.38);
+  pointer-events: none;
+}
+
+.sv-vault-preview-img {
+  position: relative;
+  z-index: 4;
+  max-height: 158px;
+  max-width: 170px;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 22px rgba(34, 211, 238, 0.45));
+  animation: svVaultFloat 3.8s ease-in-out infinite;
+}
+
+@keyframes svVaultFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+.sv-vault-inspector {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.sv-vault-inspector__tags {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.sv-vault-chip {
+  padding: 3px 8px;
+  font-family: 'JetBrains Mono', 'Consolas', monospace;
+  font-size: 0.69rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  border-radius: 2px;
+  text-transform: uppercase;
+}
+
+.sv-vault-chip--std {
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.sv-vault-chip--premium {
+  color: #fbbf24;
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+}
+
+.sv-vault-chip--equipped {
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(16, 185, 129, 0.45);
+}
+
+.sv-vault-inspector__name {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.sv-vault-inspector__meta {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #94a3b8;
+  line-height: 1.5;
+}
+
+.sv-vault-inspector__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+  margin-top: 0.3rem;
+}
+
+/* Draggable Horizontal Skin Track */
+.sv-vault-carousel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.sv-vault-carousel-hint {
+  font-family: 'JetBrains Mono', 'Consolas', monospace;
+  font-size: 0.72rem;
+  color: #94a3b8;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sv-vault-nav-btns {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.sv-vault-nav-btn {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #0e192f;
+  border: 1px solid #2b4163;
+  border-radius: 3px;
+  color: #cbd5e1;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.sv-vault-nav-btn:hover {
+  border-color: #22d3ee;
+  color: #22d3ee;
+}
+
+.sv-vault-track {
+  display: flex;
+  gap: 0.9rem;
+  overflow-x: auto;
+  padding: 0.35rem 0.2rem 0.75rem;
+  scroll-snap-type: x proximity;
+  cursor: grab;
+  user-select: none;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(34, 211, 238, 0.45) rgba(15, 23, 42, 0.7);
+}
+
+.sv-vault-track:active {
+  cursor: grabbing;
+}
+
+.sv-vault-track::-webkit-scrollbar {
+  height: 6px;
+}
+
+.sv-vault-track::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.75);
+  border-radius: 3px;
+}
+
+.sv-vault-track::-webkit-scrollbar-thumb {
+  background: rgba(34, 211, 238, 0.45);
+  border-radius: 3px;
+}
+
+.sv-vault-pod {
+  position: relative;
+  flex: 0 0 152px;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.85rem 0.7rem;
+  background: linear-gradient(165deg, rgba(16, 26, 48, 0.95), rgba(9, 15, 28, 0.98));
+  border: 1px solid #243654;
+  border-radius: 4px;
+  color: #e2e8f0;
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.sv-vault-pod:hover {
+  transform: translateY(-3px);
+  border-color: #38bdf8;
+}
+
+.sv-vault-pod--selected {
+  border-color: #22d3ee;
+  background: linear-gradient(165deg, rgba(14, 165, 233, 0.18), rgba(9, 15, 28, 0.98));
+  box-shadow: 0 0 20px rgba(34, 211, 238, 0.25);
+}
+
+.sv-vault-pod--equipped {
+  border-color: #10b981;
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.22);
+}
+
+.sv-vault-pod__badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 2px 5px;
+  font-family: 'JetBrains Mono', 'Consolas', monospace;
+  font-size: 0.6rem;
+  font-weight: 800;
+  border-radius: 2px;
+  background: #10b981;
+  color: #061018;
+}
+
+.sv-vault-pod__img-wrap {
+  width: 92px;
+  height: 82px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sv-vault-pod__img-wrap img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.sv-vault-pod__name {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.25;
+  color: #f1f5f9;
+}
+
+/* ===========================
+   2. COSMETIC WARDROBE LIVE PREVIEW STAGE (.sv-ward-*)
+   =========================== */
+.sv-ward-preview {
+  position: relative;
+  height: 88px;
+  margin-bottom: 0.75rem;
+  border-radius: 4px;
+  background: #080f1d;
+  border: 1px solid #1e2f4b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.sv-ward-mini-avatar-wrap {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sv-ward-mini-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  position: relative;
+  z-index: 2;
+  background: #0f172a;
+}
+
+.sv-ward-mini-banner {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'JetBrains Mono', 'Consolas', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: rgba(248, 250, 252, 0.85);
+  letter-spacing: 0.1em;
+}
+
+.sv-ward-mini-name {
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #f8fafc;
+}
+
+/* ===========================
+   3. FUTURISTIC COMPANION POD (.sv-pod-*)
+   =========================== */
+.sv-pod-card {
+  position: relative;
+  overflow: hidden;
+  height: 100%;
+  min-height: 330px;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, rgba(11, 20, 38, 0.92) 0%, rgba(7, 13, 26, 0.98) 100%);
+  border: 1px solid rgba(34, 211, 238, 0.34);
+  border-radius: 6px;
+  box-shadow: 0 14px 36px rgba(2, 6, 23, 0.55);
+}
+
+.sv-pod-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.2rem;
+  border-bottom: 1px solid rgba(34, 211, 238, 0.22);
+  background: rgba(14, 165, 233, 0.06);
+}
+
+.sv-pod-title {
+  margin: 0;
+  font-family: 'JetBrains Mono', 'Consolas', monospace;
+  font-size: 0.86rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #f8fafc;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sv-pod-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  font-family: 'JetBrains Mono', 'Consolas', monospace;
+  font-size: 0.68rem;
+  font-weight: 800;
+  border-radius: 2px;
+  border: 1px solid #334155;
+  color: #94a3b8;
+  background: rgba(15, 23, 42, 0.85);
+}
+
+.sv-pod-status--online {
+  border-color: rgba(16, 185, 129, 0.5);
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.12);
+}
+
+.sv-pod-stage {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.75rem 1.25rem;
+  background-image:
+    linear-gradient(rgba(34, 211, 238, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34, 211, 238, 0.05) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+
+.sv-pod-avatar-wrap {
+  position: relative;
+  z-index: 4;
+  transition: transform 0.35s ease, filter 0.35s ease;
+}
+
+.sv-pod-avatar-wrap--active {
+  filter: drop-shadow(0 0 18px rgba(34, 211, 238, 0.55));
+  animation: svVaultFloat 4.2s ease-in-out infinite;
+}
+
+.sv-pod-avatar-wrap--offline {
+  filter: grayscale(1) opacity(0.35);
+}
+
+.sv-pod-pixel-pet {
+  width: 64px;
+  height: 64px;
+  background-position: 0 0;
+  background-size: 400%;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  transform: scale(1.65);
+  margin: 18px 0;
+}
+
+.sv-pod-footer {
+  padding: 1rem 1.2rem;
+  border-top: 1px solid rgba(34, 211, 238, 0.18);
+  background: rgba(8, 14, 27, 0.92);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.sv-pod-hint {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #94a3b8;
+  text-align: center;
+}
+
+@media (max-width: 768px) {
+  .sv-vault-shell {
+    padding: 0 1rem;
+  }
+  .sv-vault-stage {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+  .sv-vault-inspector__tags,
+  .sv-vault-inspector__actions {
+    justify-content: center;
+  }
+}

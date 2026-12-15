@@ -17,6 +17,10 @@ import {
   broadcastLogoutToOtherTabs,
   broadcastSessionToOtherTabs,
 } from "../utils/authTabSync";
+import {
+  clearAdminGateSession,
+  getAdminGateToken,
+} from "../utils/adminGateStorage";
 
 // Determine baseURL based on environment
 
@@ -323,6 +327,14 @@ axiosInstance.interceptors.request.use(
       if (token) {
         config.headers.Authorization = `Bearer ${token}`;
       }
+      // Attach signed Admin Step-Up Gate token for /admin/** endpoints
+      const normalizedUrl = (config.url || "").replace(/^\/api/, "");
+      if (normalizedUrl.startsWith("/admin/")) {
+        const gateToken = getAdminGateToken();
+        if (gateToken) {
+          config.headers["X-Admin-Gate-Token"] = gateToken;
+        }
+      }
     }
     return config;
   },
@@ -514,6 +526,21 @@ axiosInstance.interceptors.response.use(
       }
     }
 
+    // ✅ ADMIN STEP-UP GATE: If backend rejects /api/admin/** with ADMIN_GATE_REQUIRED, force re-unlock
+    if (error.response?.status === 403) {
+      const errorData = error.response?.data as { code?: string } | undefined;
+      if (errorData?.code === "ADMIN_GATE_REQUIRED") {
+        clearAdminGateSession();
+        if (
+          typeof window !== "undefined" &&
+          !window.location.pathname.includes("/admin-security")
+        ) {
+          window.location.href = "/admin-security";
+        }
+        return Promise.reject(error);
+      }
+    }
+
     // ✅ OTHER ERRORS: Pass through
     return Promise.reject(error);
   },
@@ -523,6 +550,7 @@ axiosInstance.interceptors.response.use(
 export const clearAuthTokens = (): void => {
   const shouldBroadcastLogout = hasActiveSession();
   clearAuthSession();
+  clearAdminGateSession();
   if (shouldBroadcastLogout) {
     broadcastLogoutToOtherTabs();
   }

@@ -369,11 +369,15 @@ const DashboardPage = () => {
           setRoadmaps(userRoadmaps);
           setHasPremium(premiumStatus);
 
-          // Calculate user level from XP (level = floor(sqrt(xp / 100)) + 1)
-          if (wallet && wallet.totalXp) {
-            const calculatedLevel =
-              Math.floor(Math.sqrt(wallet.totalXp / 100)) + 1;
-            setUserLevel(calculatedLevel);
+          // Calculate user level from XP using canonical backend curve: xpRequired(L) = 100 + (L - 1) * 50
+          if (wallet && typeof wallet.totalXp === "number") {
+            let lvl = 1;
+            let remainingXp = Math.max(0, wallet.totalXp);
+            while (remainingXp >= 100 + (lvl - 1) * 50) {
+              remainingXp -= 100 + (lvl - 1) * 50;
+              lvl++;
+            }
+            setUserLevel(lvl);
           }
 
           // Count and categorize tasks

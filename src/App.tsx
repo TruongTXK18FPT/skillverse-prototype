@@ -11,6 +11,7 @@ import { LanguageProvider } from "./context/LanguageContext";
 import { AuthProvider } from "./context/AuthContext";
 import { MeowlSkinProvider } from "./context/MeowlSkinContext";
 import { MeowlStateProvider } from "./context/MeowlStateContext";
+import { UserProgressionProvider } from "./context/UserProgressionContext";
 import { ConfirmDialogProvider } from "./context/ConfirmDialogContext";
 import { ChatSettingsProvider } from "./context/ChatSettingsContext";
 import { ToastProvider } from "./context/ToastContext";
@@ -34,8 +35,11 @@ import "./styles/App.css";
 import ScrollToTop from "./components/scroll/ScrollToTop";
 import MeowlBubbleNotification from "./components/meowl/MeowlBubbleNotification";
 import MeowlPetWrapper from "./components/meowl-pet/MeowlPetWrapper";
+import QuestDrawerModal from "./components/gamification/QuestDrawerModal";
+import LevelUpToastModal from "./components/gamification/LevelUpToastModal";
 import MentorIdentityGuard from "./components/elevator/MentorIdentityGuard";
 import { useDisableNumberInputWheel } from "./hooks/useDisableNumberInputWheel";
+import { usePresenceHeartbeat } from "./hooks/usePresenceHeartbeat";
 import GoogleOAuthRouteWrapper from "./components/auth/GoogleOAuthRouteWrapper";
 import MeowlKuruLoader from "./components/kuru-loader/MeowlKuruLoader";
 
@@ -150,6 +154,7 @@ type GtagFn = (command: string, eventName: string, params?: Record<string, unkno
 
 const AppContents = () => {
   const location = useLocation();
+  usePresenceHeartbeat();
 
   // Stable random positions: computed once, never re-randomized on re-render (avoids layout/paint jank)
   const dustParticles = useMemo(
@@ -202,602 +207,604 @@ const AppContents = () => {
         </div>
         <main>
           <Suspense fallback={<RouteFallback />}>
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/about" element={<Navigate to="/" replace />} />
-            <Route path="/team/:slug" element={<TeamMemberPortfolioPage />} />
-            <Route path="/user-guide" element={<UserGuidePage />} />
-            <Route path="/reviews" element={<PlatformReviewsPage />} />
-            <Route
-              path="/notifications"
-              element={
-                <AuthenticatedRoute>
-                  <NotificationPage />
-                </AuthenticatedRoute>
-              }
-            />
-            <Route
-              path="/messages"
-              element={
-                <AuthenticatedRoute>
-                  <MessengerPage />
-                </AuthenticatedRoute>
-              }
-            />
-            <Route
-              path="/my-bookings"
-              element={
-                <StudentOnlyRoute>
-                  <UserBookingsPage />
-                </StudentOnlyRoute>
-              }
-            />
-            <Route
-              path="/bookings/:bookingId"
-              element={
-                <AuthenticatedRoute>
-                  <BookingDetailPage />
-                </AuthenticatedRoute>
-              }
-            />
-            <Route path="/explore" element={<ExploreMapPage />} />
-            <Route
-              path="/dashboard"
-              element={
-                <StudentOnlyRoute>
-                  <DashboardPage />
-                </StudentOnlyRoute>
-              }
-            />
-            <Route path="/courses" element={<CoursesPage />} />
-            <Route
-              path="/roadmap"
-              element={
-                <StudentOnlyRoute>
-                  <AiRoadmapPage />
-                </StudentOnlyRoute>
-              }
-            />
-            <Route path="/journey" element={<GSJJourneyPage />} />
-            <Route path="/journey/create" element={
+            <Routes>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/about" element={<Navigate to="/" replace />} />
+              <Route path="/team/:slug" element={<TeamMemberPortfolioPage />} />
+              <Route path="/user-guide" element={<UserGuidePage />} />
+              <Route path="/reviews" element={<PlatformReviewsPage />} />
+              <Route
+                path="/notifications"
+                element={
+                  <AuthenticatedRoute>
+                    <NotificationPage />
+                  </AuthenticatedRoute>
+                }
+              />
+              <Route
+                path="/messages"
+                element={
+                  <AuthenticatedRoute>
+                    <MessengerPage />
+                  </AuthenticatedRoute>
+                }
+              />
+              <Route
+                path="/my-bookings"
+                element={
+                  <StudentOnlyRoute>
+                    <UserBookingsPage />
+                  </StudentOnlyRoute>
+                }
+              />
+              <Route
+                path="/bookings/:bookingId"
+                element={
+                  <AuthenticatedRoute>
+                    <BookingDetailPage />
+                  </AuthenticatedRoute>
+                }
+              />
+              <Route path="/explore" element={<ExploreMapPage />} />
+              <Route
+                path="/dashboard"
+                element={
+                  <StudentOnlyRoute>
+                    <DashboardPage />
+                  </StudentOnlyRoute>
+                }
+              />
+              <Route path="/courses" element={<CoursesPage />} />
+              <Route
+                path="/roadmap"
+                element={
+                  <StudentOnlyRoute>
+                    <AiRoadmapPage />
+                  </StudentOnlyRoute>
+                }
+              />
+              <Route path="/journey" element={<GSJJourneyPage />} />
+              <Route path="/journey/create" element={
                 <AuthenticatedRoute>
                   <JourneyCreatePage />
                 </AuthenticatedRoute>
               } />
-            <Route
-              path="/roadmap/:id"
-              element={
-                <StudentOnlyRoute>
-                  <RoadmapDetailPage />
-                </StudentOnlyRoute>
-              }
-            />
-            <Route
-              path="/roadmap/:id/workspace"
-              element={
-                <StudentOnlyRoute>
-                  <StudentRoadmapWorkspacePage />
-                </StudentOnlyRoute>
-              }
-            />
-            <Route
-              path="/study-planner"
-              element={
-                <StudentOnlyRoute>
-                  <StudyPlannerPage />
-                </StudentOnlyRoute>
-              }
-            />
-            <Route
-              path="/learning-report"
-              element={
-                <StudentOnlyRoute>
-                  <LearningReportPage />
-                </StudentOnlyRoute>
-              }
-            />
-            <Route path="/mentorship" element={<MentorshipPage />} />
-            <Route path="/mentors/:slug" element={<MentorBrandPage />} />
-            <Route
-              path="/mentors/:mentorId/verified-skills/:skillName"
-              element={<SkillVerificationDetailPage />}
-            />
-            <Route
-              path="/students/:userId/verified-skills/:skillName"
-              element={<SkillVerificationDetailPage />}
-            />
-            <Route
-              path="/my-skill-verification"
-              element={
-                <StudentOnlyRoute>
-                  <StudentSkillVerificationPage />
-                </StudentOnlyRoute>
-              }
-            />
-            <Route path="/community" element={<CommunityHUD />} />
-            <Route path="/community/:id" element={<PostDetailPage />} />
-            <Route path="/community/create" element={
+              <Route
+                path="/roadmap/:id"
+                element={
+                  <StudentOnlyRoute>
+                    <RoadmapDetailPage />
+                  </StudentOnlyRoute>
+                }
+              />
+              <Route
+                path="/roadmap/:id/workspace"
+                element={
+                  <StudentOnlyRoute>
+                    <StudentRoadmapWorkspacePage />
+                  </StudentOnlyRoute>
+                }
+              />
+              <Route
+                path="/study-planner"
+                element={
+                  <StudentOnlyRoute>
+                    <StudyPlannerPage />
+                  </StudentOnlyRoute>
+                }
+              />
+              <Route
+                path="/learning-report"
+                element={
+                  <StudentOnlyRoute>
+                    <LearningReportPage />
+                  </StudentOnlyRoute>
+                }
+              />
+              <Route path="/mentorship" element={<MentorshipPage />} />
+              <Route path="/mentors/:slug" element={<MentorBrandPage />} />
+              <Route
+                path="/mentors/:mentorId/verified-skills/:skillName"
+                element={<SkillVerificationDetailPage />}
+              />
+              <Route
+                path="/students/:userId/verified-skills/:skillName"
+                element={<SkillVerificationDetailPage />}
+              />
+              <Route
+                path="/my-skill-verification"
+                element={
+                  <StudentOnlyRoute>
+                    <StudentSkillVerificationPage />
+                  </StudentOnlyRoute>
+                }
+              />
+              <Route path="/community" element={<CommunityHUD />} />
+              <Route path="/community/:id" element={<PostDetailPage />} />
+              <Route path="/community/create" element={
                 <AuthenticatedRoute>
                   <BroadcastForm />
                 </AuthenticatedRoute>
               } />
-            <Route
-              path="/community/manage"
-              element={
-                <AuthenticatedRoute>
-                  <CommunityDashboardPage />
-                </AuthenticatedRoute>
-              }
-            />
-            <Route path="/jobs" element={<JobsPage />} />
-            <Route path="/jobs/:jobId" element={<FateDetailPage />} />
-            <Route
-              path="/short-term-jobs/:jobId/view"
-              element={<GigDetailPage />}
-            />
-            <Route
-              path="/chatbot"
-              element={
-                <StudentOnlyRoute>
-                  <CareerChatLanding />
-                </StudentOnlyRoute>
-              }
-            />
-            <Route
-              path="/chatbot/general"
-              element={
-                <StudentOnlyRoute>
-                  <CareerChatPage />
-                </StudentOnlyRoute>
-              }
-            />
-            <Route
-              path="/chatbot/expert"
-              element={
-                <StudentOnlyRoute>
-                  <ExpertChatPage />
-                </StudentOnlyRoute>
-              }
-            />
-            <Route path="/gamification" element={<Gamification />} />
-            <Route
-              path="/gamification/tic-tac-toe"
-              element={<TicTacToeGame />}
-            />
-            <Route
-              path="/gamification/meowl-adventure"
-              element={<MeowlAdventure />}
-            />
-            <Route
-              path="/portfolio"
-              element={<TacticalDossierPortfolio />}
-            />
-            <Route
-              path="/portfolio/create"
-              element={
-                <AuthenticatedRoute>
-                  <DossierCreatePortfolioPage />
-                </AuthenticatedRoute>
-              }
-            />
-            <Route
-              path="/portfolio/:slug"
-              element={<TacticalDossierPortfolio />}
-            />
-            <Route
-              path="/cv"
-              element={
-                <StudentOnlyRoute>
-                  <DataCompilerPreview />
-                </StudentOnlyRoute>
-              }
-            />{" "}
-            {/* ACTIVE - Mothership Theme */}
-            <Route
-              path="/cv/builder"
-              element={
-                <AuthenticatedRoute>
-                  <CVBuilderPage />
-                </AuthenticatedRoute>
-              }
-            />{" "}
-            {/* CV Builder - Manual Edit */}
-            <Route
-              path="/certificate/:id"
-              element={
-                <StudentOnlyRoute>
-                  <Certificate />
-                </StudentOnlyRoute>
-              }
-            />
-            <Route
-              path="/certificate/verify/:serial"
-              element={<CertificateVerifyPage />}
-            />
-            <Route path="/login" element={<GoogleOAuthRouteWrapper>
-                  <ElevatorLoginPage />
-                </GoogleOAuthRouteWrapper>} />
-            <Route
-              path="/auth-warning"
-              element={<AlreadyAuthenticatedWarning />}
-            />
-            <Route path="/choose-role" element={<ChooseRolePage />} />
-            <Route
-              path="/register"
-              element={<GoogleOAuthRouteWrapper>
+              <Route
+                path="/community/manage"
+                element={
+                  <AuthenticatedRoute>
+                    <CommunityDashboardPage />
+                  </AuthenticatedRoute>
+                }
+              />
+              <Route path="/jobs" element={<JobsPage />} />
+              <Route path="/jobs/:jobId" element={<FateDetailPage />} />
+              <Route
+                path="/short-term-jobs/:jobId/view"
+                element={<GigDetailPage />}
+              />
+              <Route
+                path="/chatbot"
+                element={
+                  <StudentOnlyRoute>
+                    <CareerChatLanding />
+                  </StudentOnlyRoute>
+                }
+              />
+              <Route
+                path="/chatbot/general"
+                element={
+                  <StudentOnlyRoute>
+                    <CareerChatPage />
+                  </StudentOnlyRoute>
+                }
+              />
+              <Route
+                path="/chatbot/expert"
+                element={
+                  <StudentOnlyRoute>
+                    <ExpertChatPage />
+                  </StudentOnlyRoute>
+                }
+              />
+              <Route path="/gamification" element={<Gamification />} />
+              <Route
+                path="/gamification/tic-tac-toe"
+                element={<TicTacToeGame />}
+              />
+              <Route
+                path="/gamification/meowl-adventure"
+                element={<MeowlAdventure />}
+              />
+              <Route
+                path="/portfolio"
+                element={<TacticalDossierPortfolio />}
+              />
+              <Route
+                path="/portfolio/create"
+                element={
+                  <AuthenticatedRoute>
+                    <DossierCreatePortfolioPage />
+                  </AuthenticatedRoute>
+                }
+              />
+              <Route
+                path="/portfolio/:slug"
+                element={<TacticalDossierPortfolio />}
+              />
+              <Route
+                path="/cv"
+                element={
+                  <StudentOnlyRoute>
+                    <DataCompilerPreview />
+                  </StudentOnlyRoute>
+                }
+              />{" "}
+              {/* ACTIVE - Mothership Theme */}
+              <Route
+                path="/cv/builder"
+                element={
+                  <AuthenticatedRoute>
+                    <CVBuilderPage />
+                  </AuthenticatedRoute>
+                }
+              />{" "}
+              {/* CV Builder - Manual Edit */}
+              <Route
+                path="/certificate/:id"
+                element={
+                  <StudentOnlyRoute>
+                    <Certificate />
+                  </StudentOnlyRoute>
+                }
+              />
+              <Route
+                path="/certificate/verify/:serial"
+                element={<CertificateVerifyPage />}
+              />
+              <Route path="/login" element={<GoogleOAuthRouteWrapper>
+                <ElevatorLoginPage />
+              </GoogleOAuthRouteWrapper>} />
+              <Route
+                path="/auth-warning"
+                element={<AlreadyAuthenticatedWarning />}
+              />
+              <Route path="/choose-role" element={<ChooseRolePage />} />
+              <Route
+                path="/register"
+                element={<GoogleOAuthRouteWrapper>
                   <ElevatorPersonalRegisterPage />
                 </GoogleOAuthRouteWrapper>}
-            />
-            <Route
-              path="/register/business"
-              element={<GoogleOAuthRouteWrapper>
+              />
+              <Route
+                path="/register/business"
+                element={<GoogleOAuthRouteWrapper>
                   <ElevatorBusinessRegisterPage />
                 </GoogleOAuthRouteWrapper>}
-            />
-            <Route
-              path="/register/mentor"
-              element={<GoogleOAuthRouteWrapper>
+              />
+              <Route
+                path="/register/mentor"
+                element={<GoogleOAuthRouteWrapper>
                   <ElevatorMentorRegisterPage />
                 </GoogleOAuthRouteWrapper>}
-            />
-            <Route path="/verify-otp" element={<VerifyPage />} />
-            <Route
-              path="/forgot-password"
-              element={<ElevatorForgotPasswordPage />}
-            />
-            <Route path="/reset-password" element={<ResetPasswordPage />} />
-            <Route path="/set-password" element={
+              />
+              <Route path="/verify-otp" element={<VerifyPage />} />
+              <Route
+                path="/forgot-password"
+                element={<ElevatorForgotPasswordPage />}
+              />
+              <Route path="/reset-password" element={<ResetPasswordPage />} />
+              <Route path="/set-password" element={
                 <AuthenticatedRoute>
                   <SetPasswordPage />
                 </AuthenticatedRoute>
               } />
-            <Route path="/change-password" element={
+              <Route path="/change-password" element={
                 <AuthenticatedRoute>
                   <ChangePasswordPage />
                 </AuthenticatedRoute>
               } />
-            {/* Profile Routes by Role */}
-            <Route
-              path="/profile"
-              element={
-                <AuthenticatedRoute>
-                  <ProfileRouter />
-                </AuthenticatedRoute>
-              }
-            />
-            <Route
-              path="/profile/user"
-              element={
-                <AuthenticatedRoute>
-                  <ProfilePageCosmic />
-                </AuthenticatedRoute>
-              }
-            />
-            <Route
-              path="/profile/mentor"
-              element={
-                <AuthenticatedRoute>
-                  <MentorProfilePage />
-                </AuthenticatedRoute>
-              }
-            />
-            <Route
-              path="/profile/business"
-              element={
-                <AuthenticatedRoute>
-                  <RecruiterProfilePage />
-                </AuthenticatedRoute>
-              }
-            />
-            <Route
-              path="/profile/business/:id"
-              element={<RecruiterPublicProfilePage />}
-            />
-            <Route path="/payment/transactional" element={
+              {/* Profile Routes by Role */}
+              <Route
+                path="/profile"
+                element={
+                  <AuthenticatedRoute>
+                    <ProfileRouter />
+                  </AuthenticatedRoute>
+                }
+              />
+              <Route
+                path="/profile/user"
+                element={
+                  <StudentOnlyRoute>
+                    <ProfilePageCosmic />
+                  </StudentOnlyRoute>
+                }
+              />
+              <Route
+                path="/profile/mentor"
+                element={
+                  <AuthenticatedRoute>
+                    <MentorProfilePage />
+                  </AuthenticatedRoute>
+                }
+              />
+              <Route
+                path="/profile/business"
+                element={
+                  <AuthenticatedRoute>
+                    <RecruiterProfilePage />
+                  </AuthenticatedRoute>
+                }
+              />
+              <Route
+                path="/profile/business/:id"
+                element={<RecruiterPublicProfilePage />}
+              />
+              <Route path="/payment/transactional" element={
                 <AuthenticatedRoute>
                   <Transactional />
                 </AuthenticatedRoute>
               } />
-            <Route
-              path="/premium"
-              element={
-                <PremiumAccessRoute>
-                  <PremiumPageCosmic />
-                </PremiumAccessRoute>
-              }
-            />
-            <Route
-              path="/student-verification"
-              element={
-                <AuthenticatedRoute>
-                  <StudentVerificationPage />
-                </AuthenticatedRoute>
-              }
-            />
-            <Route
-              path="/wallet"
-              element={
-                <AuthenticatedRoute>
-                  <MyWalletCosmic />
-                </AuthenticatedRoute>
-              }
-            />
-            <Route
-              path="/my-wallet"
-              element={
-                <AuthenticatedRoute>
-                  <MyWalletCosmic />
-                </AuthenticatedRoute>
-              }
-            />
-            <Route
-              path="/courses/:courseSlug/:coursePublicId"
-              element={<CourseDetailPage />}
-            />
-            <Route path="/courses/:id" element={<CourseDetailPage />} />
-            <Route path="/course/:id/preview" element={<CourseDetailPage />} />
-            <Route
-              path="/course-learning/:courseSlug/:coursePublicId"
-              element={
-                <AuthenticatedRoute>
-                  <CourseLearningPage />
-                </AuthenticatedRoute>
-              }
-            />
-            <Route path="/course-learning" element={
+              <Route
+                path="/premium"
+                element={
+                  <PremiumAccessRoute>
+                    <PremiumPageCosmic />
+                  </PremiumAccessRoute>
+                }
+              />
+              <Route
+                path="/student-verification"
+                element={
+                  <AuthenticatedRoute>
+                    <StudentVerificationPage />
+                  </AuthenticatedRoute>
+                }
+              />
+              <Route
+                path="/wallet"
+                element={
+                  <AuthenticatedRoute>
+                    <MyWalletCosmic />
+                  </AuthenticatedRoute>
+                }
+              />
+              <Route
+                path="/my-wallet"
+                element={
+                  <AuthenticatedRoute>
+                    <MyWalletCosmic />
+                  </AuthenticatedRoute>
+                }
+              />
+              <Route
+                path="/courses/:courseSlug/:coursePublicId"
+                element={<CourseDetailPage />}
+              />
+              <Route path="/courses/:id" element={<CourseDetailPage />} />
+              <Route path="/course/:id/preview" element={<CourseDetailPage />} />
+              <Route
+                path="/course-learning/:courseSlug/:coursePublicId"
+                element={
+                  <AuthenticatedRoute>
+                    <CourseLearningPage />
+                  </AuthenticatedRoute>
+                }
+              />
+              <Route path="/course-learning" element={
                 <AuthenticatedRoute>
                   <CourseLearningPage />
                 </AuthenticatedRoute>
               } />
-            <Route
-              path="/assignment/:assignmentId"
-              element={
-                <AuthenticatedRoute>
-                  <AssignmentPage />
-                </AuthenticatedRoute>
-              }
-            />
-            <Route path="/quiz/:quizId/attempt" element={
+              <Route
+                path="/assignment/:assignmentId"
+                element={
+                  <AuthenticatedRoute>
+                    <AssignmentPage />
+                  </AuthenticatedRoute>
+                }
+              />
+              <Route path="/quiz/:quizId/attempt" element={
                 <AuthenticatedRoute>
                   <QuizAttemptPage />
                 </AuthenticatedRoute>
               } />
-            {/* Add the missing footer routes */}
-            {/* Add these missing footer routes */}
-            <Route path="/help-center" element={<HelpCenter />} />
-            <Route path="/terms-of-service" element={<TermOfService />} />
-            <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-            {/* User My Applications - Using JobLab for better UX */}
-            <Route
-              path="/my-applications"
-              element={
-                <StudentOnlyRoute>
-                  <JobLabPage />
-                </StudentOnlyRoute>
-              }
-            />
-            {/* Job Lab - Career Hub (alias) */}
-            <Route
-              path="/job-lab"
-              element={
-                <StudentOnlyRoute>
-                  <JobLabPage />
-                </StudentOnlyRoute>
-              }
-            />
-            {/* Contract Routes — flattened directly (no nested <Routes> wrapper) */}
-            <Route
-              path="/business/contracts/:id/edit"
-              element={
-                <AuthenticatedRoute>
-                  <ContractForm />
-                </AuthenticatedRoute>
-              }
-            />
-            <Route
-              path="/business/contracts/create"
-              element={
-                <AuthenticatedRoute>
-                  <ContractForm />
-                </AuthenticatedRoute>
-              }
-            />
-            <Route
-              path="/business/contracts/:id"
-              element={
-                <AuthenticatedRoute>
-                  <ContractDetailPage />
-                </AuthenticatedRoute>
-              }
-            />
-            <Route
-              path="/business/contracts"
-              element={
-                <AuthenticatedRoute>
-                  <ContractManagementPage />
-                </AuthenticatedRoute>
-              }
-            />
-            <Route
-              path="/my-contracts"
-              element={
-                <AuthenticatedRoute>
-                  <MyContractsPage />
-                </AuthenticatedRoute>
-              }
-            />
-            <Route path="/contracts/:id/sign" element={
+              {/* Add the missing footer routes */}
+              {/* Add these missing footer routes */}
+              <Route path="/help-center" element={<HelpCenter />} />
+              <Route path="/terms-of-service" element={<TermOfService />} />
+              <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+              {/* User My Applications - Using JobLab for better UX */}
+              <Route
+                path="/my-applications"
+                element={
+                  <StudentOnlyRoute>
+                    <JobLabPage />
+                  </StudentOnlyRoute>
+                }
+              />
+              {/* Job Lab - Career Hub (alias) */}
+              <Route
+                path="/job-lab"
+                element={
+                  <StudentOnlyRoute>
+                    <JobLabPage />
+                  </StudentOnlyRoute>
+                }
+              />
+              {/* Contract Routes — flattened directly (no nested <Routes> wrapper) */}
+              <Route
+                path="/business/contracts/:id/edit"
+                element={
+                  <AuthenticatedRoute>
+                    <ContractForm />
+                  </AuthenticatedRoute>
+                }
+              />
+              <Route
+                path="/business/contracts/create"
+                element={
+                  <AuthenticatedRoute>
+                    <ContractForm />
+                  </AuthenticatedRoute>
+                }
+              />
+              <Route
+                path="/business/contracts/:id"
+                element={
+                  <AuthenticatedRoute>
+                    <ContractDetailPage />
+                  </AuthenticatedRoute>
+                }
+              />
+              <Route
+                path="/business/contracts"
+                element={
+                  <AuthenticatedRoute>
+                    <ContractManagementPage />
+                  </AuthenticatedRoute>
+                }
+              />
+              <Route
+                path="/my-contracts"
+                element={
+                  <AuthenticatedRoute>
+                    <MyContractsPage />
+                  </AuthenticatedRoute>
+                }
+              />
+              <Route path="/contracts/:id/sign" element={
                 <AuthenticatedRoute>
                   <ContractSignPage />
                 </AuthenticatedRoute>
               } />
-            <Route path="/contracts/:id" element={
+              <Route path="/contracts/:id" element={
                 <AuthenticatedRoute>
                   <ContractDetailPage />
                 </AuthenticatedRoute>
               } />
-            {/* Violation Report Routes */}
-            <Route path="/report-violation" element={
+              {/* Violation Report Routes */}
+              <Route path="/report-violation" element={
                 <AuthenticatedRoute>
                   <ReportUserPage />
                 </AuthenticatedRoute>
               } />
-            <Route
-              path="/my-reports"
-              element={
-                <AuthenticatedRoute>
-                  <MyReportsPage />
-                </AuthenticatedRoute>
-              }
-            />
-            {/* Protected Routes */}
-            <Route
-              path="/business"
-              element={
-                <RecruiterRoute>
-                  <BusinessPage />
-                </RecruiterRoute>
-              }
-            />
-            <Route
-              path="/business/premium"
-              element={
-                <RecruiterRoute>
-                  <PremiumPageCosmic />
-                </RecruiterRoute>
-              }
-            />
-            <Route
-              path="/mentor"
-              element={
-                <MentorRoute>
-                  <MentorNoticeProvider>
-                    <MentorDashboard />
-                  </MentorNoticeProvider>
-                </MentorRoute>
-              }
-            />
-            <Route
-              path="/mentor/brand-studio"
-              element={
-                <MentorRoute>
-                  <MentorNoticeProvider>
-                    <MentorBrandStudio />
-                  </MentorNoticeProvider>
-                </MentorRoute>
-              }
-            />
-            {/* Course Builder Routes */}
-            <Route
-              path="/mentor/courses/create"
-              element={
-                <MentorRoute>
-                  <MentorNoticeProvider>
-                    <CourseManagementProvider>
-                      <CourseCreationPage />
-                    </CourseManagementProvider>
-                  </MentorNoticeProvider>
-                </MentorRoute>
-              }
-            />
-            <Route
-              path="/mentor/courses/:courseId/edit"
-              element={
-                <MentorRoute>
-                  <MentorNoticeProvider>
-                    <CourseManagementProvider>
-                      <CourseCreationPage />
-                    </CourseManagementProvider>
-                  </MentorNoticeProvider>
-                </MentorRoute>
-              }
-            />
-            <Route
-              path="/mentor/badges"
-              element={
-                <MentorRoute>
-                  <MentorNoticeProvider>
-                    <AllBadgesPage />
-                  </MentorNoticeProvider>
-                </MentorRoute>
-              }
-            />
-            <Route
-              path="/mentor/assignments/:assignmentId/grade"
-              element={
-                <MentorRoute>
-                  <MentorNoticeProvider>
-                    <MentorGradingPage />
-                  </MentorNoticeProvider>
-                </MentorRoute>
-              }
-            />
-            <Route
-              path="/mentor/roadmap-workspace/:bookingId"
-              element={
-                <MentorRoute>
-                  <MentorNoticeProvider>
-                    <MentorRoadmapWorkspacePage />
-                  </MentorNoticeProvider>
-                </MentorRoute>
-              }
-            />
-            <Route
-              path="/admin"
-              element={
-                <AdminRoute>
-                  <AdminPage />
-                </AdminRoute>
-              }
-            />
-            <Route
-              path="/admin/ai-grading"
-              element={
-                <AdminRoute>
-                  <AdminAiGradingDashboard />
-                </AdminRoute>
-              }
-            />
-            <Route
-              path="/admin/ai-knowledge"
-              element={
-                <AdminRoute>
-                  <AdminAiKnowledgeDashboard />
-                </AdminRoute>
-              }
-            />
-            <Route
-              path="/admin/courses/:courseId/preview"
-              element={
-                <AdminRoute>
-                  <AdminCoursePreviewPage />
-                </AdminRoute>
-              }
-            />
-            <Route path="/admin-security" element={
+              <Route
+                path="/my-reports"
+                element={
+                  <AuthenticatedRoute>
+                    <MyReportsPage />
+                  </AuthenticatedRoute>
+                }
+              />
+              {/* Protected Routes */}
+              <Route
+                path="/business"
+                element={
+                  <RecruiterRoute>
+                    <BusinessPage />
+                  </RecruiterRoute>
+                }
+              />
+              <Route
+                path="/business/premium"
+                element={
+                  <RecruiterRoute>
+                    <PremiumPageCosmic />
+                  </RecruiterRoute>
+                }
+              />
+              <Route
+                path="/mentor"
+                element={
+                  <MentorRoute>
+                    <MentorNoticeProvider>
+                      <MentorDashboard />
+                    </MentorNoticeProvider>
+                  </MentorRoute>
+                }
+              />
+              <Route
+                path="/mentor/brand-studio"
+                element={
+                  <MentorRoute>
+                    <MentorNoticeProvider>
+                      <MentorBrandStudio />
+                    </MentorNoticeProvider>
+                  </MentorRoute>
+                }
+              />
+              {/* Course Builder Routes */}
+              <Route
+                path="/mentor/courses/create"
+                element={
+                  <MentorRoute>
+                    <MentorNoticeProvider>
+                      <CourseManagementProvider>
+                        <CourseCreationPage />
+                      </CourseManagementProvider>
+                    </MentorNoticeProvider>
+                  </MentorRoute>
+                }
+              />
+              <Route
+                path="/mentor/courses/:courseId/edit"
+                element={
+                  <MentorRoute>
+                    <MentorNoticeProvider>
+                      <CourseManagementProvider>
+                        <CourseCreationPage />
+                      </CourseManagementProvider>
+                    </MentorNoticeProvider>
+                  </MentorRoute>
+                }
+              />
+              <Route
+                path="/mentor/badges"
+                element={
+                  <MentorRoute>
+                    <MentorNoticeProvider>
+                      <AllBadgesPage />
+                    </MentorNoticeProvider>
+                  </MentorRoute>
+                }
+              />
+              <Route
+                path="/mentor/assignments/:assignmentId/grade"
+                element={
+                  <MentorRoute>
+                    <MentorNoticeProvider>
+                      <MentorGradingPage />
+                    </MentorNoticeProvider>
+                  </MentorRoute>
+                }
+              />
+              <Route
+                path="/mentor/roadmap-workspace/:bookingId"
+                element={
+                  <MentorRoute>
+                    <MentorNoticeProvider>
+                      <MentorRoadmapWorkspacePage />
+                    </MentorNoticeProvider>
+                  </MentorRoute>
+                }
+              />
+              <Route
+                path="/admin"
+                element={
+                  <AdminRoute>
+                    <AdminPage />
+                  </AdminRoute>
+                }
+              />
+              <Route
+                path="/admin/ai-grading"
+                element={
+                  <AdminRoute>
+                    <AdminAiGradingDashboard />
+                  </AdminRoute>
+                }
+              />
+              <Route
+                path="/admin/ai-knowledge"
+                element={
+                  <AdminRoute>
+                    <AdminAiKnowledgeDashboard />
+                  </AdminRoute>
+                }
+              />
+              <Route
+                path="/admin/courses/:courseId/preview"
+                element={
+                  <AdminRoute>
+                    <AdminCoursePreviewPage />
+                  </AdminRoute>
+                }
+              />
+              <Route path="/admin-security" element={
                 <AuthenticatedRoute>
                   <AdminSecurityPage />
                 </AuthenticatedRoute>
               } />
-            {/* Unauthorized Access */}
-            <Route path="/unauthorized" element={<UnauthorizedPage />} />
-            {/* Meowl Skin Shop */}
-            <Route
-              path="/meowl-shop"
-              element={
-                <StudentOnlyRoute>
-                  <MeowlSkinShopPage />
-                </StudentOnlyRoute>
-              }
-            />
-            {/* Catch-all route for 404 errors - must be last */}
-            <Route path="*" element={<NotFoundPage />} />
-          </Routes>
+              {/* Unauthorized Access */}
+              <Route path="/unauthorized" element={<UnauthorizedPage />} />
+              {/* Meowl Skin Shop */}
+              <Route
+                path="/meowl-shop"
+                element={
+                  <StudentOnlyRoute>
+                    <MeowlSkinShopPage />
+                  </StudentOnlyRoute>
+                }
+              />
+              {/* Catch-all route for 404 errors - must be last */}
+              <Route path="*" element={<NotFoundPage />} />
+            </Routes>
           </Suspense>
         </main>
         <FooterVisibilityWrapper />
         <MeowlBubbleWrapper />
         <MeowlPetWrapper />
+        <QuestDrawerModal />
+        <LevelUpToastModal />
       </div>
     </div>
   );
@@ -811,17 +818,19 @@ const App = () => {
       <ThemeProvider>
         <ToastProvider>
           <AuthProvider>
-            <MeowlSkinProvider>
-              <MeowlStateProvider>
-                <ConfirmDialogProvider>
-                  <ChatSettingsProvider>
-                    <Router>
-                      <AppContents />
-                    </Router>
-                  </ChatSettingsProvider>
-                </ConfirmDialogProvider>
-              </MeowlStateProvider>
-            </MeowlSkinProvider>
+            <UserProgressionProvider>
+              <MeowlSkinProvider>
+                <MeowlStateProvider>
+                  <ConfirmDialogProvider>
+                    <ChatSettingsProvider>
+                      <Router>
+                        <AppContents />
+                      </Router>
+                    </ChatSettingsProvider>
+                  </ConfirmDialogProvider>
+                </MeowlStateProvider>
+              </MeowlSkinProvider>
+            </UserProgressionProvider>
           </AuthProvider>
         </ToastProvider>
       </ThemeProvider>
@@ -840,6 +849,7 @@ const fullScreenRoutes = new Set<string>([
   "/reset-password",
   "/course-learning",
   "/cv",
+  "/admin-security",
 ]);
 
 // Routes that only hide footer (keep header visible)
@@ -851,7 +861,6 @@ const hideFooterOnlyRoutes = new Set<string>([
   "/chatbot/general",
   "/chatbot/expert",
   "/roadmap",
-  "/admin-security",
   "/course-learning",
   "/notifications",
   "/messages",

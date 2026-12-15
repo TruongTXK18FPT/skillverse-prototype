@@ -994,8 +994,8 @@
   padding: 0.7rem;
   z-index: 50;
   box-sizing: border-box;
-  max-height: none;
-  overflow: visible;
+  max-height: calc(100vh - 92px);
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -1039,9 +1039,11 @@
 .dropdown-content-scroll {
   width: 100%;
   min-width: 0;
-  flex: none;
-  overflow: visible;
-  padding-right: 0;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 2px;
 }
 
 .header-user-avatar-large {

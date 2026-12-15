@@ -213,9 +213,11 @@ const StudentReviews: React.FC = () => {
                 </div>
               )}
 
-              <p className="student-review-card__comment">
-                {parsedComment.message || review.comment || 'Không có nội dung đánh giá.'}
-              </p>
+              {(parsedComment.message || parsedComment.tags.length === 0) && (
+                <p className="student-review-card__comment">
+                  {parsedComment.message || review.comment || 'Không có nội dung đánh giá.'}
+                </p>
+              )}
 
               {review.reply && (
                 <div className="student-review-card__reply">

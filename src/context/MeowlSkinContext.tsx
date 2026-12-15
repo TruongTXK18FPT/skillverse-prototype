@@ -5,9 +5,10 @@ import React, {
   useEffect,
   ReactNode,
 } from "react";
-import { skinService, MeowlSkinResponse } from "../services/skinService";
+import { skinService } from "../services/skinService";
 import { premiumService } from "../services/premiumService";
 import { getAccessToken } from "../utils/authStorage";
+import { useAuth } from "./AuthContext";
 
 // Import meowl skins
 import meowlDefault from "../assets/meowl-skin/meowl_default.png";
@@ -53,6 +54,7 @@ const PET_ACTIVE_KEY = "meowl-pet-active";
 export const MeowlSkinProvider: React.FC<{ children: ReactNode }> = ({
   children,
 }) => {
+  const { isAuthenticated, user, loading: authLoading } = useAuth();
   const [currentSkin, setCurrentSkin] = useState<MeowlSkinType>(() => {
     const saved = localStorage.getItem(STORAGE_KEY);
     return (saved as MeowlSkinType) || "default";
@@ -117,12 +119,7 @@ export const MeowlSkinProvider: React.FC<{ children: ReactNode }> = ({
     }
 
     try {
-      // Check using the specific status endpoint first as it might be more reliable
-      const isPremiumStatus = await premiumService.checkPremiumStatus();
-
-      // Also get subscription details for double verification
       const subscription = await premiumService.getCurrentSubscription();
-
       const isPremSubscription = Boolean(
         subscription &&
         subscription.isActive &&
@@ -130,27 +127,22 @@ export const MeowlSkinProvider: React.FC<{ children: ReactNode }> = ({
         subscription.plan.planType !== "FREE_TIER",
       );
 
-      // Use either positive result (prefer API status if available, fallback to subscription check)
-      const isPrem = isPremiumStatus || isPremSubscription;
-      setIsPremium(isPrem);
-
-      if (!isPrem) {
-        setIsPetActive(false); // Force disable if not premium
+      setIsPremium(isPremSubscription);
+      if (!isPremSubscription) {
+        setIsPetActive(false);
       }
     } catch (error) {
       console.error("Failed to check premium status", error);
-      // Don't auto-disable on error, keep previous state or retry?
-      // Safe to disable to prevent unauthorized access, but annoying if network fails.
-      // For now, let's trust the auth check elsewhere or default to false.
       setIsPremium(false);
       setIsPetActive(false);
     }
   };
 
   useEffect(() => {
+    if (authLoading) return;
     fetchMySkins();
     checkPremiumStatus();
-  }, []);
+  }, [authLoading, isAuthenticated, user?.id]);
 
   const currentSkinImage =
     mySkins.find((s) => s.id === currentSkin)?.image || meowlDefault;

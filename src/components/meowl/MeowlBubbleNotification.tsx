@@ -4,18 +4,20 @@ import { X, Sparkles, Crown, MapPin, BookOpen, Target, Heart, Shirt, Home, User,
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useMeowlState } from '../../context/MeowlStateContext';
+import { useUserProgression } from '../../context/UserProgressionContext';
 import { premiumService } from '../../services/premiumService';
 import '../../styles/MeowlBubbleNotification.css';
 
 interface BubbleMessage {
   id: string;
-  type: 'welcome' | 'premium' | 'skin' | 'roadmap' | 'course' | 'direction' | 'motivation' | 'tip' | 'page-intro' | 'attendance';
+  type: 'welcome' | 'premium' | 'skin' | 'roadmap' | 'course' | 'direction' | 'motivation' | 'tip' | 'page-intro' | 'attendance' | 'quest';
   messageEn: string;
   messageVi: string;
   icon: React.ReactNode;
   actionUrl?: string;
   actionLabelEn?: string;
   actionLabelVi?: string;
+  onAction?: () => void;
   priority: number;
 }
 
@@ -214,6 +216,7 @@ const STORAGE_KEYS = {
   LAST_VISIT: 'meowl-last-visit',
   LAST_PREMIUM_PROMPT: 'meowl-last-premium-prompt',
   LAST_SKIN_PROMPT: 'meowl-last-skin-prompt',
+  LAST_QUEST_PROMPT: 'meowl-last-quest-prompt',
   BUBBLE_SHOWN_COUNT: 'meowl-bubble-count',
   SESSION_BUBBLES: 'meowl-session-bubbles',
   INTRODUCED_PAGES: 'meowl-introduced-pages',
@@ -506,6 +509,7 @@ const MeowlBubbleNotification: React.FC<MeowlBubbleNotificationProps> = ({ disab
   const { isAuthenticated, user } = useAuth();
   const { language } = useLanguage();
   const { meowlState } = useMeowlState();
+  const { progression, isEligibleLearner, openQuestDrawer } = useUserProgression();
   
   const [currentBubble, setCurrentBubble] = useState<BubbleMessage | null>(null);
   const [isVisible, setIsVisible] = useState(false);
@@ -623,6 +627,41 @@ const MeowlBubbleNotification: React.FC<MeowlBubbleNotificationProps> = ({ disab
 
     const hoursSincePremiumPrompt = (now - lastPremiumPrompt) / (1000 * 60 * 60);
     const hoursSinceSkinPrompt = (now - lastSkinPrompt) / (1000 * 60 * 60);
+    const lastQuestPrompt = parseInt(localStorage.getItem(STORAGE_KEYS.LAST_QUEST_PROMPT) || '0');
+    const minutesSinceQuestPrompt = (now - lastQuestPrompt) / (1000 * 60);
+
+    // Priority 0.5: Meowl daily quest / claimable reward reminder
+    if (isEligibleLearner && progression && minutesSinceQuestPrompt > 20) {
+      if (progression.claimableMissionsCount > 0) {
+        localStorage.setItem(STORAGE_KEYS.LAST_QUEST_PROMPT, now.toString());
+        return {
+          id: 'quest-claimable',
+          type: 'quest',
+          messageEn: `Meow! You have ${progression.claimableMissionsCount} completed quest reward(s) waiting to boost your LV.${progression.currentLevel}!`,
+          messageVi: `Meo! Bạn đang có ${progression.claimableMissionsCount} phần thưởng nhiệm vụ chờ nhận để tăng LV.${progression.currentLevel} đó!`,
+          icon: <Gift size={20} className="bubble-icon-trophy" />,
+          actionLabelEn: 'Claim Rewards',
+          actionLabelVi: 'Mở Bảng Nhiệm Vụ',
+          onAction: () => openQuestDrawer('DAILY'),
+          priority: 12,
+        };
+      }
+      if (progression.dailyTotalCount > 0 && progression.dailyCompletedCount < progression.dailyTotalCount) {
+        localStorage.setItem(STORAGE_KEYS.LAST_QUEST_PROMPT, now.toString());
+        const remaining = progression.dailyTotalCount - progression.dailyCompletedCount;
+        return {
+          id: 'quest-daily-nudge',
+          type: 'quest',
+          messageEn: `Daily Quests (${progression.dailyCompletedCount}/${progression.dailyTotalCount})! ${remaining} mission(s) left today to gain XP & unlock profile effects.`,
+          messageVi: `Nhiệm vụ ngày (${progression.dailyCompletedCount}/${progression.dailyTotalCount})! Còn ${remaining} nhiệm vụ hôm nay để tăng XP và mở khóa hiệu ứng hồ sơ.`,
+          icon: <Target size={20} className="bubble-icon-target" />,
+          actionLabelEn: 'Open Quests',
+          actionLabelVi: 'Xem Nhiệm Vụ Ngày',
+          onAction: () => openQuestDrawer('DAILY'),
+          priority: 9,
+        };
+      }
+    }
 
     // Priority 1: Premium suggestion if not premium and hasn't been prompted in 4 hours
     if (!isPremium && hoursSincePremiumPrompt > 4) {
@@ -651,7 +690,7 @@ const MeowlBubbleNotification: React.FC<MeowlBubbleNotificationProps> = ({ disab
     }
 
     return null;
-  }, [isPremium, meowlState]);
+  }, [isPremium, meowlState, isEligibleLearner, progression, openQuestDrawer]);
 
   // Handle close with animation
   const handleClose = useCallback(() => {
@@ -773,7 +812,9 @@ const MeowlBubbleNotification: React.FC<MeowlBubbleNotificationProps> = ({ disab
   }, [canShowBubbleNotification, isVisible, selectRandomBubble, showBubble]);
 
   const handleAction = () => {
-    if (currentBubble?.actionUrl) {
+    if (currentBubble?.onAction) {
+      currentBubble.onAction();
+    } else if (currentBubble?.actionUrl) {
       navigate(currentBubble.actionUrl);
     }
     handleClose();
@@ -805,7 +846,7 @@ const MeowlBubbleNotification: React.FC<MeowlBubbleNotificationProps> = ({ disab
         <p className="meowl-bubble-message">{message}</p>
 
         {/* Action button */}
-        {currentBubble.actionUrl && actionLabel && (
+        {(currentBubble.actionUrl || currentBubble.onAction) && actionLabel && (
           <button className="meowl-bubble-action" onClick={handleAction}>
             {actionLabel}
           </button>

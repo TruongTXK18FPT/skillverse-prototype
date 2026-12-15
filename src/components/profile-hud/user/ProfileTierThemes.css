@@ -1,0 +1,537 @@
+/* ==========================================================================
+   SKILLVERSE PROFILE TIER THEMES: STANDARD • SILVER • GOLD • DIAMOND
+   Harmonized with the base Cosmic Tactical HUD via [data-tier="..."]
+   ========================================================================== */
+
+.pilot-container {
+  --tier-accent: #22d3ee;
+  --tier-accent-2: #0ea5e9;
+  --tier-accent-soft: rgba(34, 211, 238, 0.14);
+  --tier-border: rgba(34, 211, 238, 0.34);
+  --tier-border-strong: rgba(56, 189, 248, 0.62);
+  --tier-glow: rgba(34, 211, 238, 0.24);
+  --tier-label: #7dd3fc;
+  --tier-panel-bg: linear-gradient(160deg, rgba(11, 20, 38, 0.94), rgba(7, 13, 26, 0.98));
+  --tier-cell-bg: rgba(15, 25, 45, 0.72);
+  --tier-header-bg: linear-gradient(135deg, rgba(13, 24, 44, 0.96), rgba(7, 13, 27, 0.98));
+  --tier-tab-active-bg: linear-gradient(135deg, #22d3ee, #0ea5e9);
+  --tier-tab-active-text: #06101d;
+}
+
+/* ==========================================================================
+   SILVER TIER — STUDENT PACK (Brushed Platinum Steel + Frost Ice Accent)
+   ========================================================================== */
+.pilot-container[data-tier="silver"] {
+  --tier-accent: #e2e8f0;
+  --tier-accent-2: #94a3b8;
+  --tier-accent-soft: rgba(226, 232, 240, 0.13);
+  --tier-border: rgba(203, 213, 225, 0.42);
+  --tier-border-strong: rgba(241, 245, 249, 0.72);
+  --tier-glow: rgba(203, 213, 225, 0.24);
+  --tier-label: #cbd5e1;
+  --tier-panel-bg:
+    radial-gradient(110% 80% at 100% 0%, rgba(226, 232, 240, 0.08), transparent 55%),
+    linear-gradient(160deg, rgba(17, 24, 39, 0.95), rgba(10, 15, 28, 0.98));
+  --tier-cell-bg: linear-gradient(145deg, rgba(24, 33, 51, 0.78), rgba(13, 20, 34, 0.85));
+  --tier-header-bg:
+    linear-gradient(120deg, rgba(226, 232, 240, 0.1) 0%, rgba(125, 211, 252, 0.08) 45%, rgba(15, 23, 42, 0.96) 100%),
+    linear-gradient(160deg, #11192a, #090f1d);
+  --tier-tab-active-bg: linear-gradient(135deg, #f8fafc 0%, #cbd5e1 55%, #94a3b8 100%);
+  --tier-tab-active-text: #0b111e;
+}
+
+.pilot-container[data-tier="silver"] .pilot-header::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(241, 245, 249, 0.14) 48%,
+    rgba(186, 230, 253, 0.1) 52%,
+    transparent 78%
+  );
+  background-size: 240% 100%;
+  pointer-events: none;
+  animation: svTierMetallicSweep 6.5s ease-in-out infinite;
+}
+
+/* ==========================================================================
+   GOLD TIER — PREMIUM BASIC (Sovereign Liquid Gold + Deep Obsidian Armor)
+   ========================================================================== */
+.pilot-container[data-tier="gold"] {
+  --tier-accent: #fbbf24;
+  --tier-accent-2: #d97706;
+  --tier-accent-soft: rgba(251, 191, 36, 0.14);
+  --tier-border: rgba(245, 158, 11, 0.48);
+  --tier-border-strong: rgba(253, 224, 71, 0.78);
+  --tier-glow: rgba(245, 158, 11, 0.28);
+  --tier-label: #fcd34d;
+  --tier-panel-bg:
+    radial-gradient(110% 85% at 100% 0%, rgba(245, 158, 11, 0.11), transparent 56%),
+    linear-gradient(160deg, rgba(22, 18, 14, 0.95), rgba(10, 13, 24, 0.98));
+  --tier-cell-bg: linear-gradient(145deg, rgba(31, 25, 18, 0.74), rgba(13, 17, 30, 0.88));
+  --tier-header-bg:
+    radial-gradient(90% 120% at 88% 15%, rgba(251, 191, 36, 0.2), transparent 58%),
+    linear-gradient(135deg, rgba(30, 22, 11, 0.96) 0%, rgba(12, 16, 28, 0.98) 68%, rgba(28, 20, 9, 0.95) 100%);
+  --tier-tab-active-bg: linear-gradient(135deg, #fde047 0%, #f59e0b 60%, #d97706 100%);
+  --tier-tab-active-text: #120c04;
+}
+
+.pilot-container[data-tier="gold"] .pilot-header::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #fde047, #f59e0b, #fef08a, transparent);
+  background-size: 200% 100%;
+  animation: svTierBorderFlow 4s linear infinite;
+  z-index: 4;
+}
+
+.pilot-container[data-tier="gold"] .pilot-header::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(2px 2px at 18% 28%, rgba(254, 240, 138, 0.7), transparent),
+    radial-gradient(2px 2px at 74% 22%, rgba(251, 191, 36, 0.65), transparent),
+    radial-gradient(2px 2px at 86% 72%, rgba(253, 224, 71, 0.6), transparent),
+    linear-gradient(115deg, transparent 25%, rgba(251, 191, 36, 0.13) 50%, transparent 75%);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 250% 100%;
+  pointer-events: none;
+  animation: svTierGoldSweep 5.5s ease-in-out infinite;
+}
+
+/* ==========================================================================
+   DIAMOND TIER — PREMIUM PLUS (Celestial Crystal Facet + Prismatic Ice)
+   ========================================================================== */
+.pilot-container[data-tier="diamond"] {
+  --tier-accent: #a5f3fc;
+  --tier-accent-2: #38bdf8;
+  --tier-accent-soft: rgba(165, 243, 252, 0.16);
+  --tier-border: rgba(125, 211, 252, 0.56);
+  --tier-border-strong: rgba(224, 242, 254, 0.88);
+  --tier-glow: rgba(56, 189, 248, 0.34);
+  --tier-label: #bae6fd;
+  --tier-panel-bg:
+    radial-gradient(100% 90% at 0% 0%, rgba(165, 243, 252, 0.12), transparent 50%),
+    radial-gradient(100% 90% at 100% 100%, rgba(129, 140, 248, 0.12), transparent 52%),
+    linear-gradient(155deg, rgba(10, 22, 42, 0.96), rgba(7, 13, 29, 0.98));
+  --tier-cell-bg:
+    linear-gradient(145deg, rgba(16, 33, 60, 0.78), rgba(9, 18, 36, 0.88));
+  --tier-header-bg:
+    linear-gradient(125deg, rgba(224, 242, 254, 0.14) 0%, rgba(56, 189, 248, 0.14) 36%, rgba(129, 140, 248, 0.14) 68%, rgba(52, 211, 153, 0.12) 100%),
+    linear-gradient(155deg, #071326 0%, #0b1c39 55%, #071022 100%);
+  --tier-tab-active-bg: linear-gradient(135deg, #e0f2fe 0%, #67e8f9 45%, #38bdf8 80%, #818cf8 100%);
+  --tier-tab-active-text: #061021;
+}
+
+.pilot-container[data-tier="diamond"] .pilot-header {
+  box-shadow:
+    0 18px 46px rgba(2, 6, 23, 0.7),
+    0 0 32px rgba(56, 189, 248, 0.22),
+    inset 0 0 28px rgba(165, 243, 252, 0.08);
+}
+
+.pilot-container[data-tier="diamond"] .pilot-header::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  background: linear-gradient(90deg, #38bdf8, #e0f2fe, #818cf8, #67e8f9, #34d399, #38bdf8);
+  background-size: 240% 100%;
+  animation: svTierBorderFlow 3.4s linear infinite;
+  z-index: 4;
+}
+
+.pilot-container[data-tier="diamond"] .pilot-header::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(60deg, rgba(224, 242, 254, 0.05) 25%, transparent 25.5%, transparent 75%, rgba(224, 242, 254, 0.05) 75.5%),
+    linear-gradient(-60deg, rgba(103, 232, 249, 0.05) 25%, transparent 25.5%, transparent 75%, rgba(103, 232, 249, 0.05) 75.5%),
+    linear-gradient(115deg, transparent 20%, rgba(224, 242, 254, 0.16) 47%, rgba(129, 140, 248, 0.14) 53%, transparent 80%);
+  background-size: 46px 46px, 46px 46px, 260% 100%;
+  pointer-events: none;
+  animation: svTierDiamondRefract 5s ease-in-out infinite;
+}
+
+/* ==========================================================================
+   APPLY TIER TOKENS TO PROFILE PANELS, TABS, DATA CELLS & VAULT
+   ========================================================================== */
+.pilot-container .pilot-header {
+  background: var(--tier-header-bg);
+  border-color: var(--tier-border);
+}
+
+.pilot-container .pilot-dossier-panel,
+.pilot-container .pilot-panel {
+  background: var(--tier-panel-bg);
+  border-color: var(--tier-border);
+  box-shadow:
+    0 14px 36px rgba(2, 6, 23, 0.55),
+    0 0 22px var(--tier-glow);
+}
+
+.pilot-container .pilot-dossier-head {
+  border-bottom-color: var(--tier-border);
+}
+
+.pilot-container .pilot-dossier-eyebrow {
+  color: var(--tier-accent);
+}
+
+.pilot-container .pilot-section-title {
+  color: var(--tier-accent);
+  border-left-color: var(--tier-accent);
+}
+
+.pilot-container .pilot-data-cell {
+  position: relative;
+  overflow: hidden;
+  background: var(--tier-cell-bg);
+  border: 1px solid var(--tier-border);
+  border-left: 3px solid var(--tier-accent);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pilot-container .pilot-data-cell::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 75%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.07), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.55s ease;
+  pointer-events: none;
+}
+
+.pilot-container .pilot-data-cell:hover {
+  transform: translateY(-2px);
+  border-color: var(--tier-border-strong);
+  box-shadow: 0 8px 22px var(--tier-glow);
+}
+
+.pilot-container .pilot-data-cell:hover::after {
+  left: 145%;
+}
+
+.pilot-container .pilot-data-cell .pilot-label {
+  color: var(--tier-label);
+}
+
+.pilot-container .pilot-tab-btn:hover {
+  border-color: var(--tier-accent);
+}
+
+.pilot-container .pilot-tab-btn--active {
+  background: var(--tier-tab-active-bg);
+  color: var(--tier-tab-active-text);
+  border-color: var(--tier-border-strong);
+  box-shadow: 0 6px 20px var(--tier-glow);
+}
+
+.pilot-container .sv-pod-card {
+  border-color: var(--tier-border);
+  box-shadow:
+    0 14px 36px rgba(2, 6, 23, 0.55),
+    0 0 20px var(--tier-glow);
+}
+
+.pilot-container .sv-vault-frame {
+  border-color: var(--tier-border-strong);
+  box-shadow:
+    0 20px 55px rgba(2, 6, 23, 0.72),
+    0 0 28px var(--tier-glow);
+}
+
+/* ==========================================================================
+   TIER EMBLEM BADGE IN PILOT HEADER
+   ========================================================================== */
+.sv-tier-emblem {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  font-family: 'JetBrains Mono', 'Consolas', monospace;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-radius: 3px;
+  border: 1px solid transparent;
+  line-height: 1;
+}
+
+.sv-tier-emblem--standard {
+  color: #7dd3fc;
+  background: rgba(14, 165, 233, 0.12);
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+.sv-tier-emblem--silver {
+  color: #f8fafc;
+  background: linear-gradient(135deg, rgba(148, 163, 184, 0.28), rgba(226, 232, 240, 0.14));
+  border-color: rgba(226, 232, 240, 0.65);
+  box-shadow: 0 0 14px rgba(203, 213, 225, 0.25);
+}
+
+.sv-tier-emblem--gold {
+  color: #fef08a;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.28), rgba(217, 119, 6, 0.18));
+  border-color: rgba(251, 191, 36, 0.75);
+  box-shadow: 0 0 16px rgba(245, 158, 11, 0.32);
+}
+
+.sv-tier-emblem--diamond {
+  color: #e0f2fe;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.3), rgba(129, 140, 248, 0.25), rgba(103, 232, 249, 0.28));
+  border-color: rgba(186, 230, 253, 0.85);
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.42);
+}
+
+/* ==========================================================================
+   LIVE TIER THEME PREVIEW BAR (Inside Cosmetics Tab)
+   ========================================================================== */
+.sv-tier-showcase {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  padding: 1.5rem 1.65rem;
+  border-radius: 6px;
+}
+
+.sv-tier-showcase__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.9rem;
+}
+
+.sv-tier-option {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 0.85rem;
+  border-radius: 6px;
+  border: 1px solid #243550;
+  background: #0a1222;
+  text-align: left;
+  color: #e2e8f0;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sv-tier-option:hover {
+  transform: translateY(-3px);
+}
+
+.sv-tier-option__visual {
+  position: relative;
+  height: 54px;
+  border-radius: 4px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0.8rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sv-tier-option__visual--standard {
+  background:
+    radial-gradient(circle at 85% 50%, rgba(34, 211, 238, 0.25), transparent 60%),
+    linear-gradient(135deg, #0b1629, #08101f);
+}
+
+.sv-tier-option__visual--silver {
+  background:
+    linear-gradient(115deg, rgba(248, 250, 252, 0.16) 0%, rgba(148, 163, 184, 0.14) 50%, rgba(125, 211, 252, 0.18) 100%),
+    linear-gradient(135deg, #131c2e, #0a101e);
+}
+
+.sv-tier-option__visual--gold {
+  background:
+    radial-gradient(circle at 85% 30%, rgba(254, 240, 138, 0.32), transparent 58%),
+    linear-gradient(135deg, #2b1e0a 0%, #111626 65%, #241908 100%);
+}
+
+.sv-tier-option__visual--diamond {
+  background:
+    linear-gradient(60deg, rgba(224, 242, 254, 0.12) 25%, transparent 25.5%, transparent 75%, rgba(224, 242, 254, 0.12) 75.5%),
+    linear-gradient(125deg, rgba(56, 189, 248, 0.28), rgba(129, 140, 248, 0.22), rgba(52, 211, 153, 0.2)),
+    #081326;
+  background-size: 24px 24px, 100% 100%, 100% 100%;
+}
+
+.sv-tier-option__orb {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(7, 13, 26, 0.72);
+  border: 1.5px solid currentColor;
+  box-shadow: 0 0 14px currentColor;
+}
+
+.sv-tier-option--silver {
+  border-color: rgba(203, 213, 225, 0.42);
+}
+
+.sv-tier-option--gold {
+  border-color: rgba(245, 158, 11, 0.48);
+}
+
+.sv-tier-option--diamond {
+  border-color: rgba(125, 211, 252, 0.56);
+}
+
+.sv-tier-option--active {
+  box-shadow: 0 0 24px var(--tier-glow);
+  outline: 1.5px solid var(--tier-accent);
+}
+
+.sv-tier-option--locked {
+  opacity: 0.5;
+  filter: grayscale(0.45);
+  cursor: not-allowed;
+}
+
+.sv-tier-option--locked:hover {
+  transform: none;
+}
+
+/* ==========================================================================
+   INSTANT SYNCED USER DROPDOWN TIER STYLING (.user-dropdown[data-tier=...])
+   ========================================================================== */
+.user-dropdown[data-tier="silver"] {
+  border-color: rgba(226, 232, 240, 0.55);
+  background:
+    radial-gradient(120% 100% at 0% 0%, rgba(226, 232, 240, 0.14) 0%, transparent 55%),
+    rgba(11, 15, 26, 0.97);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.58),
+    0 0 22px rgba(203, 213, 225, 0.22);
+}
+
+.user-dropdown[data-tier="silver"] .sv-dd-quest-card {
+  border-color: rgba(203, 213, 225, 0.45);
+  border-left-color: #e2e8f0;
+}
+
+.user-dropdown[data-tier="gold"] {
+  border-color: rgba(251, 191, 36, 0.6);
+  background:
+    radial-gradient(120% 100% at 0% 0%, rgba(245, 158, 11, 0.16) 0%, transparent 55%),
+    rgba(14, 12, 16, 0.97);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.62),
+    0 0 24px rgba(245, 158, 11, 0.26);
+}
+
+.user-dropdown[data-tier="gold"] .sv-dd-quest-card {
+  border-color: rgba(245, 158, 11, 0.48);
+  border-left-color: #fbbf24;
+}
+
+.user-dropdown[data-tier="diamond"] {
+  border-color: rgba(125, 211, 252, 0.72);
+  background:
+    radial-gradient(120% 100% at 0% 0%, rgba(103, 232, 249, 0.18) 0%, transparent 52%),
+    radial-gradient(120% 100% at 100% 0%, rgba(129, 140, 248, 0.15) 0%, transparent 50%),
+    rgba(8, 14, 28, 0.97);
+  box-shadow:
+    0 14px 38px rgba(0, 0, 0, 0.65),
+    0 0 28px rgba(56, 189, 248, 0.34);
+}
+
+.user-dropdown[data-tier="diamond"] .sv-dd-quest-card {
+  border-color: rgba(125, 211, 252, 0.55);
+  border-left-color: #67e8f9;
+}
+
+.sv-tier-option__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.sv-tier-option__name {
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.sv-tier-option__tag {
+  font-family: 'JetBrains Mono', 'Consolas', monospace;
+  font-size: 0.72rem;
+  color: #94a3b8;
+  letter-spacing: 0.03em;
+}
+
+.sv-tier-preview-banner {
+  max-width: 1200px;
+  margin: 0 auto 1rem;
+  padding: 0.7rem 1.15rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid var(--tier-border-strong);
+  border-radius: 5px;
+  font-size: 0.84rem;
+  color: #e2e8f0;
+}
+
+/* ==========================================================================
+   ANIMATIONS
+   ========================================================================== */
+@keyframes svTierMetallicSweep {
+  0%, 100% {
+    background-position: 140% 0;
+  }
+  50% {
+    background-position: -60% 0;
+  }
+}
+
+@keyframes svTierGoldSweep {
+  0%, 100% {
+    background-position: 0 0, 0 0, 0 0, 150% 0;
+  }
+  50% {
+    background-position: 0 0, 0 0, 0 0, -60% 0;
+  }
+}
+
+@keyframes svTierDiamondRefract {
+  0%, 100% {
+    background-position: 0 0, 0 0, 160% 0;
+  }
+  50% {
+    background-position: 0 0, 0 0, -60% 0;
+  }
+}
+
+@keyframes svTierBorderFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
