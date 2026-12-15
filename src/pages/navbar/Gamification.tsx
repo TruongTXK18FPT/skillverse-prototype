@@ -20,6 +20,20 @@ import {
   Loader2,
   ShoppingBag,
   ScrollText,
+  Gamepad2,
+  Gem,
+  Lock,
+  Rocket,
+  AlertTriangle,
+  Clock,
+  BarChart3,
+  Sparkles,
+  SquareArrowDown,
+  CircleDot,
+  ArrowRight,
+  Save,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import "../../styles/Gamification.css";
 import "../../styles/UserProgressionHud.css";
@@ -222,6 +236,7 @@ const Gamification: React.FC = () => {
   const [leaderboardType, setLeaderboardType] = useState<
     "learning" | "community" | "coins" | "streak" | "skins"
   >("coins");
+  const [leaderboardPage, setLeaderboardPage] = useState<number>(1);
   const [selectedBadgeCategory, setSelectedBadgeCategory] =
     useState<string>("all");
 
@@ -292,12 +307,12 @@ const Gamification: React.FC = () => {
       coins: "coins",
     };
     const rarityMap: Record<string, "common" | "rare" | "epic" | "legendary"> =
-      {
-        common: "common",
-        rare: "rare",
-        epic: "epic",
-        legendary: "legendary",
-      };
+    {
+      common: "common",
+      rare: "rare",
+      epic: "epic",
+      legendary: "legendary",
+    };
 
     return {
       id: badgeDef.badgeKey,
@@ -332,12 +347,12 @@ const Gamification: React.FC = () => {
       coins: "coins",
     };
     const rarityMap: Record<string, "common" | "rare" | "epic" | "legendary"> =
-      {
-        common: "common",
-        rare: "rare",
-        epic: "epic",
-        legendary: "legendary",
-      };
+    {
+      common: "common",
+      rare: "rare",
+      epic: "epic",
+      legendary: "legendary",
+    };
 
     return {
       id: badgeDef.badgeKey,
@@ -406,18 +421,18 @@ const Gamification: React.FC = () => {
       available: game.isActive && !game.isPremiumOnly,
       premium: game.isPremiumOnly
         ? {
-            enabled: true,
-            title: `${game.gameTitle} Pro`,
-            description: "Chế độ nâng cao với phần thưởng lớn hơn",
-            coins: Math.floor(
-              game.maxCoinReward * (game.premiumCoinMultiplier || 2),
-            ),
-            cooldown: Math.floor(game.cooldownMinutes / 2),
-            features: ["Xu thưởng cao hơn", "Thời gian chờ ngắn hơn"],
-            requiredPlan:
-              (game.requiredPremiumPlan as "basic" | "premium" | "pro") ||
-              "premium",
-          }
+          enabled: true,
+          title: `${game.gameTitle} Pro`,
+          description: "Chế độ nâng cao với phần thưởng lớn hơn",
+          coins: Math.floor(
+            game.maxCoinReward * (game.premiumCoinMultiplier || 2),
+          ),
+          cooldown: Math.floor(game.cooldownMinutes / 2),
+          features: ["Xu thưởng cao hơn", "Thời gian chờ ngắn hơn"],
+          requiredPlan:
+            (game.requiredPremiumPlan as "basic" | "premium" | "pro") ||
+            "premium",
+        }
         : undefined,
     };
   };
@@ -680,13 +695,30 @@ const Gamification: React.FC = () => {
     }
   }, [leaderboardData]);
 
+  useEffect(() => {
+    setLeaderboardPage(1);
+  }, [leaderboardPeriod, leaderboardType]);
+
   const currentUser = currentUserData;
   const currentUserRank = currentUser?.rank ?? 12;
   const coinsToNextRank =
     currentUserRank > 1
       ? (leaderboardData.find((user) => user.rank === currentUserRank - 1)
-          ?.coins ?? 0) - (currentUser?.coins ?? 0)
+        ?.coins ?? 0) - (currentUser?.coins ?? 0)
       : 0;
+
+  const LEADERBOARD_REST_PER_PAGE = 7;
+  const leaderboardTopThree = leaderboardData.slice(0, 3);
+  const leaderboardRest = leaderboardData.slice(3);
+  const totalLeaderboardPages = Math.max(
+    1,
+    Math.ceil(leaderboardRest.length / LEADERBOARD_REST_PER_PAGE),
+  );
+  const safeLeaderboardPage = Math.min(leaderboardPage, totalLeaderboardPages);
+  const paginatedLeaderboardRest = leaderboardRest.slice(
+    (safeLeaderboardPage - 1) * LEADERBOARD_REST_PER_PAGE,
+    safeLeaderboardPage * LEADERBOARD_REST_PER_PAGE,
+  );
 
   // Filter badges by category
   const filteredBadges =
@@ -696,9 +728,9 @@ const Gamification: React.FC = () => {
 
   // Helper functions for better readability
   const getRankIcon = (rank: number) => {
-    if (rank === 1) return "👑";
-    if (rank === 2) return "🥈";
-    return "🥉";
+    if (rank === 1) return <Crown size={22} />;
+    if (rank === 2) return <Medal size={20} />;
+    return <Medal size={20} />;
   };
 
   const getCooldownText = (cooldown: number) => {
@@ -714,9 +746,14 @@ const Gamification: React.FC = () => {
   };
 
   const getDifficultyStars = (difficulty: "easy" | "medium" | "hard") => {
-    if (difficulty === "easy") return "⭐";
-    if (difficulty === "medium") return "⭐⭐";
-    return "⭐⭐⭐";
+    const count = difficulty === "easy" ? 1 : difficulty === "medium" ? 2 : 3;
+    return (
+      <span className="difficulty-stars" aria-label={getDifficultyText(difficulty)}>
+        {Array.from({ length: count }).map((_, idx) => (
+          <Star key={idx} size={13} fill="currentColor" />
+        ))}
+      </span>
+    );
   };
 
   const canAccessPremium = (requiredPlan: "basic" | "premium" | "pro") => {
@@ -728,51 +765,64 @@ const Gamification: React.FC = () => {
   const renderLeaderboard = () => (
     <div className="leaderboard-content">
       <div className="leaderboard-header">
-        <h2>🏆 Bảng Xếp Hạng</h2>
+        <span className="arcade-section-eyebrow">
+          <Trophy size={13} />
+          <span>HALL OF FAME</span>
+        </span>
+        <h2 className="arcade-heading-with-icon">
+          <Trophy size={24} className="heading-icon heading-icon--amber" />
+          <span>Bảng Xếp Hạng</span>
+        </h2>
         <p>Cạnh tranh lành mạnh và thể hiện tiến bộ học tập</p>
       </div>
 
-      {/* Period Filters */}
+      {/* Period & Category Control Console */}
       <div className="leaderboard-filters">
-        <div className="period-filters">
-          {[
-            { key: "week", label: "Tuần này" },
-            { key: "month", label: "Tháng này" },
-            { key: "all", label: "Tất cả" },
-          ].map((period) => (
-            <button
-              key={period.key}
-              className={`filter-btn ${leaderboardPeriod === period.key ? "active" : ""}`}
-              onClick={() =>
-                setLeaderboardPeriod(period.key as "week" | "month" | "all")
-              }
-            >
-              {period.label}
-            </button>
-          ))}
+        <div className="filter-group">
+          <span className="filter-group-label">Chu kỳ</span>
+          <div className="period-filters">
+            {[
+              { key: "week", label: "Tuần này" },
+              { key: "month", label: "Tháng này" },
+              { key: "all", label: "Tất cả" },
+            ].map((period) => (
+              <button
+                key={period.key}
+                className={`filter-btn ${leaderboardPeriod === period.key ? "active" : ""}`}
+                onClick={() =>
+                  setLeaderboardPeriod(period.key as "week" | "month" | "all")
+                }
+              >
+                {period.label}
+              </button>
+            ))}
+          </div>
         </div>
 
-        <div className="type-filters">
-          {[
-            { key: "coins", label: "Xu kiếm được", icon: Coins },
-            { key: "learning", label: "Tiến độ học tập", icon: BookOpen },
-            { key: "streak", label: "Chuỗi học lâu nhất", icon: Flame },
-            { key: "community", label: "Đóng góp cộng đồng", icon: Users },
-            { key: "skins", label: "Bộ sưu tập", icon: ShoppingBag },
-          ].map((type) => (
-            <button
-              key={type.key}
-              className={`type-btn ${leaderboardType === type.key ? "active" : ""}`}
-              onClick={() =>
-                setLeaderboardType(
-                  type.key as "learning" | "community" | "coins" | "streak",
-                )
-              }
-            >
-              <type.icon className="type-icon" />
-              {type.label}
-            </button>
-          ))}
+        <div className="filter-group">
+          <span className="filter-group-label">Tiêu chí xếp hạng</span>
+          <div className="type-filters">
+            {[
+              { key: "coins", label: "Xu kiếm được", icon: Coins },
+              { key: "learning", label: "Tiến độ học tập", icon: BookOpen },
+              { key: "streak", label: "Chuỗi học lâu nhất", icon: Flame },
+              { key: "community", label: "Đóng góp cộng đồng", icon: Users },
+              { key: "skins", label: "Bộ sưu tập", icon: ShoppingBag },
+            ].map((type) => (
+              <button
+                key={type.key}
+                className={`type-btn ${leaderboardType === type.key ? "active" : ""}`}
+                onClick={() =>
+                  setLeaderboardType(
+                    type.key as "learning" | "community" | "coins" | "streak",
+                  )
+                }
+              >
+                <type.icon className="type-icon" />
+                <span>{type.label}</span>
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -784,6 +834,7 @@ const Gamification: React.FC = () => {
               <span className="rank-number">#{currentUserRank}</span>
             </div>
             <div className="user-details">
+              <span className="position-eyebrow">THỨ HẠNG HIỆN TẠI</span>
               <h3>Vị trí của bạn</h3>
               <p>
                 {coinsToNextRank > 0
@@ -792,21 +843,31 @@ const Gamification: React.FC = () => {
               </p>
             </div>
           </div>
-          <div className="progress-bar">
-            <div
-              className="progress-fill"
-              style={{
-                width:
-                  coinsToNextRank > 0
-                    ? `${Math.max(0, 100 - (coinsToNextRank / (currentUser.coins + coinsToNextRank)) * 100)}%`
-                    : "100%",
-              }}
-            />
+          <div className="position-progress">
+            <div className="position-progress-meta">
+              <span>TIẾN ĐỘ THĂNG HẠNG</span>
+              <span>
+                {coinsToNextRank > 0
+                  ? `${Math.round(Math.max(0, 100 - (coinsToNextRank / (currentUser.coins + coinsToNextRank)) * 100))}%`
+                  : "MAX"}
+              </span>
+            </div>
+            <div className="progress-bar">
+              <div
+                className="progress-fill"
+                style={{
+                  width:
+                    coinsToNextRank > 0
+                      ? `${Math.max(0, 100 - (coinsToNextRank / (currentUser.coins + coinsToNextRank)) * 100)}%`
+                      : "100%",
+                }}
+              />
+            </div>
           </div>
         </div>
       )}
 
-      {/* Leaderboard List */}
+      {/* Leaderboard Hall of Fame + CRT Scoreboard */}
       <div className="leaderboard-list">
         {loading ? (
           <div className="empty-state">
@@ -832,74 +893,194 @@ const Gamification: React.FC = () => {
             </small>
           </div>
         ) : (
-          leaderboardData.map((user) => (
-            <div
-              key={user.id}
-              className={`leaderboard-item ${user.id === "current" ? "current-user" : ""}`}
-            >
-              <div className="rank-section">
-                {user.rank <= 3 ? (
-                  <div className={`crown crown-${user.rank}`}>
-                    {getRankIcon(user.rank)}
-                  </div>
-                ) : (
-                  <span className="rank-number">#{user.rank}</span>
-                )}
-              </div>
-
-              <div className="user-info">
-                <img
-                  src={user.avatar}
-                  alt={user.name}
-                  className="user-avatar"
-                />
-                <div className="user-details">
-                  <h4 className="user-name" style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                    <span>{user.name}</span>
-                    <LevelTag
-                      level={calculateCanonicalLevel(user.xp)}
-                      size="xs"
-                      animateOnGain={false}
-                    />
-                  </h4>
-                  <div className="user-stats">
-                    <span className="stat coin">
-                      <Coins />
-                      <span style={{ color: "#ffff00" }}>
-                        {user.coins.toLocaleString()}
+          <>
+            {/* Top 3 Arcade Podium Stage (always visible on every page) */}
+            <div className="arcade-podium">
+              {
+                leaderboardTopThree.map((user) => (
+                  <div
+                    key={`podium-${user.id}`}
+                    className={`podium-card podium-rank-${user.rank} ${user.id === "current" ? "current-user" : ""}`}
+                  >
+                    <div className="podium-rank-pill">
+                      <span className={`crown crown-${user.rank}`}>
+                        {getRankIcon(user.rank)}
                       </span>
-                    </span>
-                    <span className="stat medal">
-                      <Medal />
-                      <span style={{ color: "#ff8800" }}>{user.badges}</span>
-                    </span>
-                    <span className="stat flame">
-                      <Flame />
-                      <span style={{ color: "#ff0088" }}>{user.streak}</span>
-                    </span>
+                      <span>#{user.rank}</span>
+                    </div>
+                    <div className="podium-avatar-wrap">
+                      <img
+                        src={user.avatar}
+                        alt={user.name}
+                        className="podium-avatar"
+                      />
+                    </div>
+                    <h4 className="podium-name">
+                      <span>{user.name}</span>
+                      <LevelTag
+                        level={calculateCanonicalLevel(user.xp)}
+                        size="xs"
+                        animateOnGain={false}
+                      />
+                    </h4>
+                    <div className="podium-primary-score">
+                      {leaderboardType === "coins" &&
+                        `${user.coins.toLocaleString()} xu`}
+                      {leaderboardType === "learning" &&
+                        `${user.xp.toLocaleString()} XP`}
+                      {leaderboardType === "streak" && `${user.streak} ngày`}
+                      {leaderboardType === "community" &&
+                        `${user.contributions} đóng góp`}
+                      {leaderboardType === "skins" && `${user.skins} trang phục`}
+                    </div>
+                    <div className="podium-mini-stats">
+                      <span className="stat coin">
+                        <Coins />
+                        <span>{user.coins.toLocaleString()}</span>
+                      </span>
+                      <span className="stat medal">
+                        <Medal />
+                        <span>{user.badges}</span>
+                      </span>
+                      <span className="stat flame">
+                        <Flame />
+                        <span>{user.streak}</span>
+                      </span>
+                    </div>
                   </div>
-                </div>
-              </div>
+                ))
+              }
+            </div>
 
-              <div className="user-score">
-                <span className="score-value">
-                  {leaderboardType === "coins" &&
-                    `${user.coins.toLocaleString()} xu`}
-                  {leaderboardType === "learning" &&
-                    `${user.xp.toLocaleString()} XP`}
-                  {leaderboardType === "streak" && `${user.streak} ngày`}
-                  {leaderboardType === "community" &&
-                    `${user.contributions} đóng góp`}
-                  {leaderboardType === "skins" && `${user.skins} trang phục`}
-                </span>
-                {user.rank <= 3 && (
-                  <span className="trending-up">
-                    <TrendingUp className="trending-icon" />
-                  </span>
+            {/* Retro CRT High-Score Table for Ranks #4+ (7 per page) */}
+            {leaderboardRest.length > 0 && (
+              <div className="arcade-scoreboard">
+                <div className="arcade-scoreboard-head">
+                  <span>HẠNG</span>
+                  <span>NGƯỜI CHƠI</span>
+                  <span className="scoreboard-col-score">THÀNH TÍCH</span>
+                </div>
+                {
+                  paginatedLeaderboardRest.map((user) => (
+                    <div
+                      key={user.id}
+                      className={`leaderboard-item ${user.id === "current" ? "current-user" : ""}`}
+                    >
+                      <div className="rank-section">
+                        {user.rank <= 3 ? (
+                          <div className={`crown crown-${user.rank}`}>
+                            {getRankIcon(user.rank)}
+                          </div>
+                        ) : (
+                          <span className="rank-number">#{user.rank}</span>
+                        )}
+                      </div>
+
+                      <div className="user-info">
+                        <img
+                          src={user.avatar}
+                          alt={user.name}
+                          className="user-avatar"
+                        />
+                        <div className="user-details">
+                          <h4 className="user-name" style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                            <span>{user.name}</span>
+                            <LevelTag
+                              level={calculateCanonicalLevel(user.xp)}
+                              size="xs"
+                              animateOnGain={false}
+                            />
+                          </h4>
+                          <div className="user-stats">
+                            <span className="stat coin">
+                              <Coins />
+                              <span>
+                                {user.coins.toLocaleString()}
+                              </span>
+                            </span>
+                            <span className="stat medal">
+                              <Medal />
+                              <span>{user.badges}</span>
+                            </span>
+                            <span className="stat flame">
+                              <Flame />
+                              <span>{user.streak}</span>
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="user-score">
+                        <span className="score-value">
+                          {leaderboardType === "coins" &&
+                            `${user.coins.toLocaleString()} xu`}
+                          {leaderboardType === "learning" &&
+                            `${user.xp.toLocaleString()} XP`}
+                          {leaderboardType === "streak" && `${user.streak} ngày`}
+                          {leaderboardType === "community" &&
+                            `${user.contributions} đóng góp`}
+                          {leaderboardType === "skins" && `${user.skins} trang phục`}
+                        </span>
+                        {user.rank <= 3 && (
+                          <span className="trending-up">
+                            <TrendingUp className="trending-icon" />
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  ))
+                }
+
+                {/* Pagination Bar */}
+                {totalLeaderboardPages > 1 && (
+                  <div className="arcade-pagination">
+                    <span className="arcade-pagination-info">
+                      TRANG <strong>{safeLeaderboardPage}</strong> / {totalLeaderboardPages} • TOP 3 + 7 NGƯỜI/TRANG
+                    </span>
+                    <div className="arcade-pagination-controls">
+                      <button
+                        type="button"
+                        className="arcade-page-btn"
+                        disabled={safeLeaderboardPage <= 1}
+                        onClick={() =>
+                          setLeaderboardPage((prev) => Math.max(1, prev - 1))
+                        }
+                        aria-label="Trang trước"
+                      >
+                        <ChevronLeft size={15} />
+                      </button>
+                      {Array.from(
+                        { length: totalLeaderboardPages },
+                        (_, index) => index + 1,
+                      ).map((pageNum) => (
+                        <button
+                          key={pageNum}
+                          type="button"
+                          className={`arcade-page-btn ${safeLeaderboardPage === pageNum ? "active" : ""}`}
+                          onClick={() => setLeaderboardPage(pageNum)}
+                        >
+                          {pageNum}
+                        </button>
+                      ))}
+                      <button
+                        type="button"
+                        className="arcade-page-btn"
+                        disabled={safeLeaderboardPage >= totalLeaderboardPages}
+                        onClick={() =>
+                          setLeaderboardPage((prev) =>
+                            Math.min(totalLeaderboardPages, prev + 1),
+                          )
+                        }
+                        aria-label="Trang sau"
+                      >
+                        <ChevronRight size={15} />
+                      </button>
+                    </div>
+                  </div>
                 )}
               </div>
-            </div>
-          ))
+            )}
+          </>
         )}
       </div>
     </div>
@@ -908,7 +1089,14 @@ const Gamification: React.FC = () => {
   const renderBadges = () => (
     <div className="badges-content">
       <div className="badges-header">
-        <h2>🏅 Huy Hiệu & Thành Tựu</h2>
+        <span className="arcade-section-eyebrow">
+          <Award size={13} />
+          <span>BADGE COLLECTION</span>
+        </span>
+        <h2 className="arcade-heading-with-icon">
+          <Award size={24} className="heading-icon heading-icon--green" />
+          <span>Huy Hiệu & Thành Tựu</span>
+        </h2>
         <p>Thu thập huy hiệu để thể hiện thành tựu và kiếm xu thưởng</p>
       </div>
 
@@ -951,6 +1139,19 @@ const Gamification: React.FC = () => {
               key={badge.id}
               className={`badge-card ${badge.unlocked ? "unlocked" : "locked"} rarity-${badge.rarity}`}
             >
+              <div className="badge-card-top">
+                <div className={`rarity-indicator rarity-${badge.rarity}`}>
+                  <CircleDot size={11} />
+                  <span className="rarity-label">{badge.rarity}</span>
+                </div>
+
+                {badge.unlocked && (
+                  <div className="unlock-indicator" title="Đã mở khóa">
+                    <CheckCircle className="unlock-icon" />
+                  </div>
+                )}
+              </div>
+
               <div className="badge-header">
                 <div className="badge-icon" data-category={badge.category}>
                   {badge.imageUrl ? (
@@ -958,22 +1159,11 @@ const Gamification: React.FC = () => {
                       src={badge.imageUrl}
                       alt={badge.title}
                       className="badge-image"
-                      style={{
-                        width: "48px",
-                        height: "48px",
-                        objectFit: "contain",
-                        borderRadius: "8px",
-                      }}
                     />
                   ) : (
                     badge.icon
                   )}
                 </div>
-                {badge.unlocked && (
-                  <div className="unlock-indicator">
-                    <CheckCircle className="unlock-icon" />
-                  </div>
-                )}
               </div>
 
               <div className="badge-content">
@@ -982,8 +1172,8 @@ const Gamification: React.FC = () => {
                 <p className="badge-criteria">{badge.criteria}</p>
 
                 {!badge.unlocked && badge.progress !== undefined && (
-                  <div className="badge-progress">
-                    <div className="progress-bar">
+                  <div className="badge-progress-wrap">
+                    <div className="badge-progress">
                       <div
                         className="progress-fill"
                         style={{
@@ -1002,13 +1192,6 @@ const Gamification: React.FC = () => {
                   <span>+{badge.reward} xu</span>
                 </div>
               </div>
-
-              <div className={`rarity-indicator rarity-${badge.rarity}`}>
-                {badge.rarity === "common" && "⚪"}
-                {badge.rarity === "rare" && "🟢"}
-                {badge.rarity === "epic" && "🟣"}
-                {badge.rarity === "legendary" && "🟡"}
-              </div>
             </div>
           ))
         )}
@@ -1023,8 +1206,10 @@ const Gamification: React.FC = () => {
         <div className="minigames-auth-required">
           <div className="minigames-auth-card">
             <div className="minigames-auth-icon">
-              <Trophy size={64} />
-              <div className="minigames-auth-lock">🔒</div>
+              <Gamepad2 size={58} />
+              <div className="minigames-auth-lock">
+                <Lock size={18} />
+              </div>
             </div>
             <h2 className="minigames-auth-title">
               Đăng nhập để chơi Mini Games
@@ -1052,7 +1237,7 @@ const Gamification: React.FC = () => {
               onClick={() => setShowLoginModal(true)}
             >
               <span>Đăng nhập ngay</span>
-              <span className="minigames-auth-arrow">→</span>
+              <ArrowRight size={17} className="minigames-auth-arrow" />
             </button>
             <button
               className="minigames-auth-register-btn"
@@ -1069,28 +1254,15 @@ const Gamification: React.FC = () => {
     return (
       <div className="mini-games-section">
         <div className="mini-games-header">
-          <h2>🎮 Mini Games</h2>
+          <span className="arcade-section-eyebrow">
+            <Gamepad2 size={13} />
+            <span>ARCADE FLOOR</span>
+          </span>
+          <h2 className="arcade-heading-with-icon">
+            <Gamepad2 size={24} className="heading-icon heading-icon--cyan" />
+            <span>Mini Games</span>
+          </h2>
           <p>Chơi game vui vẻ để kiếm xu và duy trì động lực học tập</p>
-
-          {/* Premium Status Banner */}
-          {/* <div className="premium-status-banner">
-          <div className="current-plan">
-            <span className={`plan-badge ${userPremium}`}>
-              {userPremium === 'free' && '🆓 Miễn phí'}
-              {userPremium === 'basic' && '⭐ Basic'}
-              {userPremium === 'premium' && '💎 Premium'}
-              {userPremium === 'pro' && '👑 Pro'}
-            </span>
-            {userPremium === 'free' && (
-              <button 
-                className="upgrade-btn"
-                onClick={() => navigate('/premium')}
-              >
-                🚀 Nâng cấp Premium
-              </button>
-            )}
-          </div>
-        </div> */}
 
           {/* Game Mode Toggle */}
           <div className="game-mode-toggle">
@@ -1098,13 +1270,15 @@ const Gamification: React.FC = () => {
               className={`mode-btn ${selectedGameMode === "free" ? "active" : ""}`}
               onClick={() => setSelectedGameMode("free")}
             >
-              🆓 Miễn phí
+              <Gamepad2 size={16} />
+              <span>Miễn phí</span>
             </button>
             <button
               className={`mode-btn ${selectedGameMode === "premium" ? "active" : ""}`}
               onClick={() => setSelectedGameMode("premium")}
             >
-              💎 Premium
+              <Gem size={16} />
+              <span>Premium</span>
             </button>
           </div>
         </div>
@@ -1135,18 +1309,23 @@ const Gamification: React.FC = () => {
                   key={`${game.id}-${selectedGameMode}`}
                   className={`game-card ${game.type}-game ${!game.available ? "unavailable" : ""} ${isPremiumMode ? "premium-mode" : ""} ${isLocked ? "locked" : ""}`}
                 >
-                  {/* Game Status & Premium Badge */}
+                  {/* Arcade Machine Top Marquee Hood */}
+                  <div className="game-marquee-cap">
+                    <span className="game-marquee-lights" aria-hidden="true" />
+                    <span className="game-marquee-code">CABINET // {game.type.toUpperCase()}</span>
+                  </div>
+
+                  {/* Game Status & Difficulty Marquee Row */}
                   <div className="game-status-row">
                     <div
                       className={`game-status ${game.available ? "available" : "unavailable"}`}
                     >
-                      {game.available ? "Có sẵn" : "Không có sẵn"}
+                      <span className="status-led" aria-hidden="true" />
+                      <span>{game.available ? "Sẵn sàng" : "Bảo trì"}</span>
                     </div>
-                    {/* {isPremiumMode && (
-                  <div className={`premium-badge ${isLocked ? 'locked' : 'unlocked'}`}>
-                    {isLocked ? '🔒 Cần Premium' : '💎 Premium'}
-                  </div>
-                )} */}
+                    <div className="game-difficulty">
+                      {getDifficultyText(game.difficulty)}
+                    </div>
                   </div>
 
                   {/* Game Header */}
@@ -1163,9 +1342,6 @@ const Gamification: React.FC = () => {
                           ? game.premium.description
                           : game.description}
                       </p>
-                    </div>
-                    <div className="game-difficulty">
-                      {getDifficultyText(game.difficulty)}
                     </div>
                   </div>
 
@@ -1214,13 +1390,15 @@ const Gamification: React.FC = () => {
                     {isLocked ? (
                       <>
                         <button className="game-btn locked" disabled>
-                          🔒 Cần {game.premium?.requiredPlan}
+                          <Lock size={14} />
+                          <span>Cần {game.premium?.requiredPlan}</span>
                         </button>
                         <button
                           className="game-btn upgrade"
                           onClick={() => navigate("/premium")}
                         >
-                          🚀 Nâng cấp ngay
+                          <Rocket size={14} />
+                          <span>Nâng cấp ngay</span>
                         </button>
                       </>
                     ) : (
@@ -1237,13 +1415,19 @@ const Gamification: React.FC = () => {
                           }}
                           disabled={!game.available}
                         >
-                          {game.available ? "Chơi ngay" : "Chờ làm mới"}
+                          <Zap size={14} />
+                          <span>{game.available ? "Chơi ngay" : "Chờ làm mới"}</span>
                         </button>
                         <button className="game-btn secondary">
-                          Xem quy tắc
+                          <span>Xem quy tắc</span>
                         </button>
                       </>
                     )}
+                  </div>
+
+                  {/* Arcade Machine Base Kickplate */}
+                  <div className="game-cabinet-base" aria-hidden="true">
+                    <span className="coin-slot">INSERT COIN</span>
                   </div>
                 </div>
               );
@@ -1270,17 +1454,25 @@ const Gamification: React.FC = () => {
   };
 
   const renderAchievements = () => (
-    <div className="achievements-section">
+    <div className="achievements-section retro-ach-vault">
       <div className="achievements-header">
-        <h2>🎯 Tổng Quan Thành Tựu</h2>
-        <p>Theo dõi tiến độ tổng thể và mục tiêu cá nhân</p>
+        <span className="arcade-section-eyebrow">
+          <Save size={13} />
+          <span>PLAYER RECORD</span>
+        </span>
+        <h2 className="arcade-heading-with-icon">
+          <Target size={24} className="heading-icon heading-icon--amber" />
+          <span>Tổng Quan Thành Tựu</span>
+        </h2>
+        <p>Hồ sơ lưu trữ thành tích cổ điển và nhật ký mở khóa danh hiệu</p>
       </div>
 
-      {/* Stats Cards */}
+      {/* Retro Cartridge Memory-Card Stat Slots */}
       <div className="achievements-summary">
         <div className="summary-card" data-type="completed">
-          <div className="summary-icon">
-            <Trophy />
+          <span className="slot-code">SLOT 01</span>
+          <div className="gami-summary-icon">
+            <Trophy size={22} />
           </div>
           <div className="summary-value">
             {badges.filter((b) => b.unlocked).length}
@@ -1289,8 +1481,9 @@ const Gamification: React.FC = () => {
         </div>
 
         <div className="summary-card" data-type="points">
-          <div className="summary-icon">
-            <Coins />
+          <span className="slot-code">SLOT 02</span>
+          <div className="gami-summary-icon">
+            <Coins size={22} />
           </div>
           <div className="summary-value">
             {userWallet?.coinBalance.toLocaleString() ??
@@ -1301,8 +1494,9 @@ const Gamification: React.FC = () => {
         </div>
 
         <div className="summary-card" data-type="total">
-          <div className="summary-icon">
-            <Flame />
+          <span className="slot-code">SLOT 03</span>
+          <div className="gami-summary-icon">
+            <Flame size={22} />
           </div>
           <div className="summary-value">
             {userWallet?.currentStreak ?? currentUser?.streak ?? 0}
@@ -1311,112 +1505,138 @@ const Gamification: React.FC = () => {
         </div>
 
         <div className="summary-card" data-type="rare">
-          <div className="summary-icon">
-            <Crown />
+          <span className="slot-code">SLOT 04</span>
+          <div className="gami-summary-icon">
+            <Crown size={22} />
           </div>
           <div className="summary-value">#{currentUserRank}</div>
           <div className="summary-label">Xếp hạng hiện tại</div>
         </div>
       </div>
 
-      {/* Activity Stats - Detailed */}
-      <div className="activity-stats-section">
-        <h3>📊 Thống Kê Hoạt Động Chi Tiết</h3>
-        <div className="activity-stats-grid">
-          {/* Longest Streak */}
-          <div className="activity-stat-card" data-type="streak">
-            <div className="activity-stat-icon">🔥</div>
-            <div className="activity-stat-content">
-              <span className="activity-stat-value">
-                {userWallet?.longestStreak ?? 0} ngày
-              </span>
-              <span className="activity-stat-label">
-                Chuỗi học tập lâu nhất
-              </span>
+      {/* Classic 16-Bit Record Console & Unlock Log */}
+      <div className="achievements-lower-grid">
+        {/* Activity Stats - 16-bit Telemetry Screen */}
+        <div className="activity-stats-section">
+          <h3>
+            <BarChart3 size={17} />
+            <span>Nhật Ký Chỉ Số Hoạt Động</span>
+          </h3>
+          <div className="activity-stats-grid">
+            {/* Longest Streak */}
+            <div className="activity-stat-card" data-type="streak">
+              <div className="activity-stat-icon">
+                <Flame size={22} />
+              </div>
+              <div className="activity-stat-content">
+                <span className="activity-stat-value">
+                  {userWallet?.longestStreak ?? 0} ngày
+                </span>
+                <span className="activity-stat-label">
+                  Chuỗi học tập lâu nhất
+                </span>
+              </div>
             </div>
-          </div>
 
-          {/* Total Activity Time */}
-          <div className="activity-stat-card" data-type="time">
-            <div className="activity-stat-icon">⏱️</div>
-            <div className="activity-stat-content">
-              <span className="activity-stat-value">
-                {formatTotalActivityTime(userWallet?.totalActivityMinutes ?? 0)}
-              </span>
-              <span className="activity-stat-label">
-                Tổng thời gian hoạt động
-              </span>
+            {/* Total Activity Time */}
+            <div className="activity-stat-card" data-type="time">
+              <div className="activity-stat-icon">
+                <Clock size={22} />
+              </div>
+              <div className="activity-stat-content">
+                <span className="activity-stat-value">
+                  {formatTotalActivityTime(userWallet?.totalActivityMinutes ?? 0)}
+                </span>
+                <span className="activity-stat-label">
+                  Tổng thời gian hoạt động
+                </span>
+              </div>
             </div>
-          </div>
 
-          {/* Activity Days from Time */}
-          <div className="activity-stat-card" data-type="days">
-            <div className="activity-stat-icon">📅</div>
-            <div className="activity-stat-content">
-              <span className="activity-stat-value">
-                {calculateActivityDays(userWallet?.totalActivityMinutes ?? 0)}{" "}
-                ngày
-              </span>
-              <span className="activity-stat-label">
-                Quy đổi từ thời gian học
-              </span>
-              <span className="activity-stat-hint">
-                ({userWallet?.totalActivityMinutes ?? 0} phút ÷ 1440 = ngày)
-              </span>
+            {/* Activity Days from Time */}
+            <div className="activity-stat-card" data-type="days">
+              <div className="activity-stat-icon">
+                <Calendar size={22} />
+              </div>
+              <div className="activity-stat-content">
+                <span className="activity-stat-value">
+                  {calculateActivityDays(userWallet?.totalActivityMinutes ?? 0)}{" "}
+                  ngày
+                </span>
+                <span className="activity-stat-label">
+                  Quy đổi từ thời gian học
+                </span>
+                <span className="activity-stat-hint">
+                  ({userWallet?.totalActivityMinutes ?? 0} phút ÷ 1440 = ngày)
+                </span>
+              </div>
             </div>
-          </div>
 
-          {/* Total XP */}
-          <div className="activity-stat-card" data-type="xp">
-            <div className="activity-stat-icon">⭐</div>
-            <div className="activity-stat-content">
-              <span className="activity-stat-value">
-                {(userWallet?.totalXp ?? 0).toLocaleString()} XP
-              </span>
-              <span className="activity-stat-label">Tổng kinh nghiệm</span>
+            {/* Total XP */}
+            <div className="activity-stat-card" data-type="xp">
+              <div className="activity-stat-icon">
+                <Star size={22} />
+              </div>
+              <div className="activity-stat-content">
+                <span className="activity-stat-value">
+                  {(userWallet?.totalXp ?? 0).toLocaleString()} XP
+                </span>
+                <span className="activity-stat-label">Tổng kinh nghiệm</span>
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
-      {/* Recent Achievements */}
-      <div className="recent-achievements">
-        <h3>Thành Tựu Gần Đây</h3>
-        <div className="recent-list">
-          {badges
-            .filter((b) => b.unlocked)
-            .slice(0, 3)
-            .map((badge) => (
-              <div key={badge.id} className="recent-item">
-                <div
-                  className="achievement-icon-wrapper"
-                  data-type={badge.category}
-                >
-                  {badge.imageUrl ? (
-                    <img
-                      src={badge.imageUrl}
-                      alt={badge.title}
-                      className="achievement-badge-image"
-                      style={{
-                        width: "32px",
-                        height: "32px",
-                        objectFit: "contain",
-                        borderRadius: "6px",
-                      }}
-                    />
-                  ) : (
-                    badge.icon
-                  )}
+        {/* Classic Game "ACHIEVEMENT UNLOCKED" Log */}
+        <div className="recent-achievements">
+          <h3>
+            <Medal size={17} />
+            <span>Thành Tựu Đã Mở Khóa</span>
+          </h3>
+          <div className="recent-list">
+            {badges.filter((b) => b.unlocked).length === 0 ? (
+              <div className="retro-ach-empty">
+                <Trophy size={28} />
+                <div>
+                  <strong>CHƯA CÓ BẢNG GHI MỞ KHÓA</strong>
+                  <p>Hoàn thành nhiệm vụ hoặc mini games để ghi nhận danh hiệu vào bộ nhớ!</p>
                 </div>
-                <div className="achievement-content">
-                  <h4>{badge.title}</h4>
-                  <p>
-                    +{badge.reward} xu • {badge.description}
-                  </p>
-                </div>
-                <div className="achievement-time">Hôm nay</div>
               </div>
-            ))}
+            ) : (
+              badges
+                .filter((b) => b.unlocked)
+                .slice(0, 3)
+                .map((badge) => (
+                  <div key={badge.id} className="recent-item">
+                    <div
+                      className="achievement-icon-wrapper"
+                      data-type={badge.category}
+                    >
+                      {badge.imageUrl ? (
+                        <img
+                          src={badge.imageUrl}
+                          alt={badge.title}
+                          className="achievement-badge-image"
+                        />
+                      ) : (
+                        badge.icon
+                      )}
+                    </div>
+                    <div className="achievement-content">
+                      <span className="achievement-unlock-tag">ACHIEVEMENT UNLOCKED</span>
+                      <h4>{badge.title}</h4>
+                      <p>{badge.description}</p>
+                    </div>
+                    <div className="achievement-meta-col">
+                      <span className="achievement-reward-pill">
+                        <Coins size={12} />+{badge.reward} xu
+                      </span>
+                      <span className="achievement-time">UNLOCKED</span>
+                    </div>
+                  </div>
+                ))
+            )}
+          </div>
         </div>
       </div>
     </div>
@@ -1444,37 +1664,72 @@ const Gamification: React.FC = () => {
         {/* Error State */}
         {error && !loading && (
           <div className="gami-error">
-            <span>⚠️ {error}</span>
+            <AlertTriangle size={18} />
+            <span>{error}</span>
           </div>
         )}
 
         {/* Header */}
         <div className="gami-header">
+          <div className="gami-marquee-bar">
+            <div className="gami-marquee-left">
+              <span className="gami-led-dot" aria-hidden="true" />
+              <SquareArrowDown size={13} />
+              <span>PRESS START </span>
+            </div>
+            <div className="gami-marquee-chips">
+              <span className="gami-marquee-chip gami-marquee-chip--rush">
+                <Zap size={12} />
+                <span>BIT RUSH ACTIVE</span>
+              </span>
+              <span className="gami-marquee-chip gami-marquee-chip--coin">
+                <Coins size={12} />
+                <span>XU THƯỞNG x1</span>
+              </span>
+              <span className="gami-marquee-chip">
+                <Sparkles size={12} />
+                <span>INSERT COIN</span>
+              </span>
+            </div>
+          </div>
+
           <div className="gami-header-content">
             <div className="gami-title-section">
-              <h1>🎮 Trung Tâm Trò Chơi</h1>
-              <p>
-                Học tập thông qua trò chơi, cạnh tranh lành mạnh và thu thập
-                thành tựu
-              </p>
+              <div className="gami-title-row">
+                <div className="gami-title-emblem" aria-hidden="true">
+                  <Gamepad2 size={32} />
+                </div>
+                <div>
+                  <h1 className="gami-title-text">Trung Tâm Trò Chơi</h1>
+                  <p className="gami-title-description">
+                    Học tập thông qua trò chơi, cạnh tranh lành mạnh và thu thập
+                    thành tựu
+                  </p>
+                </div>
+              </div>
             </div>
 
             <div className="gami-stats-row">
               {isEligibleLearner && progression && (
-                <div className="gami-stat-box" style={{ gap: 8 }}>
-                  <LevelTag
-                    level={progression.currentLevel}
-                    tier={progression.rankTier}
-                    size="sm"
-                  />
-                  <span style={{ color: "#22d3ee", fontSize: "0.82rem" }}>
+                <div className="gami-stat-box gami-stat-box--level">
+                  <div className="gami-stat-top">
+                    <LevelTag
+                      level={progression.currentLevel}
+                      tier={progression.rankTier}
+                      size="sm"
+                    />
+                  </div>
+                  <span className="gami-stat-value gami-stat-value--cyan">
                     {progression.totalXp.toLocaleString()} XP
                   </span>
                 </div>
               )}
-              <div className="gami-stat-box">
-                <Coins style={{ color: "#ffff00" }} />
-                <span style={{ color: "#ffff00" }}>
+              <div className="gami-stat-box gami-stat-box--coins">
+                <div className="gami-stat-top">
+                  <Coins style={{ color: "#facc15" }} />
+                  <span className="gami-stat-label">XU TÍCH LŨY</span>
+                </div>
+                <span className="gami-stat-value" style={{ color: "#facc15" }}>
                   {(
                     progression?.totalCoins ??
                     userWallet?.coinBalance ??
@@ -1484,13 +1739,21 @@ const Gamification: React.FC = () => {
                   xu
                 </span>
               </div>
-              <div className="gami-stat-box">
-                <Trophy style={{ color: "#ff8800" }} />
-                <span style={{ color: "#ff8800" }}>#{currentUserRank}</span>
+              <div className="gami-stat-box gami-stat-box--rank">
+                <div className="gami-stat-top">
+                  <Trophy style={{ color: "#fb923c" }} />
+                  <span className="gami-stat-label">XẾP HẠNG</span>
+                </div>
+                <span className="gami-stat-value" style={{ color: "#fb923c" }}>
+                  #{currentUserRank}
+                </span>
               </div>
-              <div className="gami-stat-box">
-                <Flame style={{ color: "#ff0088" }} />
-                <span style={{ color: "#ff0088" }}>
+              <div className="gami-stat-box gami-stat-box--streak">
+                <div className="gami-stat-top">
+                  <Flame style={{ color: "#f43f5e" }} />
+                  <span className="gami-stat-label">CHUỖI NGÀY</span>
+                </div>
+                <span className="gami-stat-value" style={{ color: "#f43f5e" }}>
                   {progression?.streakDays ??
                     userWallet?.currentStreak ??
                     currentUser?.streak ??
@@ -1517,11 +1780,11 @@ const Gamification: React.FC = () => {
               onClick={() =>
                 setActiveTab(
                   tab.key as
-                    | "missions"
-                    | "leaderboard"
-                    | "badges"
-                    | "games"
-                    | "achievements",
+                  | "missions"
+                  | "leaderboard"
+                  | "badges"
+                  | "games"
+                  | "achievements",
                 )
               }
             >

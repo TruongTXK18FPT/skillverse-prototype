@@ -1,6 +1,21 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { X, Play, Coins, Zap, Loader2, Trophy } from 'lucide-react';
+import {
+  X,
+  Play,
+  Coins,
+  Zap,
+  Loader2,
+  Trophy,
+  AlertTriangle,
+  Gamepad2,
+  Heart,
+  Keyboard,
+  Target,
+  Flame,
+  Swords,
+  Shield,
+} from 'lucide-react';
 import {
   GameSessionResponse,
   MiniGameDefinition,
@@ -498,21 +513,27 @@ const MeowlAdventure: React.FC<MeowlAdventureProps> = ({ onCoinsEarned, onClose 
 
         {/* API Error */}
         {apiError && (
-          <div className="meowladv-error">⚠️ {apiError}</div>
+          <div className="meowladv-error">
+            <AlertTriangle size={16} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 6 }} />
+            {apiError}
+          </div>
         )}
 
         {/* Game Start Screen */}
         {gameState.status === 'idle' && !gameResult && (
           <div className="meowladv-start-screen">
             <div className="meowladv-start-content">
-              <h4>🎮 Rhythm Adventure - 4 Finger Mode</h4>
+              <h4>
+                <Gamepad2 size={18} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 6 }} />
+                Rhythm Adventure - 4 Finger Mode
+              </h4>
               <ul className="meowladv-rules-list">
-                <li>❤️ Bạn có 3 mạng sống, cố gắng sinh tồn trong 60s</li>
-                <li>🎹 Sử dụng 4 ngón tay: D, F, J, K để đánh nốt nhạc</li>
-                <li>🔵 D = Slash Blue (+100), F = Parry Blue (+200)</li>
-                <li>🔴 J = Parry Red (+200), K = Slash Red (+100)</li>
-                <li>🎯 Mỗi 10 nốt nhạc hit = +1 mạng</li>
-                <li>💥 Để nốt nhạc vượt qua = mất 1 mạng</li>
+                <li><Heart size={14} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 6, color: '#f43f5e' }} />Bạn có 3 mạng sống, cố gắng sinh tồn trong 60s</li>
+                <li><Keyboard size={14} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 6, color: '#22d3ee' }} />Sử dụng 4 ngón tay: D, F, J, K để đánh nốt nhạc</li>
+                <li><Swords size={14} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 6, color: '#38bdf8' }} />D = Slash Blue (+100), F = Parry Blue (+200)</li>
+                <li><Shield size={14} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 6, color: '#f43f5e' }} />J = Parry Red (+200), K = Slash Red (+100)</li>
+                <li><Target size={14} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 6, color: '#10b981' }} />Mỗi 10 nốt nhạc hit = +1 mạng</li>
+                <li><Flame size={14} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 6, color: '#fb923c' }} />Để nốt nhạc vượt qua = mất 1 mạng</li>
               </ul>
               <button className="meowladv-start-btn" onClick={startGame} disabled={isLoadingApi}>
                 <Play className="meowladv-start-icon" />
@@ -529,8 +550,10 @@ const MeowlAdventure: React.FC<MeowlAdventureProps> = ({ onCoinsEarned, onClose 
             <div className="game-hud">
               <div className="hud-item">
                 <span className="hud-label">Mạng:</span>
-                <span className="hud-value lives-indicator">
-                  {'❤️'.repeat(gameState.lives)}
+                <span className="hud-value lives-indicator" style={{ display: 'inline-flex', gap: 4, alignItems: 'center' }}>
+                  {Array.from({ length: Math.max(0, gameState.lives) }).map((_, idx) => (
+                    <Heart key={idx} size={15} fill="#f43f5e" color="#f43f5e" />
+                  ))}
                 </span>
               </div>
               <div className="hud-item">
@@ -604,7 +627,7 @@ const MeowlAdventure: React.FC<MeowlAdventureProps> = ({ onCoinsEarned, onClose 
                     >
                       {/* Note icon based on type */}
                       <div className="note-icon">
-                        {isSlash ? '⚔️' : '🛡️'}
+                        {isSlash ? <Swords size={18} /> : <Shield size={18} />}
                       </div>
                     </div>
                   );
@@ -619,7 +642,7 @@ const MeowlAdventure: React.FC<MeowlAdventureProps> = ({ onCoinsEarned, onClose 
                   title="Press D"
                 >
                   <span className="qte-key">D</span>
-                  <span className="qte-action">⚔️ Blue</span>
+                  <span className="qte-action" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Swords size={13} /> Blue</span>
                   <span className="qte-score">+100</span>
                 </button>
                 <button
@@ -628,7 +651,7 @@ const MeowlAdventure: React.FC<MeowlAdventureProps> = ({ onCoinsEarned, onClose 
                   title="Press F"
                 >
                   <span className="qte-key">F</span>
-                  <span className="qte-action">🛡️ Blue</span>
+                  <span className="qte-action" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Shield size={13} /> Blue</span>
                   <span className="qte-score">+200</span>
                 </button>
                 <button
@@ -637,7 +660,7 @@ const MeowlAdventure: React.FC<MeowlAdventureProps> = ({ onCoinsEarned, onClose 
                   title="Press J"
                 >
                   <span className="qte-key">J</span>
-                  <span className="qte-action">🛡️ Red</span>
+                  <span className="qte-action" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Shield size={13} /> Red</span>
                   <span className="qte-score">+200</span>
                 </button>
                 <button
@@ -646,7 +669,7 @@ const MeowlAdventure: React.FC<MeowlAdventureProps> = ({ onCoinsEarned, onClose 
                   title="Press K"
                 >
                   <span className="qte-key">K</span>
-                  <span className="qte-action">⚔️ Red</span>
+                  <span className="qte-action" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Swords size={13} /> Red</span>
                   <span className="qte-score">+100</span>
                 </button>
               </div>

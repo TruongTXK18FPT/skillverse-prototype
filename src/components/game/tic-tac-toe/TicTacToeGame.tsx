@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, Trophy } from 'lucide-react';
+import { X, Trophy, Cat, RotateCcw } from 'lucide-react';
 import MeowlActor, { MeowlAction } from './MeowlActor';
 import './TicTacToeGame.css';
 
@@ -336,8 +336,8 @@ const TicTacToeGame: React.FC<TicTacToeGameProps> = ({ onClose, mode = 'modal', 
                     <div className={`ttt-status ${winner ? (winner === 'X' ? 'win' : 'lose') : ''}`}>
                         {winner
                             ? winner === 'X'
-                                ? '🎉 BẠN THẮNG!'
-                                : '😸 MEOWL THẮNG!'
+                                ? 'BẠN THẮNG!'
+                                : 'MEOWL THẮNG!'
                             : isUserTurn
                               ? 'LƯỢT CỦA BẠN (X)'
                               : 'MEOWL ĐANG NGHĨ...'}
@@ -347,13 +347,14 @@ const TicTacToeGame: React.FC<TicTacToeGameProps> = ({ onClose, mode = 'modal', 
                         <div className="ttt-result-overlay">
                             <div className="ttt-result-card">
                                 <div className="ttt-result-icon">
-                                    {winner === 'X' ? <Trophy size={48} /> : '😸'}
+                                    {winner === 'X' ? <Trophy size={48} /> : <Cat size={48} />}
                                 </div>
                                 <h3 className="ttt-result-title">
                                     {winner === 'X' ? 'Chiến thắng!' : 'Meowl thắng rồi!'}
                                 </h3>
                                 <button className="ttt-btn ttt-play-again-btn" onClick={resetGame}>
-                                    🔄 Chơi lại
+                                    <RotateCcw size={16} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 6 }} />
+                                    Chơi lại
                                 </button>
                             </div>
                         </div>

@@ -247,6 +247,19 @@
   color: var(--sv-q-text);
 }
 
+.sv-q-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sv-q-main {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
 .sv-q-hud-strip {
   display: flex;
   flex-wrap: wrap;
