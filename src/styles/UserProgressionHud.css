@@ -643,7 +643,7 @@
 .sv-q-drawer-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 1280;
+  z-index: 100100;
   background: rgba(4, 8, 18, 0.72);
   backdrop-filter: blur(4px);
   display: flex;
@@ -708,7 +708,17 @@
 .sv-q-drawer__body {
   flex: 1;
   overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
   padding: 16px 18px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.sv-q-drawer__body::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 .sv-q-drawer__footer {
@@ -745,7 +755,7 @@
 .sv-lvl-modal-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 1400;
+  z-index: 100200;
   background: rgba(3, 7, 16, 0.8);
   backdrop-filter: blur(5px);
   display: flex;

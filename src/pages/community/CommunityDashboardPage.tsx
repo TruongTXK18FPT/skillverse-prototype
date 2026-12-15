@@ -13,7 +13,8 @@ import { decodeHtml } from '../../utils/htmlDecoder';
 import { getStoredUserRaw } from '../../utils/authStorage';
 import { confirmAction } from '../../context/ConfirmDialogContext';
 import { showAppError, showAppWarning } from '../../context/ToastContext';
-import { stripHtmlSafe } from '../../utils/sanitizeHtml';
+import { stripHtmlSafe, sanitizeHtml } from '../../utils/sanitizeHtml';
+import PostMediaGallery, { extractPostMedia } from '../../components/community-hud/PostMediaGallery';
 
 import {
   ResponsiveContainer,
@@ -26,6 +27,9 @@ import {
   Legend
 } from 'recharts';
 import '../../components/community-hud/community-styles.css';
+import '../../components/community-hud/broadcast-form-styles.css';
+import './PostDetailPage.css';
+import './CommunityDashboardPage.css';
 
 const CommunityDashboardPage: React.FC = () => {
   const [posts, setPosts] = useState<PostSummary[]>([]);
@@ -51,15 +55,6 @@ const CommunityDashboardPage: React.FC = () => {
   const [uploadProgress, setUploadProgress] = useState(0);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const thumbnailInputRef = useRef<HTMLInputElement>(null);
-
-  const channels = [
-    { id: 'discussion', name: 'Thảo luận' },
-    { id: 'tutorial', name: 'Hướng dẫn' },
-    { id: 'tips', name: 'Mẹo hay' },
-    { id: 'news', name: 'Tin tức' },
-    { id: 'career', name: 'Tuyển dụng' },
-    { id: 'showcase', name: 'Trưng bày' },
-  ];
 
   // Comment State
   const [comments, setComments] = useState<CommentResponse[]>([]);
@@ -401,19 +396,15 @@ const CommunityDashboardPage: React.FC = () => {
         <CommsHeader title="Trung Tâm Cộng Đồng" subtitle="Quản lý & Giám sát Cộng đồng" />
 
         {/* Stats Overview */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1.5rem', marginBottom: '2rem' }}>
+        <div className="cd-stats-grid">
           {communityStats.map((stat, idx) => (
-            <div key={idx} className="telemetry-widget" style={{ display: 'flex', alignItems: 'center', gap: '1rem', padding: '1.5rem' }}>
-              <div style={{ 
-                width: 48, height: 48, borderRadius: 12, 
-                background: 'rgba(6, 182, 212, 0.1)', color: 'var(--signal-cyan)',
-                display: 'flex', alignItems: 'center', justifyContent: 'center'
-              }}>
-                {stat.icon ? <stat.icon size={24} /> : <Activity size={24} />}
+            <div key={idx} className="cd-stat-card">
+              <div className="cd-stat-icon">
+                {stat.icon ? <stat.icon size={22} /> : <Activity size={22} />}
               </div>
               <div>
-                <div style={{ fontSize: '0.9rem', opacity: 0.7, marginBottom: '0.25rem' }}>{stat.label}</div>
-                <div style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--text-primary)' }}>{stat.value.toLocaleString()}</div>
+                <div className="cd-stat-label">{stat.label}</div>
+                <div className="cd-stat-value">{stat.value.toLocaleString()}</div>
               </div>
             </div>
           ))}
@@ -464,88 +455,83 @@ const CommunityDashboardPage: React.FC = () => {
                   <MessageSquare className="telemetry-icon" size={18} />
                   <h3 className="telemetry-widget-title">Quản Lý Bài Viết</h3>
                 </div>
-                <div style={{ display: 'flex', gap: '0.5rem', flex: 1, maxWidth: '400px' }}>
-                  <div style={{ position: 'relative', flex: 1 }}>
-                    <Search size={16} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', opacity: 0.5 }} />
-                    <input 
-                      placeholder="Tìm kiếm bài viết..." 
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                      style={{ 
-                        width: '100%', padding: '0.5rem 0.5rem 0.5rem 2.25rem', 
-                        background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border-default)',
-                        borderRadius: 6, color: 'var(--text-primary)'
-                      }}
-                    />
-                  </div>
+                <div className="cd-search-box">
+                  <Search size={16} className="cd-search-icon" />
+                  <input 
+                    placeholder="Tìm kiếm bài viết..." 
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="cd-search-input"
+                  />
                 </div>
               </div>
 
-              {/* Tag Filters */}
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '1rem', padding: '0 0.5rem', alignItems: 'center' }}>
-                {/* Tabs */}
-                <div style={{ display: 'flex', gap: '0.5rem', marginRight: '1rem', borderRight: '1px solid var(--border-default)', paddingRight: '1rem' }}>
+              {/* Tabs, Status & Tag Filters */}
+              <div className="cd-filter-bar">
+                <div className="cd-tab-group">
                   <button
+                    type="button"
                     onClick={() => setActiveTab('my-posts')}
-                    style={{
-                      background: activeTab === 'my-posts' ? 'var(--signal-cyan)' : 'transparent',
-                      color: activeTab === 'my-posts' ? '#000' : 'var(--text-secondary)',
-                      border: '1px solid var(--signal-cyan)',
-                      padding: '0.25rem 0.75rem', borderRadius: 4, fontSize: 13, fontWeight: 600, cursor: 'pointer'
-                    }}
+                    className={`cd-tab-btn ${activeTab === 'my-posts' ? 'active' : ''}`}
                   >
                     Bài viết của tôi
                   </button>
                   <button
+                    type="button"
                     onClick={() => setActiveTab('saved-posts')}
-                    style={{
-                      background: activeTab === 'saved-posts' ? 'var(--signal-cyan)' : 'transparent',
-                      color: activeTab === 'saved-posts' ? '#000' : 'var(--text-secondary)',
-                      border: '1px solid var(--signal-cyan)',
-                      padding: '0.25rem 0.75rem', borderRadius: 4, fontSize: 13, fontWeight: 600, cursor: 'pointer',
-                      display: 'flex', alignItems: 'center', gap: 4
-                    }}
+                    className={`cd-tab-btn ${activeTab === 'saved-posts' ? 'active' : ''}`}
                   >
                     <Bookmark size={14} /> Đã lưu
                   </button>
                 </div>
 
                 {activeTab === 'my-posts' && (
-                  <div style={{ display: 'flex', gap: '0.5rem', marginRight: '1rem' }}>
-                    <button onClick={() => setPostFilter('all')} style={{ opacity: postFilter === 'all' ? 1 : 0.5, color: postFilter === 'all' ? 'var(--signal-cyan)' : 'inherit', background: 'none', border: 'none', cursor: 'pointer', fontSize: 13 }}>Tất cả</button>
-                    <button onClick={() => setPostFilter('published')} style={{ opacity: postFilter === 'published' ? 1 : 0.5, color: postFilter === 'published' ? '#10b981' : 'inherit', background: 'none', border: 'none', cursor: 'pointer', fontSize: 13 }}>Đã đăng</button>
-                    <button onClick={() => setPostFilter('draft')} style={{ opacity: postFilter === 'draft' ? 1 : 0.5, color: postFilter === 'draft' ? '#f59e0b' : 'inherit', background: 'none', border: 'none', cursor: 'pointer', fontSize: 13 }}>Bản nháp</button>
+                  <div className="cd-status-group">
+                    <button
+                      type="button"
+                      onClick={() => setPostFilter('all')}
+                      className={`cd-status-pill ${postFilter === 'all' ? 'active-all' : ''}`}
+                    >
+                      Tất cả
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPostFilter('published')}
+                      className={`cd-status-pill ${postFilter === 'published' ? 'active-published' : ''}`}
+                    >
+                      Đã đăng
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPostFilter('draft')}
+                      className={`cd-status-pill ${postFilter === 'draft' ? 'active-draft' : ''}`}
+                    >
+                      Bản nháp
+                    </button>
                   </div>
                 )}
 
-                <div style={{ width: 1, height: 20, background: 'var(--border-default)', margin: '0 0.5rem' }}></div>
-
-                <button
-                  className="broadcast-button"
-                  onClick={() => setActiveTag(null)}
-                  style={{ 
-                    opacity: activeTag ? 0.6 : 1,
-                    background: !activeTag ? 'rgba(6, 182, 212, 0.2)' : 'transparent'
-                  }}
-                >
-                  Tất cả Tags
-                </button>
-                {(trendingTopics.length ? trendingTopics : [])
-                  .slice(0, 8)
-                  .map(t => (
-                    <button
-                      key={t.name}
-                      className="broadcast-button"
-                      onClick={() => setActiveTag(t.name.toLowerCase())}
-                      style={{
-                        borderColor: activeTag === t.name.toLowerCase() ? 'var(--signal-cyan)' : 'var(--border-default)',
-                        color: activeTag === t.name.toLowerCase() ? 'var(--signal-cyan)' : 'inherit',
-                        background: activeTag === t.name.toLowerCase() ? 'rgba(6, 182, 212, 0.1)' : 'transparent'
-                      }}
-                    >
-                      #{t.name}
-                    </button>
-                  ))}
+                <div className="cd-tag-filter-group">
+                  <button
+                    type="button"
+                    className={`cd-tag-pill ${!activeTag ? 'active' : ''}`}
+                    onClick={() => setActiveTag(null)}
+                  >
+                    Tất cả Tags
+                  </button>
+                  {(trendingTopics.length ? trendingTopics : [])
+                    .slice(0, 8)
+                    .map(t => (
+                      <button
+                        type="button"
+                        key={t.name}
+                        className={`cd-tag-pill ${activeTag === t.name.toLowerCase() ? 'active' : ''}`}
+                        onClick={() => setActiveTag(t.name.toLowerCase())}
+                      >
+                        #{t.name}
+                      </button>
+                    ))}
+                </div>
               </div>
 
               <div style={{ overflowX: 'auto' }}>
@@ -616,20 +602,20 @@ const CommunityDashboardPage: React.FC = () => {
                             {p.createdAt ? new Date(p.createdAt).toLocaleDateString('vi-VN') : '-'}
                           </td>
                           <td style={{ textAlign: 'right', padding: '1rem' }}>
-                            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
+                            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.45rem' }}>
                               {p.status === 'DRAFT' && (
-                                <button onClick={() => publishPost(p)} className="broadcast-action-btn" style={{ padding: '6px', minWidth: 'auto', color: '#10b981', borderColor: '#10b981' }} title="Đăng bài">
-                                  <Send size={16} />
+                                <button type="button" onClick={() => publishPost(p)} className="cd-icon-btn cd-icon-btn--publish" title="Đăng bài">
+                                  <Send size={15} />
                                 </button>
                               )}
-                              <button onClick={() => openEdit(p)} className="broadcast-action-btn" style={{ padding: '6px', minWidth: 'auto' }} title="Sửa">
-                                <Edit size={16} />
+                              <button type="button" onClick={() => openEdit(p)} className="cd-icon-btn" title="Sửa">
+                                <Edit size={15} />
                               </button>
-                              <button onClick={() => openComments(p)} className="broadcast-action-btn" style={{ padding: '6px', minWidth: 'auto' }} title="Bình luận">
-                                <MessageSquare size={16} />
+                              <button type="button" onClick={() => openComments(p)} className="cd-icon-btn" title="Bình luận">
+                                <MessageSquare size={15} />
                               </button>
-                              <button onClick={() => deletePost(p)} className="broadcast-action-btn" style={{ padding: '6px', minWidth: 'auto', color: '#ef4444', borderColor: '#ef4444' }} title="Xóa">
-                                <Trash2 size={16} />
+                              <button type="button" onClick={() => deletePost(p)} className="cd-icon-btn cd-icon-btn--danger" title="Xóa">
+                                <Trash2 size={15} />
                               </button>
                             </div>
                           </td>
@@ -736,256 +722,227 @@ const CommunityDashboardPage: React.FC = () => {
         </div>
 
         {/* --- EDIT MODAL --- */}
-        {activeModal === 'edit' && selectedPost && (
-          <div style={{
-            position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
-            background: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(8px)',
-            zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center',
-            padding: '2rem'
-          }}>
-            <div className="telemetry-widget" style={{ 
-              width: '100%', maxWidth: '1200px', height: '90vh', 
-              display: 'flex', flexDirection: 'column', margin: 0, padding: 0,
-              overflow: 'hidden'
-            }}>
+        {activeModal === 'edit' && selectedPost && (() => {
+          const isHtmlContent = /<[a-z][\s\S]*>/i.test(editContent || '');
+          const previewMedia = isHtmlContent
+            ? extractPostMedia(sanitizeHtml(editContent), editThumbnail)
+            : { cleanHtml: '', images: editThumbnail ? [editThumbnail] : [] };
+          return (
+          <div className="cd-modal-backdrop" onClick={(e) => { if (e.target === e.currentTarget) setActiveModal(null); }}>
+            <div className="cd-modal-card">
               {/* Modal Header */}
-              <div className="telemetry-widget-header" style={{ padding: '1.5rem', borderBottom: '1px solid var(--border-default)' }}>
+              <div className="cd-modal-header">
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                   <Edit className="telemetry-icon" size={20} />
                   <h3 className="telemetry-widget-title">Chỉnh sửa bài viết</h3>
                 </div>
-                <button onClick={() => setActiveModal(null)} style={{ background: 'none', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer' }}>
-                  <X size={24} />
+                <button type="button" onClick={() => setActiveModal(null)} className="cd-modal-close" aria-label="Đóng">
+                  <X size={20} />
                 </button>
               </div>
               
               {/* Modal Body */}
-              <div style={{ flex: 1, display: 'grid', gridTemplateColumns: '1fr 1fr', overflow: 'hidden' }}>
+              <div className="cd-modal-edit-grid">
                 {/* Left: Editor */}
-                <div style={{ padding: '1.5rem', overflowY: 'auto', borderRight: '1px solid var(--border-default)' }}>
-                  <div style={{ marginBottom: '1.5rem' }}>
-                    <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--signal-cyan)', fontSize: '0.9rem', textTransform: 'uppercase', letterSpacing: 1 }}>Tiêu đề</label>
+                <div className="cd-modal-pane cd-modal-pane--editor">
+                  <div className="cd-field">
+                    <label className="cd-field-label">Tiêu đề</label>
                     <input 
                       value={editTitle} 
                       onChange={(e) => setEditTitle(e.target.value)} 
-                      className="broadcast-title-input"
-                      style={{ fontSize: '1.25rem', padding: '0.75rem', width: '100%', background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border-default)', borderRadius: 8 }}
+                      className="cd-input"
                     />
                   </div>
 
-                  <div style={{ marginBottom: '1.5rem' }}>
-                    <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--signal-cyan)', fontSize: '0.9rem', textTransform: 'uppercase', letterSpacing: 1 }}>Chuyên mục</label>
-                    <select
-                      value={editCategory}
-                      onChange={(e) => setEditCategory(e.target.value)}
-                      style={{ 
-                        width: '100%', padding: '0.75rem', 
-                        background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border-default)', 
-                        borderRadius: 8, color: 'var(--text-primary)' 
-                      }}
-                    >
-                      <option value="">Chọn chuyên mục</option>
-                      {channels.map((channel) => (
-                        <option key={channel.id} value={channel.id}>
-                          {channel.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div style={{ marginBottom: '1.5rem' }}>
-                    <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--signal-cyan)', fontSize: '0.9rem', textTransform: 'uppercase', letterSpacing: 1 }}>Trạng thái</label>
+                  <div className="cd-field">
+                    <label className="cd-field-label">Trạng thái</label>
                     <select
                       value={editStatus}
                       onChange={(e) => setEditStatus(e.target.value as 'DRAFT' | 'PUBLISHED')}
-                      style={{ 
-                        width: '100%', padding: '0.75rem', 
-                        background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border-default)', 
-                        borderRadius: 8, color: 'var(--text-primary)' 
-                      }}
+                      className="cd-select"
                     >
                       <option value="DRAFT">Bản nháp (Draft)</option>
                       <option value="PUBLISHED">Công khai (Published)</option>
                     </select>
                   </div>
 
-                  <div style={{ marginBottom: '1.5rem' }}>
-                    <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--signal-cyan)', fontSize: '0.9rem', textTransform: 'uppercase', letterSpacing: 1 }}>Thumbnail</label>
-                    <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-                      <div style={{ flex: 1 }}>
-                        <input 
-                          value={editThumbnail} 
-                          onChange={(e) => setEditThumbnail(e.target.value)} 
-                          placeholder="URL hình ảnh..."
-                          style={{ width: '100%', padding: '0.75rem', background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border-default)', borderRadius: 8, color: 'var(--text-primary)' }}
-                        />
-                      </div>
+                  <div className="cd-field">
+                    <label className="cd-field-label">Ảnh bìa (Thumbnail)</label>
+                    <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center' }}>
+                      <input 
+                        value={editThumbnail} 
+                        onChange={(e) => setEditThumbnail(e.target.value)} 
+                        placeholder="URL hình ảnh..."
+                        className="cd-input"
+                        style={{ flex: 1 }}
+                      />
                       <button 
+                        type="button"
                         onClick={() => thumbnailInputRef.current?.click()}
-                        className="broadcast-action-btn"
-                        style={{ padding: '0.75rem', minWidth: 'auto' }}
-                      title="Upload ảnh"
-                      disabled={isUploading}
+                        className="cd-icon-btn"
+                        style={{ padding: '0.68rem 0.85rem' }}
+                        title="Upload ảnh"
+                        disabled={isUploading}
                       >
-                        {isUploading ? <MeowlKuruLoader size="tiny" text="" /> : <Image size={20} />}
+                        {isUploading ? <MeowlKuruLoader size="tiny" text="" /> : <Image size={18} />}
                       </button>
                       <input ref={thumbnailInputRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={handleThumbnailUpload} />
-                      {isUploading && (
-                        <span style={{ marginLeft: '0.5rem', color: 'var(--text-secondary)' }}>Đang upload... {uploadProgress}%</span>
-                      )}
                     </div>
+                    {isUploading && (
+                      <div style={{ marginTop: '0.4rem', fontSize: '0.82rem', color: '#67e8f9' }}>Đang upload... {uploadProgress}%</div>
+                    )}
                     {uploadError && (
-                      <div style={{ marginTop: '0.5rem', color: '#ef4444', fontSize: '0.9rem' }}>{uploadError}</div>
+                      <div style={{ marginTop: '0.4rem', color: '#fb7185', fontSize: '0.85rem' }}>{uploadError}</div>
                     )}
                     {editThumbnail && (
-                      <div style={{ marginTop: '0.5rem', height: 150, borderRadius: 8, overflow: 'hidden', border: '1px solid var(--border-default)' }}>
+                      <div style={{ marginTop: '0.6rem', height: 140, borderRadius: 10, overflow: 'hidden', border: '1px solid rgba(148,163,184,0.2)' }}>
                         <img src={editThumbnail} alt="Thumbnail preview" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                       </div>
                     )}
                   </div>
 
-                  <div style={{ marginBottom: '1.5rem' }}>
-                    <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--signal-cyan)', fontSize: '0.9rem', textTransform: 'uppercase', letterSpacing: 1 }}>Thẻ (Tags)</label>
-                    <div className="broadcast-tags-wrapper" style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border-default)', borderRadius: 8, padding: '0.5rem' }}>
-                      {editTags.length > 0 && (
-                        <div className="broadcast-tags-list" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.5rem' }}>
-                          {editTags.map((tag, index) => (
-                            <span key={index} className="broadcast-tag" style={{ display: 'flex', alignItems: 'center', gap: 4, background: 'rgba(6, 182, 212, 0.2)', color: 'var(--signal-cyan)', padding: '2px 8px', borderRadius: 4, fontSize: 12 }}>
-                              <Hash size={12} />
-                              {tag}
-                              <button
-                                type="button"
-                                onClick={() => handleRemoveTag(tag)}
-                                style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', padding: 0, marginLeft: 4 }}
-                              >
-                                <X size={14} />
-                              </button>
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                      <input
-                        type="text"
-                        placeholder="Thêm thẻ và nhấn Enter..."
-                        value={tagInput}
-                        onChange={(e) => setTagInput(e.target.value)}
-                        onKeyDown={handleAddTag}
-                        style={{ width: '100%', background: 'transparent', border: 'none', color: 'var(--text-primary)', outline: 'none' }}
-                      />
+                  <div className="cd-field">
+                    <label className="cd-field-label">Thẻ (Tags)</label>
+                    <div className="fb-composer-tags-box">
+                      <Hash size={14} className="fb-composer-tags-icon" />
+                      <div className="fb-composer-tags-inner">
+                        {editTags.map((tag, index) => (
+                          <span key={index} className="fb-composer-tag-chip">
+                            #{tag}
+                            <button type="button" onClick={() => handleRemoveTag(tag)}>
+                              <X size={12} />
+                            </button>
+                          </span>
+                        ))}
+                        <input
+                          type="text"
+                          placeholder="Thêm thẻ và nhấn Enter..."
+                          value={tagInput}
+                          onChange={(e) => setTagInput(e.target.value)}
+                          onKeyDown={handleAddTag}
+                          className="fb-composer-tag-input"
+                        />
+                      </div>
                     </div>
                   </div>
                   
-                  <div style={{ marginBottom: '1rem', flex: 1, display: 'flex', flexDirection: 'column' }}>
-                    <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--signal-cyan)', fontSize: '0.9rem', textTransform: 'uppercase', letterSpacing: 1 }}>Nội dung (Markdown)</label>
+                  <div className="cd-field">
+                    <label className="cd-field-label">Nội dung</label>
                     <textarea 
                       value={editContent} 
                       onChange={(e) => setEditContent(e.target.value)} 
-                      className="broadcast-content-textarea"
-                      style={{ flex: 1, minHeight: '400px', padding: '1rem', background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border-default)', borderRadius: 8, resize: 'vertical' }}
+                      className="cd-textarea"
                     />
                   </div>
                 </div>
 
                 {/* Right: Preview */}
-                <div style={{ padding: '1.5rem', overflowY: 'auto', background: 'rgba(0,0,0,0.2)' }}>
-                  <label style={{ display: 'block', marginBottom: '1rem', color: 'var(--text-secondary)', fontSize: '0.9rem', textTransform: 'uppercase', letterSpacing: 1, textAlign: 'center' }}>Xem trước</label>
-                  <div className="markdown-content" style={{ padding: '1rem' }}>
-                    <h1 style={{ fontSize: '2rem', marginBottom: '1rem', lineHeight: 1.3 }}>{editTitle || 'Tiêu đề bài viết'}</h1>
-                    {editThumbnail && <img src={editThumbnail} alt="Cover" style={{ width: '100%', borderRadius: 8, marginBottom: '1.5rem' }} />}
-                    <ReactMarkdown
-                      children={editContent || '*Nội dung sẽ hiển thị ở đây...*'}
-                      remarkPlugins={[remarkGfm, remarkBreaks]}
-                      components={{
-                        img: ({ node, ...props }) => <img style={{ maxWidth: '100%', borderRadius: 8, margin: '1rem 0' }} {...props} />
-                      }}
-                    />
+                <div className="cd-modal-pane cd-modal-pane--preview">
+                  <div className="cd-field-label" style={{ textAlign: 'center', marginBottom: '1rem' }}>Xem trước</div>
+                  <div className="markdown-content">
+                    <h2 className="fb-post-title">{editTitle || 'Tiêu đề bài viết'}</h2>
+                    {isHtmlContent ? (
+                      <>
+                        {previewMedia.cleanHtml && (
+                          <div dangerouslySetInnerHTML={{ __html: previewMedia.cleanHtml }} />
+                        )}
+                        <PostMediaGallery images={previewMedia.images} altPrefix={editTitle} />
+                      </>
+                    ) : (
+                      <>
+                        {editThumbnail && <PostMediaGallery images={[editThumbnail]} altPrefix={editTitle} />}
+                        <ReactMarkdown
+                          children={editContent || '*Nội dung sẽ hiển thị ở đây...*'}
+                          remarkPlugins={[remarkGfm, remarkBreaks]}
+                          components={{
+                            img: ({ node, ...props }) => <img style={{ maxWidth: '100%', borderRadius: 10, margin: '0.75rem 0' }} {...props} />
+                          }}
+                        />
+                      </>
+                    )}
                   </div>
                 </div>
               </div>
 
               {/* Modal Footer */}
-              <div style={{ padding: '1.5rem', borderTop: '1px solid var(--border-default)', display: 'flex', justifyContent: 'flex-end', gap: '1rem' }}>
-                <button onClick={() => setActiveModal(null)} className="broadcast-action-btn">Hủy bỏ</button>
-                <button onClick={saveEdit} disabled={isSaving} className="broadcast-action-btn transmit">
-                  <Save size={18} />
+              <div className="cd-modal-footer">
+                <button type="button" onClick={() => setActiveModal(null)} className="cd-icon-btn" style={{ padding: '0.55rem 1.1rem' }}>Hủy bỏ</button>
+                <button type="button" onClick={saveEdit} disabled={isSaving} className="cd-icon-btn cd-icon-btn--primary">
+                  <Save size={16} />
                   <span>{isSaving ? 'Đang lưu...' : 'Lưu thay đổi'}</span>
                 </button>
               </div>
             </div>
           </div>
-        )}
+          );
+        })()}
 
         {/* --- COMMENTS MODAL --- */}
         {activeModal === 'comments' && selectedPost && (
-          <div style={{
-            position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
-            background: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(8px)',
-            zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center',
-            padding: '2rem'
-          }}>
-            <div className="telemetry-widget" style={{ 
-              width: '100%', maxWidth: '800px', maxHeight: '90vh', 
-              display: 'flex', flexDirection: 'column', margin: 0, padding: 0
-            }}>
-              <div className="telemetry-widget-header" style={{ padding: '1.5rem', borderBottom: '1px solid var(--border-default)' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <div className="cd-modal-backdrop" onClick={(e) => { if (e.target === e.currentTarget) setActiveModal(null); }}>
+            <div className="cd-modal-card cd-modal-card--comments">
+              <div className="cd-modal-header">
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', minWidth: 0 }}>
                   <MessageSquare className="telemetry-icon" size={20} />
-                  <h3 className="telemetry-widget-title">Quản lý bình luận: {decodeHtml(selectedPost.title)}</h3>
+                  <h3 className="telemetry-widget-title" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    Quản lý bình luận: {decodeHtml(selectedPost.title)}
+                  </h3>
                 </div>
-                <button onClick={() => setActiveModal(null)} style={{ background: 'none', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer' }}>
-                  <X size={24} />
+                <button type="button" onClick={() => setActiveModal(null)} className="cd-modal-close" aria-label="Đóng">
+                  <X size={20} />
                 </button>
               </div>
 
-              <div style={{ flex: 1, overflowY: 'auto', padding: '1.5rem' }}>
+              <div className="cd-modal-pane">
                 {comments.length === 0 ? (
-                  <div style={{ textAlign: 'center', padding: '3rem', opacity: 0.6 }}>
-                    <MessageSquare size={48} style={{ marginBottom: '1rem', opacity: 0.5 }} />
-                    <p>Chưa có bình luận nào trong bài viết này.</p>
+                  <div style={{ textAlign: 'center', padding: '3rem', color: '#94a3b8' }}>
+                    <MessageSquare size={44} style={{ marginBottom: '0.75rem', opacity: 0.5 }} />
+                    <p style={{ margin: 0 }}>Chưa có bình luận nào trong bài viết này.</p>
                   </div>
                 ) : (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
                     {comments.map((c) => (
                       <div key={c.id} style={{ 
-                        padding: '1rem', background: 'rgba(255,255,255,0.03)', 
-                        borderRadius: 8, border: '1px solid var(--border-default)',
-                        position: 'relative'
+                        padding: '0.95rem 1.1rem', background: 'rgba(15, 23, 42, 0.7)', 
+                        borderRadius: 12, border: '1px solid rgba(148, 163, 184, 0.16)',
                       }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-                          <div style={{ fontSize: 12, opacity: 0.7, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', marginBottom: '0.55rem', flexWrap: 'wrap' }}>
+                          <div style={{ fontSize: 12.5, color: '#94a3b8', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                             {c.userAvatar ? (
-                              <img src={c.userAvatar} alt="" style={{ width: 20, height: 20, borderRadius: '50%', objectFit: 'cover' }} />
+                              <img src={c.userAvatar} alt="" style={{ width: 24, height: 24, borderRadius: '50%', objectFit: 'cover', border: '1px solid rgba(34,211,238,0.4)' }} />
                             ) : (
-                              <div style={{ width: 20, height: 20, borderRadius: '50%', background: 'rgba(255,255,255,0.1)' }} />
+                              <div style={{ width: 24, height: 24, borderRadius: '50%', background: 'linear-gradient(135deg,#0ea5e9,#6366f1)', color: '#fff', fontSize: 10, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                {(c.userFullName || 'U').slice(0, 1).toUpperCase()}
+                              </div>
                             )}
-                            <span style={{ color: 'var(--signal-cyan)', fontWeight: 600 }}>{c.userFullName || `User #${c.userId}`}</span>
+                            <span style={{ color: '#67e8f9', fontWeight: 600 }}>{c.userFullName || `User #${c.userId}`}</span>
                             <span>•</span>
                             <span>{new Date(c.createdAt).toLocaleString('vi-VN')}</span>
                           </div>
-                          <div style={{ display: 'flex', gap: '0.5rem' }}>
+                          <div style={{ display: 'flex', gap: '0.45rem' }}>
                             {c.hidden ? (
-                              <button onClick={() => unhideComment(c)} className="broadcast-action-btn" style={{ padding: '4px 8px', fontSize: 12, minWidth: 'auto' }} title="Hiện lại">
+                              <button type="button" onClick={() => unhideComment(c)} className="cd-icon-btn" title="Hiện lại">
                                 <Eye size={14} /> Hiện
                               </button>
                             ) : (
-                              <button onClick={() => initiateCommentAction(c, 'hide')} className="broadcast-action-btn" style={{ padding: '4px 8px', fontSize: 12, minWidth: 'auto', color: '#f59e0b', borderColor: '#f59e0b' }} title="Ẩn bình luận">
+                              <button type="button" onClick={() => initiateCommentAction(c, 'hide')} className="cd-icon-btn cd-icon-btn--warn" title="Ẩn bình luận">
                                 <EyeOff size={14} /> Ẩn
                               </button>
                             )}
-                            <button onClick={() => initiateCommentAction(c, 'delete')} className="broadcast-action-btn" style={{ padding: '4px 8px', fontSize: 12, minWidth: 'auto', color: '#ef4444', borderColor: '#ef4444' }} title="Xóa vĩnh viễn">
+                            <button type="button" onClick={() => initiateCommentAction(c, 'delete')} className="cd-icon-btn cd-icon-btn--danger" title="Xóa vĩnh viễn">
                               <Trash2 size={14} /> Xóa
                             </button>
                           </div>
                         </div>
                         
-                        <div style={{ fontSize: '0.95rem', lineHeight: 1.5 }}>
-                          {c.hidden && <span style={{ color: '#f59e0b', marginRight: '0.5rem', fontSize: 11, border: '1px solid #f59e0b', padding: '1px 4px', borderRadius: 4, textTransform: 'uppercase' }}>Đã ẩn</span>}
-                          {c.content}
+                        <div style={{ fontSize: '0.93rem', lineHeight: 1.55, color: '#e2e8f0' }}>
+                          {c.hidden && <span style={{ color: '#fbbf24', marginRight: '0.5rem', fontSize: 11, border: '1px solid rgba(245,158,11,0.5)', background: 'rgba(245,158,11,0.12)', padding: '1px 6px', borderRadius: 4, textTransform: 'uppercase', fontWeight: 700 }}>Đã ẩn</span>}
+                          {decodeHtml(c.content)}
                         </div>
                         
                         {c.moderationNote && (
-                          <div style={{ marginTop: '0.5rem', padding: '0.5rem', background: 'rgba(245, 158, 11, 0.1)', borderRadius: 4, fontSize: 12, color: '#f59e0b', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                            <AlertTriangle size={12} />
+                          <div style={{ marginTop: '0.55rem', padding: '0.45rem 0.65rem', background: 'rgba(245, 158, 11, 0.1)', borderRadius: 6, fontSize: 12, color: '#fbbf24', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                            <AlertTriangle size={13} />
                             <span>Ghi chú: {c.moderationNote}</span>
                           </div>
                         )}
@@ -993,13 +950,13 @@ const CommunityDashboardPage: React.FC = () => {
                         {/* Action Confirmation Overlay (Inline) */}
                         {commentActionId === c.id && (
                           <div style={{ 
-                            marginTop: '1rem', padding: '1rem', background: 'rgba(0,0,0,0.3)', 
-                            borderRadius: 8, border: `1px solid ${actionType === 'delete' ? '#ef4444' : '#f59e0b'}`
+                            marginTop: '0.85rem', padding: '0.9rem', background: 'rgba(2, 6, 23, 0.65)', 
+                            borderRadius: 10, border: `1px solid ${actionType === 'delete' ? 'rgba(239,68,68,0.5)' : 'rgba(245,158,11,0.5)'}`
                           }}>
-                            <h4 style={{ margin: '0 0 0.5rem', color: actionType === 'delete' ? '#ef4444' : '#f59e0b' }}>
+                            <h4 style={{ margin: '0 0 0.4rem', fontSize: '0.92rem', color: actionType === 'delete' ? '#fb7185' : '#fbbf24' }}>
                               {actionType === 'delete' ? 'Xác nhận xóa bình luận?' : 'Ẩn bình luận này?'}
                             </h4>
-                            <p style={{ fontSize: 13, opacity: 0.8, marginBottom: '0.5rem' }}>
+                            <p style={{ fontSize: 12.5, color: '#94a3b8', margin: '0 0 0.6rem' }}>
                               {actionType === 'delete' 
                                 ? 'Hành động này không thể hoàn tác. Vui lòng nhập lý do xóa (tùy chọn):' 
                                 : 'Bình luận sẽ bị ẩn khỏi người dùng khác. Vui lòng nhập lý do:'}
@@ -1008,16 +965,16 @@ const CommunityDashboardPage: React.FC = () => {
                               value={actionReason}
                               onChange={(e) => setActionReason(e.target.value)}
                               placeholder="Nhập lý do..."
-                              style={{ width: '100%', padding: '0.5rem', background: 'rgba(255,255,255,0.1)', border: '1px solid var(--border-default)', borderRadius: 4, color: 'white', marginBottom: '0.5rem' }}
+                              className="cd-input"
+                              style={{ marginBottom: '0.65rem' }}
                             />
                             <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
-                              <button onClick={() => { setCommentActionId(null); setActionType(null); }} className="broadcast-action-btn" style={{ padding: '4px 12px', fontSize: 13 }}>Hủy</button>
-                              <button onClick={confirmCommentAction} className="broadcast-action-btn" style={{ 
-                                padding: '4px 12px', fontSize: 13, 
-                                background: actionType === 'delete' ? 'rgba(239, 68, 68, 0.2)' : 'rgba(245, 158, 11, 0.2)',
-                                color: actionType === 'delete' ? '#ef4444' : '#f59e0b',
-                                borderColor: actionType === 'delete' ? '#ef4444' : '#f59e0b'
-                              }}>
+                              <button type="button" onClick={() => { setCommentActionId(null); setActionType(null); }} className="cd-icon-btn">Hủy</button>
+                              <button
+                                type="button"
+                                onClick={confirmCommentAction}
+                                className={`cd-icon-btn ${actionType === 'delete' ? 'cd-icon-btn--danger' : 'cd-icon-btn--warn'}`}
+                              >
                                 Xác nhận
                               </button>
                             </div>

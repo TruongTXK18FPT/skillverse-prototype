@@ -982,12 +982,17 @@ const HeaderVisibilityWrapper = () => {
   return <Header />;
 };
 
+const isCommunityRoute = (pathname: string) => {
+  return pathname === "/community" || pathname.startsWith("/community/");
+};
+
 // Hide Footer on specific routes
 const FooterVisibilityWrapper = () => {
   const location = useLocation();
   const isHidden =
     fullScreenRoutes.has(location.pathname) ||
     hideFooterOnlyRoutes.has(location.pathname) ||
+    isCommunityRoute(location.pathname) ||
     isCourseLearningRoute(location.pathname) ||
     isAdminRoute(location.pathname) ||
     isMentorRoute(location.pathname) ||
