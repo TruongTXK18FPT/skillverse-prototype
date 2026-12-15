@@ -1,29 +1,70 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ThumbsUp, ThumbsDown, ArrowLeft, MessageCircle } from 'lucide-react';
+import {
+  ThumbsUp,
+  ThumbsDown,
+  ArrowLeft,
+  MessageCircle,
+  Share2,
+  Send,
+  Tag,
+  Clock,
+  Eye,
+  Check,
+} from 'lucide-react';
 import MeowlKuruLoader from '../../components/kuru-loader/MeowlKuruLoader';
 import communityService, { CommentResponse, PostSummary } from '../../services/communityService';
+import userService from '../../services/userService';
 import { useAuth } from '../../context/AuthContext';
+import { showAppSuccess } from '../../context/ToastContext';
 import LoginRequiredModal from '../../components/auth/LoginRequiredModal';
 import { decodeHtml } from '../../utils/htmlDecoder';
 import { sanitizeHtml, stripHtmlSafe } from '../../utils/sanitizeHtml';
+import EmojiPickerPopover from '../../components/community-hud/EmojiPickerPopover';
+import PostMediaGallery, { extractPostMedia } from '../../components/community-hud/PostMediaGallery';
+import '../../components/community-hud/community-styles.css';
 import './PostDetailPage.css';
 import { useSeoMeta } from '../../hooks/useSeoMeta';
 
-const normalizeReactionState = (post: Pick<PostSummary, 'likeCount' | 'dislikeCount' | 'likedByCurrentUser' | 'dislikedByCurrentUser'>) => ({
+const normalizeReactionState = (
+  post: Pick<PostSummary, 'likeCount' | 'dislikeCount' | 'likedByCurrentUser' | 'dislikedByCurrentUser'>,
+) => ({
   likeCount: typeof post.likeCount === 'number' ? post.likeCount : 0,
   dislikeCount: typeof post.dislikeCount === 'number' ? post.dislikeCount : 0,
   isLiked: !!post.likedByCurrentUser,
   isDisliked: !!post.dislikedByCurrentUser,
 });
 
+const getInitials = (name?: string) => {
+  if (!name) return 'U';
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+};
+
 const PostDetailPage: React.FC = () => {
   const { id } = useParams();
   const postId = Number(id);
   const navigate = useNavigate();
-  const { isAuthenticated, loading: authLoading } = useAuth();
+  const { isAuthenticated, loading: authLoading, user } = useAuth();
+  const commentInputRef = useRef<HTMLInputElement>(null);
 
   const [post, setPost] = useState<PostSummary | null>(null);
+  const [comments, setComments] = useState<CommentResponse[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [commentText, setCommentText] = useState('');
+  const [submittingComment, setSubmittingComment] = useState(false);
+  const [likeCount, setLikeCount] = useState(0);
+  const [dislikeCount, setDislikeCount] = useState(0);
+  const [isLiked, setIsLiked] = useState(false);
+  const [isDisliked, setIsDisliked] = useState(false);
+  const [authorName, setAuthorName] = useState<string>('');
+  const [authorAvatar, setAuthorAvatar] = useState<string>('');
+  const [avatarError, setAvatarError] = useState(false);
+  const [commentAvatarErrors, setCommentAvatarErrors] = useState<Record<number, boolean>>({});
+  const [sharedCopied, setSharedCopied] = useState(false);
+  const [showLoginModal, setShowLoginModal] = useState(false);
 
   useSeoMeta({
     title: post ? `${decodeHtml(post.title)} | Cộng đồng SkillVerse` : 'Bài viết cộng đồng | SkillVerse',
@@ -46,18 +87,6 @@ const PostDetailPage: React.FC = () => {
         }
       : null,
   });
-  const [comments, setComments] = useState<CommentResponse[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [commentText, setCommentText] = useState('');
-  const [likeCount, setLikeCount] = useState(0);
-  const [isSaved, setIsSaved] = useState(false);
-  const [dislikeCount, setDislikeCount] = useState(0);
-  const [isLiked, setIsLiked] = useState(false);
-  const [isDisliked, setIsDisliked] = useState(false);
-  const [authorName, setAuthorName] = useState<string>('');
-  const [authorAvatar, setAuthorAvatar] = useState<string>('');
-  const [showLoginModal, setShowLoginModal] = useState(false);
 
   useEffect(() => {
     if (!postId || Number.isNaN(postId) || authLoading) {
@@ -68,6 +97,7 @@ const PostDetailPage: React.FC = () => {
       try {
         setLoading(true);
         setError(null);
+        setAvatarError(false);
         const p = await communityService.getPost(postId);
         const reactionState = normalizeReactionState(p);
         setPost(p);
@@ -75,19 +105,20 @@ const PostDetailPage: React.FC = () => {
         setDislikeCount(reactionState.dislikeCount);
         setIsLiked(reactionState.isLiked);
         setIsDisliked(reactionState.isDisliked);
+
+        let resolvedName = p.userFullName || (p.userId ? `User #${p.userId}` : 'Người đăng');
+        let resolvedAvatar = p.userAvatar || '';
+        if (p.userId && (!p.userAvatar || !p.userFullName)) {
+          const prof = await userService.getUserProfile(p.userId).catch(() => null);
+          if (prof?.fullName) resolvedName = prof.fullName;
+          if (prof?.avatarMediaUrl) resolvedAvatar = prof.avatarMediaUrl;
+        }
+        setAuthorName(resolvedName);
+        setAuthorAvatar(resolvedAvatar);
+
         const cs = await communityService.listComments(postId, 0, 50);
         setComments(cs.items);
-        
-        if (p.userFullName) {
-          setAuthorName(p.userFullName);
-        } else if (p.userId) {
-          setAuthorName(`User #${p.userId}`);
-        }
-        
-        if (p.userAvatar) {
-          setAuthorAvatar(p.userAvatar);
-        }
-      } catch (e) {
+      } catch {
         setError('Không thể tải bài viết');
       } finally {
         setLoading(false);
@@ -109,13 +140,13 @@ const PostDetailPage: React.FC = () => {
     try {
       const updatedPost = await communityService.likePost(postId);
       const reactionState = normalizeReactionState(updatedPost);
-      setPost((prev) => prev ? { ...prev, ...updatedPost } : updatedPost);
+      setPost((prev) => (prev ? { ...prev, ...updatedPost } : updatedPost));
       setLikeCount(reactionState.likeCount);
       setDislikeCount(reactionState.dislikeCount);
       setIsLiked(reactionState.isLiked);
       setIsDisliked(reactionState.isDisliked);
-    } catch (error) {
-      console.error('Failed to like post', error);
+    } catch (err) {
+      console.error('Failed to like post', err);
     }
   };
 
@@ -124,66 +155,109 @@ const PostDetailPage: React.FC = () => {
     try {
       const updatedPost = await communityService.dislikePost(postId);
       const reactionState = normalizeReactionState(updatedPost);
-      setPost((prev) => prev ? { ...prev, ...updatedPost } : updatedPost);
+      setPost((prev) => (prev ? { ...prev, ...updatedPost } : updatedPost));
       setLikeCount(reactionState.likeCount);
       setDislikeCount(reactionState.dislikeCount);
       setIsLiked(reactionState.isLiked);
       setIsDisliked(reactionState.isDisliked);
-    } catch (error) {
-      console.error('Failed to dislike post', error);
+    } catch (err) {
+      console.error('Failed to dislike post', err);
     }
   };
 
-  const handleSave = async () => {
-    if (!ensureAuth()) return;
+  const handleShare = async () => {
+    if (!post) return;
+    const decodedTitle = decodeHtml(post.title);
+    const plainPreview = stripHtmlSafe(decodeHtml(post.content || '')).slice(0, 180);
+    const shareUrl = `${window.location.origin}/community/${post.id}`;
+    const sharePayloadText = `${decodedTitle}\n${plainPreview}${plainPreview.length >= 180 ? '...' : ''}\n${shareUrl}`;
+
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: decodedTitle,
+          text: plainPreview,
+          url: shareUrl,
+        });
+        return;
+      } catch {
+        // User cancelled or share unsupported, fallback to clipboard
+      }
+    }
+
     try {
-      await communityService.savePost(postId);
-      setIsSaved(true);
-    } catch (error) {
-      console.error('Failed to save post', error);
+      await navigator.clipboard.writeText(sharePayloadText);
+      setSharedCopied(true);
+      showAppSuccess('Đã sao chép bài viết', 'Liên kết và nội dung trích dẫn đã được sao chép.');
+      window.setTimeout(() => setSharedCopied(false), 2200);
+    } catch {
+      // Fallback
     }
   };
 
   const handleAddComment = async () => {
-    if (!ensureAuth() || !commentText.trim()) return;
+    if (!ensureAuth() || !commentText.trim() || submittingComment) return;
     try {
+      setSubmittingComment(true);
       const created = await communityService.addComment(postId, { content: commentText.trim() });
-      setComments((prev) => [created, ...prev]);
+      const enriched: CommentResponse = {
+        ...created,
+        userFullName: created.userFullName || user?.fullName || `User #${created.userId}`,
+        userAvatar: created.userAvatar || user?.avatarMediaUrl || user?.avatarUrl,
+      };
+      setComments((prev) => [enriched, ...prev]);
       setCommentText('');
-    } catch (error) {
-      console.error('Failed to add comment', error);
+    } catch (err) {
+      console.error('Failed to add comment', err);
+    } finally {
+      setSubmittingComment(false);
     }
   };
 
-  if (loading) return (
-    <div className="transmission-layout">
-      <div className="transmission-container">
-        <MeowlKuruLoader text="Đang tải dữ liệu..." />
-      </div>
-    </div>
-  );
-
-  if (error) return (
-    <div className="transmission-layout">
-      <div className="transmission-container">
-        <div className="transmission-error">
-          <p>{error}</p>
-          <button onClick={() => navigate(-1)} className="broadcast-back-btn" style={{marginTop: '1rem'}}>
-            <ArrowLeft size={20} />
-            <span>Quay lại</span>
-          </button>
+  if (loading) {
+    return (
+      <div className="transmission-layout">
+        <div className="transmission-container post-detail-shell">
+          <div className="transmission-loading">
+            <MeowlKuruLoader text="Đang tải dữ liệu..." />
+          </div>
         </div>
       </div>
-    </div>
-  );
+    );
+  }
 
-  if (!post) return <div style={{ padding: '2rem' }}>Không tìm thấy bài viết</div>;
+  if (error) {
+    return (
+      <div className="transmission-layout">
+        <div className="transmission-container post-detail-shell">
+          <div className="transmission-error">
+            <p className="transmission-error-text">{error}</p>
+            <button onClick={() => navigate('/community')} className="post-detail-back-btn" style={{ marginTop: '1rem' }}>
+              <ArrowLeft size={18} />
+              <span>Quay lại Cộng đồng</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!post) {
+    return (
+      <div className="transmission-layout">
+        <div className="transmission-container post-detail-shell">
+          <div className="transmission-empty">
+            <p>Không tìm thấy bài viết</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const decodedTitle = decodeHtml(post.title);
-  const contentHtml = sanitizeHtml(decodeHtml(post.content || ''));
-
-  // Check if the thumbnail is already present in the content (to avoid duplication)
-  const isThumbnailInContent = post.thumbnailUrl && contentHtml.includes(post.thumbnailUrl);
+  const rawContentHtml = sanitizeHtml(decodeHtml(post.content || ''));
+  const { cleanHtml, images } = extractPostMedia(rawContentHtml, post.thumbnailUrl);
+  const currentUserAvatar = user?.avatarMediaUrl || user?.avatarUrl;
 
   return (
     <div className="transmission-layout">
@@ -191,130 +265,217 @@ const PostDetailPage: React.FC = () => {
         isOpen={showLoginModal}
         onClose={() => setShowLoginModal(false)}
         title="Đăng nhập để tương tác cộng đồng"
-        message="Bạn cần đăng nhập để like, bình luận hoặc lưu bài viết"
+        message="Bạn cần đăng nhập để thích hoặc bình luận bài viết"
         feature="Cộng đồng"
       />
-      <div className="transmission-container">
-        <div className="broadcast-form-header" style={{ marginBottom: '1rem' }}>
-          <button onClick={() => navigate(-1)} className="broadcast-back-btn">
-            <ArrowLeft size={20} />
-            <span>Quay lại</span>
+      <div className="transmission-container post-detail-shell">
+        <div className="post-detail-topbar">
+          <button onClick={() => navigate('/community')} className="post-detail-back-btn">
+            <ArrowLeft size={18} />
+            <span>Quay lại Kênh Cộng Đồng</span>
           </button>
         </div>
 
-        <article className="transmission-card" style={{ padding: '2rem', animation: 'none' }}>
-          <h1 className="transmission-title" style={{ fontSize: '2rem', marginBottom: '1.5rem', lineHeight: 1.3 }}>
-            {decodedTitle}
-          </h1>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '2rem', paddingBottom: '1.5rem', borderBottom: '1px dashed var(--border-default)' }}>
-            <div className="header-user-avatar" style={{ width: 48, height: 48 }}>
-              {authorAvatar ? (
-                <img src={authorAvatar} alt={authorName} className="header-avatar-img" style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }} />
+        <article className="fb-post-card">
+          {/* Author Header */}
+          <div className="fb-post-header">
+            <div className="fb-avatar-wrap">
+              {authorAvatar && !avatarError ? (
+                <img
+                  src={authorAvatar}
+                  alt={authorName}
+                  className="fb-avatar-img"
+                  onError={() => setAvatarError(true)}
+                />
               ) : (
-                <span style={{ display: 'inline-block', width: '100%', height: '100%', background: 'var(--sv-neutral-800)', borderRadius: '50%' }} />
+                <div className="fb-avatar-fallback">{getInitials(authorName)}</div>
               )}
             </div>
-            <div>
-              <div style={{ fontWeight: 600, fontSize: '1.1rem', color: 'var(--text-primary)' }}>{authorName || (post.userId ? `User #${post.userId}` : 'Người đăng')}</div>
-              <div style={{ fontSize: 14, opacity: 0.7, display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-                <span>{post.createdAt ? new Date(post.createdAt).toLocaleDateString('vi-VN') : 'Vừa xong'}</span>
+            <div className="fb-author-meta">
+              <h4 className="fb-author-name">{authorName}</h4>
+              <div className="fb-post-meta-row">
+                <span className="fb-meta-item">
+                  <Clock size={12} />
+                  {post.createdAt ? new Date(post.createdAt).toLocaleString('vi-VN') : 'Vừa xong'}
+                </span>
                 <span>•</span>
-                <span>{post.viewCount || 0} lượt xem</span>
+                <span className="fb-meta-item">
+                  <Eye size={12} />
+                  {post.viewCount || 0} lượt xem
+                </span>
               </div>
             </div>
           </div>
 
-          <div 
-            className="markdown-content" 
-            style={{ lineHeight: 1.8, fontSize: 16, color: 'var(--text-secondary)' }}
-            dangerouslySetInnerHTML={{ __html: contentHtml }}
-          />
+          {/* Title & Full Rich Content */}
+          <div className="fb-post-body">
+            <h1 className="fb-post-title fb-post-title--detail">{decodedTitle}</h1>
 
-          <div className="transmission-actions" style={{ marginTop: '2rem', paddingTop: '1.5rem', borderTop: '1px solid var(--border-default)' }}>
-            <button className={`transmission-action-btn liked ${isLiked ? 'active' : ''}`} onClick={handleLike}>
-              <ThumbsUp size={20} />
-              <span>{likeCount}</span>
-            </button>
-            <button className={`transmission-action-btn disliked ${isDisliked ? 'active' : ''}`} onClick={handleDislike}>
-              <ThumbsDown size={20} />
-              <span>{dislikeCount}</span>
-            </button>
-            <button className="transmission-action-btn">
-              <MessageCircle size={20} />
-              <span>{comments.length}</span>
-            </button>
-          </div>
-        </article>
-
-        <div style={{ marginTop: '2rem', maxWidth: '800px', margin: '2rem auto' }}>
-          <h2 style={{ marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '1.17em' }}>
-            <MessageCircle size={20} />
-            Bình luận ({comments.length})
-          </h2>
-          
-          <div className="broadcast-form-group" style={{ marginBottom: '2rem' }}>
-            <div style={{ position: 'relative' }}>
-              <textarea
-                placeholder="Chia sẻ suy nghĩ của bạn..."
-                value={commentText}
-                onChange={(e) => setCommentText(e.target.value)}
-                rows={3}
-                className="broadcast-content-textarea"
-                style={{ minHeight: '100px', paddingRight: '4rem' }}
+            {cleanHtml && (
+              <div
+                className="markdown-content"
+                dangerouslySetInnerHTML={{ __html: cleanHtml }}
               />
-              <button 
-                className="broadcast-action-btn transmit" 
-                onClick={handleAddComment}
-                disabled={!commentText.trim()}
-                style={{ 
-                  position: 'absolute', 
-                  bottom: '10px', 
-                  right: '10px',
-                  padding: '0.5rem 1rem',
-                  fontSize: '0.9rem'
-                }}
-              >
-                Gửi
-              </button>
-            </div>
-          </div>
+            )}
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            {comments.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '2rem', opacity: 0.6 }}>
-                <p>Chưa có bình luận nào. Hãy là người đầu tiên!</p>
+            <PostMediaGallery images={images} altPrefix={decodedTitle} />
+
+            {post.tags && post.tags.length > 0 && (
+              <div className="transmission-tags">
+                {post.tags.map((tag, idx) => (
+                  <span key={idx} className="transmission-tag">
+                    <Tag size={11} />
+                    #{tag}
+                  </span>
+                ))}
               </div>
-            ) : (
-              comments.map((c) => (
-                <div key={c.id} className="transmission-card" style={{ padding: '1.25rem', animation: 'none' }}>
-                  <div style={{ display: 'flex', gap: '1rem' }}>
-                    <div className="header-user-avatar" style={{ width: 40, height: 40, flexShrink: 0 }}>
-                      {c.userAvatar ? (
-                        <img 
-                          src={c.userAvatar} 
-                          alt={c.userFullName || `User #${c.userId}`} 
-                          style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }} 
-                        />
-                      ) : (
-                        <div style={{ width: '100%', height: '100%', background: 'var(--sv-neutral-700)', borderRadius: '50%' }} />
-                      )}
-                    </div>
-                    <div style={{ flex: 1 }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.25rem', alignItems: 'center' }}>
-                        <div style={{ fontWeight: 600, fontSize: '0.95rem', color: 'var(--text-primary)' }}>
-                          {c.userFullName || `User #${c.userId}`}
-                        </div>
-                        <div style={{ fontSize: 12, opacity: 0.6 }}>{new Date(c.createdAt).toLocaleString('vi-VN')}</div>
-                      </div>
-                      <div style={{ lineHeight: 1.6, color: 'var(--text-secondary)' }}>{decodeHtml(c.content)}</div>
-                    </div>
-                  </div>
-                </div>
-              ))
             )}
           </div>
-        </div>
+
+          {/* Facebook-style Reaction Summary Bar */}
+          <div className="fb-stats-bar">
+            <div className="fb-stats-left">
+              <span className="fb-reaction-pill">
+                <span className="fb-reaction-dot fb-reaction-dot--like">
+                  <ThumbsUp size={11} />
+                </span>
+                <span>{likeCount}</span>
+              </span>
+              {dislikeCount > 0 && (
+                <span className="fb-reaction-pill">
+                  <span className="fb-reaction-dot fb-reaction-dot--dislike">
+                    <ThumbsDown size={11} />
+                  </span>
+                  <span>{dislikeCount}</span>
+                </span>
+              )}
+            </div>
+            <div className="fb-stats-right">
+              <span>{comments.length} bình luận</span>
+            </div>
+          </div>
+
+          {/* Facebook-style Action Buttons */}
+          <div className="fb-action-bar">
+            <button
+              type="button"
+              className={`fb-action-btn ${isLiked ? 'fb-action-btn--liked' : ''}`}
+              onClick={handleLike}
+            >
+              <ThumbsUp size={17} />
+              <span>Thích</span>
+            </button>
+            <button
+              type="button"
+              className={`fb-action-btn ${isDisliked ? 'fb-action-btn--disliked' : ''}`}
+              onClick={handleDislike}
+            >
+              <ThumbsDown size={17} />
+              <span>Không thích</span>
+            </button>
+            <button
+              type="button"
+              className="fb-action-btn"
+              onClick={() => commentInputRef.current?.focus()}
+            >
+              <MessageCircle size={17} />
+              <span>Bình luận</span>
+            </button>
+            <button
+              type="button"
+              className={`fb-action-btn ${sharedCopied ? 'fb-action-btn--shared' : ''}`}
+              onClick={handleShare}
+            >
+              {sharedCopied ? <Check size={17} /> : <Share2 size={17} />}
+              <span>{sharedCopied ? 'Đã sao chép' : 'Chia sẻ'}</span>
+            </button>
+          </div>
+
+          {/* Facebook-style Comments Section */}
+          <div className="fb-comments-section">
+            <div className="fb-comment-composer">
+              <div className="fb-avatar-wrap fb-avatar-wrap--sm">
+                {currentUserAvatar ? (
+                  <img src={currentUserAvatar} alt={user?.fullName || 'Bạn'} className="fb-avatar-img" />
+                ) : (
+                  <div className="fb-avatar-fallback">{getInitials(user?.fullName)}</div>
+                )}
+              </div>
+              <div className="fb-comment-input-box">
+                <input
+                  ref={commentInputRef}
+                  type="text"
+                  className="fb-comment-input"
+                  placeholder="Viết bình luận công khai..."
+                  value={commentText}
+                  onChange={(e) => setCommentText(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                      e.preventDefault();
+                      handleAddComment();
+                    }
+                  }}
+                />
+                <EmojiPickerPopover
+                  onSelect={(emoji) => {
+                    setCommentText((prev) => prev + emoji);
+                    commentInputRef.current?.focus();
+                  }}
+                  align="right"
+                  direction="up"
+                />
+                <button
+                  type="button"
+                  className="fb-comment-send-btn"
+                  onClick={handleAddComment}
+                  disabled={!commentText.trim() || submittingComment}
+                  title="Gửi bình luận"
+                >
+                  <Send size={15} />
+                </button>
+              </div>
+            </div>
+
+            <div className="fb-comment-list">
+              {comments.length === 0 ? (
+                <div className="fb-comments-empty">
+                  Chưa có bình luận nào. Hãy là người đầu tiên chia sẻ ý kiến!
+                </div>
+              ) : (
+                comments.map((c) => {
+                  const cName = c.userFullName || `User #${c.userId}`;
+                  return (
+                    <div key={c.id} className="fb-comment-item">
+                      <div className="fb-avatar-wrap fb-avatar-wrap--sm">
+                        {c.userAvatar && !commentAvatarErrors[c.id] ? (
+                          <img
+                            src={c.userAvatar}
+                            alt={cName}
+                            className="fb-avatar-img"
+                            onError={() =>
+                              setCommentAvatarErrors((prev) => ({ ...prev, [c.id]: true }))
+                            }
+                          />
+                        ) : (
+                          <div className="fb-avatar-fallback">{getInitials(cName)}</div>
+                        )}
+                      </div>
+                      <div className="fb-comment-bubble-wrap">
+                        <div className="fb-comment-bubble">
+                          <span className="fb-comment-author">{cName}</span>
+                          <p className="fb-comment-text">{decodeHtml(c.content)}</p>
+                        </div>
+                        <span className="fb-comment-time">
+                          {new Date(c.createdAt).toLocaleString('vi-VN')}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </div>
+        </article>
       </div>
     </div>
   );

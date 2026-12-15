@@ -1,225 +1,328 @@
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import CommsHeader from './CommsHeader';
-import FrequencyTuner, { FrequencyChannel } from './FrequencyTuner';
 import TransmissionCard, { CommunityPost } from './TransmissionCard';
 import TelemetryWidget from './TelemetryWidget';
+import VirtualizedFeedItem from './VirtualizedFeedItem';
 import MeowlGuide from '../meowl/MeowlGuide';
-import Pagination from '../shared/Pagination';
 import MeowlKuruLoader from '../kuru-loader/MeowlKuruLoader';
-import { TrendingUp, Zap, Radio, Users } from 'lucide-react';
+import { TrendingUp, Zap, Radio, Users, Loader2, CheckCircle2 } from 'lucide-react';
 import './community-styles.css';
-import communityService from '../../services/communityService';
+import communityService, { PostSummary } from '../../services/communityService';
 import userService from '../../services/userService';
-import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useSeoMeta } from '../../hooks/useSeoMeta';
+
+const PAGE_SIZE = 6;
+const SCROLL_LOAD_DELAY_MS = 420;
+
+const getInitials = (name?: string) => {
+  if (!name) return 'U';
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+};
+
+const extractFirstImage = (html: string | undefined) => {
+  if (!html) return null;
+  const imgMatch = html.match(/<img[^>]+src=["']([^"']+)["']/i);
+  if (imgMatch && imgMatch[1]) return imgMatch[1];
+  const mdMatch = html.match(/!\[[^\]]*\]\(([^)]+)\)/);
+  if (mdMatch && mdMatch[1]) return mdMatch[1];
+  return null;
+};
+
+const extractTags = (text: string | undefined) => {
+  if (!text) return [] as string[];
+  const matches = text.match(/#([A-Za-z0-9_]+)/g);
+  if (!matches) return [];
+  return Array.from(new Set(matches.map((m) => m.slice(1).toLowerCase())));
+};
 
 const CommunityHUD: React.FC = () => {
   useSeoMeta({
     title: 'Cộng đồng Học tập & Chia sẻ Nghề nghiệp | SkillVerse Community',
-    description: 'Trao đổi kiến thức công nghệ, kinh nghiệm phỏng vấn, review lộ trình và học hỏi cùng cộng đồng học viên và Mentor SkillVerse.',
+    description:
+      'Trao đổi kiến thức công nghệ, kinh nghiệm phỏng vấn, review lộ trình và học hỏi cùng cộng đồng học viên và Mentor SkillVerse.',
     canonical: '/community',
   });
+
   const [posts, setPosts] = useState<CommunityPost[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [waitingCooldown, setWaitingCooldown] = useState(false);
+  const [hasMore, setHasMore] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [activeChannel, setActiveChannel] = useState('all');
-  const [currentPage, setCurrentPage] = useState(1);
+  const [topUserAvatarErrors, setTopUserAvatarErrors] = useState<Record<number, boolean>>({});
 
-  const postsPerPage = 9;
-
-  // Frequency Channels (Categories)
-  const [channels, setChannels] = useState<FrequencyChannel[]>([
-    { id: 'all', name: 'Tất cả', count: 0 },
-    { id: 'tips', name: 'Mẹo hay', count: 0 },
-    { id: 'discussion', name: 'Thảo luận', count: 0 },
-    { id: 'tutorial', name: 'Hướng dẫn', count: 0 },
-    { id: 'news', name: 'Tin tức', count: 0 },
-    { id: 'career', name: 'Tuyển dụng', count: 0 },
-  ]);
-
-  // Trending Topics by tags from backend
-  const [trendingTopics, setTrendingTopics] = useState<{ name: string; posts: number; trend: 'up' | 'down' }[]>([]);
-  const [topUsers, setTopUsers] = useState<{ userId: number; count: number; name?: string; avatar?: string }[]>([]);
-  const { loading: authLoading, isAuthenticated } = useAuth();
-
-  // Community Stats
+  const [trendingTopics, setTrendingTopics] = useState<
+    { name: string; posts: number; trend: 'up' | 'down' }[]
+  >([]);
+  const [topUsers, setTopUsers] = useState<
+    { userId: number; count: number; name?: string; avatar?: string }[]
+  >([]);
   const [communityStats, setCommunityStats] = useState([
     { label: 'Thành viên', value: 0 },
     { label: 'Bài viết', value: 0 },
     { label: 'Tương tác', value: 0 },
   ]);
 
-  useEffect(() => {
-    if (authLoading) {
-      return;
+  const { loading: authLoading, isAuthenticated } = useAuth();
+
+  const currentPageRef = useRef(0);
+  const isFetchingRef = useRef(false);
+  const cooldownTimerRef = useRef<number | null>(null);
+  const sentinelRef = useRef<HTMLDivElement>(null);
+  const profileCacheRef = useRef<Map<number, { fullName?: string; avatarUrl?: string }>>(
+    new Map(),
+  );
+  const userPostCountsRef = useRef<Map<number, { count: number; name?: string; avatar?: string }>>(
+    new Map(),
+  );
+
+  const transformAndEnrichPosts = useCallback(async (items: PostSummary[]) => {
+    const missingIds = Array.from(
+      new Set(
+        items
+          .map((p) => p.userId)
+          .filter(
+            (id): id is number =>
+              typeof id === 'number' && !profileCacheRef.current.has(id),
+          ),
+      ),
+    );
+
+    if (missingIds.length > 0) {
+      try {
+        const profiles = await Promise.all(
+          missingIds.map((id) => userService.getUserProfile(id).catch(() => null)),
+        );
+        missingIds.forEach((id, idx) => {
+          const prof = profiles[idx];
+          profileCacheRef.current.set(id, {
+            fullName: prof?.fullName,
+            avatarUrl: prof?.avatarMediaUrl,
+          });
+        });
+      } catch {
+        console.debug('resolve profile failed');
+      }
     }
 
-    fetchPosts();
-  }, [authLoading, isAuthenticated]);
+    const transformed: CommunityPost[] = items.map((post) => {
+      const img = post.thumbnailUrl || extractFirstImage(post.content);
+      const tags =
+        post.tags && post.tags.length > 0 ? post.tags : extractTags(post.content);
+      const cachedProf =
+        typeof post.userId === 'number' ? profileCacheRef.current.get(post.userId) : undefined;
+      const authorName =
+        cachedProf?.fullName ||
+        post.userFullName ||
+        (post.userId ? `User #${post.userId}` : 'Ẩn danh');
+      const authorAvatar = post.userAvatar || cachedProf?.avatarUrl || undefined;
 
-  const navigate = useNavigate();
+      if (typeof post.userId === 'number') {
+        const prev = userPostCountsRef.current.get(post.userId);
+        userPostCountsRef.current.set(post.userId, {
+          count: (prev?.count || 0) + 1,
+          name: authorName,
+          avatar: authorAvatar || prev?.avatar,
+        });
+      }
 
-  const fetchPosts = async () => {
+      return {
+        id: Number(post.id),
+        title: post.title || 'Bài viết chưa có tiêu đề',
+        content: post.content || '',
+        author: authorName,
+        authorAvatar,
+        category: post.category || 'discussion',
+        tags,
+        likes: typeof post.likeCount === 'number' ? post.likeCount : 0,
+        dislikes: typeof post.dislikeCount === 'number' ? post.dislikeCount : 0,
+        likedByCurrentUser: !!post.likedByCurrentUser,
+        dislikedByCurrentUser: !!post.dislikedByCurrentUser,
+        comments: typeof post.commentCount === 'number' ? post.commentCount : 0,
+        viewCount: typeof post.viewCount === 'number' ? post.viewCount : 0,
+        shares: 0,
+        isBookmarked: false,
+        timeAgo: post.createdAt
+          ? new Date(post.createdAt).toLocaleString('vi-VN', {
+              day: '2-digit',
+              month: '2-digit',
+              year: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit',
+            })
+          : 'Vừa xong',
+        readTime: 'Đọc 5 phút',
+        image: img || undefined,
+      };
+    });
+
+    const top = Array.from(userPostCountsRef.current.entries())
+      .map(([userId, meta]) => ({
+        userId,
+        count: meta.count,
+        name: meta.name || `User #${userId}`,
+        avatar: meta.avatar,
+      }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 5);
+    setTopUsers(top);
+
+    return transformed;
+  }, []);
+
+  const loadSidebarTelemetry = useCallback(async (fallbackPostCount: number) => {
+    try {
+      const stats = await communityService.getStats();
+      setCommunityStats([
+        { label: 'Thành viên', value: Number(stats.totalUsers) || 0 },
+        { label: 'Bài viết', value: Number(stats.totalPosts) || fallbackPostCount },
+        { label: 'Tương tác', value: Number(stats.signal) || 0 },
+      ]);
+    } catch {
+      console.debug('stats failed');
+    }
+
+    try {
+      const res = await communityService.getTrends();
+      const top = res.trends.slice(0, 5).map((t) => ({
+        name: String(t.topic),
+        posts: Number(t.count) || 0,
+        trend: 'up' as const,
+      }));
+      setTrendingTopics(top);
+    } catch {
+      console.debug('trends failed');
+    }
+  }, []);
+
+  const fetchInitialPosts = useCallback(async () => {
+    if (isFetchingRef.current) return;
+    isFetchingRef.current = true;
     try {
       setLoading(true);
       setError(null);
+      currentPageRef.current = 0;
+      userPostCountsRef.current.clear();
 
-      const { items } = await communityService.listPosts({ page: 0, size: 50, status: 'PUBLISHED' });
-
-      const extractImage = (html: string | undefined) => {
-        if (!html) return null;
-        const imgMatch = html.match(/<img[^>]+src="([^"]+)"/i);
-        if (imgMatch && imgMatch[1]) return imgMatch[1];
-        const mdMatch = html.match(/!\[[^\]]*\]\(([^)]+)\)/);
-        if (mdMatch && mdMatch[1]) return mdMatch[1];
-        return null;
-      };
-
-      const extractTags = (text: string | undefined) => {
-        if (!text) return [] as string[];
-        const matches = text.match(/#([A-Za-z0-9_]+)/g);
-        if (!matches) return [];
-        return Array.from(new Set(matches.map(m => m.slice(1).toLowerCase())));
-      };
-
-      const defaultAvatar = 'https://images.pexels.com/photos/220453/pexels-photo-220453.jpeg?auto=compress&cs=tinysrgb&w=100';
-      let transformedPosts: CommunityPost[] = items.map((post) => {
-        // Use backend thumbnailUrl if available, otherwise fallback to content extraction
-        const img = post.thumbnailUrl || extractImage(post.content);
-        
-        // Use backend tags if available, otherwise fallback to content extraction
-        const tags = (post.tags && post.tags.length > 0) ? post.tags : extractTags(post.content);
-
-        return {
-          id: Number(post.id),
-          title: post.title || 'Bài viết chưa có tiêu đề',
-          content: post.content || '',
-          author: post.userId ? `User #${post.userId}` : 'Ẩn danh',
-          authorAvatar: defaultAvatar,
-          category: post.category || 'discussion',
-          tags: tags,
-          likes: typeof post.likeCount === 'number' ? post.likeCount : 0,
-          dislikes: typeof post.dislikeCount === 'number' ? post.dislikeCount : 0,
-          likedByCurrentUser: !!post.likedByCurrentUser,
-          dislikedByCurrentUser: !!post.dislikedByCurrentUser,
-          comments: typeof post.commentCount === 'number' ? post.commentCount : 0,
-          shares: 0,
-          isBookmarked: false,
-          timeAgo: post.createdAt ? new Date(post.createdAt).toLocaleDateString('vi-VN') : 'Ẩn thời gian',
-          readTime: 'Đọc 5 phút',
-          image: img || undefined,
-        };
+      const { items, total } = await communityService.listPosts({
+        page: 0,
+        size: PAGE_SIZE,
+        status: 'PUBLISHED',
       });
 
-      // Resolve author profile (fullname + avatar) for each unique userId
-      const uniqueUserIds = Array.from(new Set(items.map(p => p.userId).filter((id): id is number => typeof id === 'number')));
-      if (uniqueUserIds.length > 0) {
-        try {
-          const profiles = await Promise.all(uniqueUserIds.map(id => userService.getUserProfile(id).catch(() => null)));
-          const profileMap = new Map<number, { fullName?: string; avatarUrl?: string }>();
-          uniqueUserIds.forEach((id, idx) => {
-            const prof = profiles[idx];
-            if (prof) profileMap.set(id, { fullName: prof.fullName, avatarUrl: prof.avatarMediaUrl });
-          });
-          const idToUserId = new Map<number, number>();
-          items.forEach(p => idToUserId.set(Number(p.id), Number(p.userId)));
-          transformedPosts = transformedPosts.map(tp => {
-            const uid = idToUserId.get(tp.id);
-            const prof = uid ? profileMap.get(uid) : undefined;
-            const authorName = prof?.fullName || tp.author;
-            const avatar = prof?.avatarUrl || defaultAvatar;
-            return { ...tp, author: authorName, authorAvatar: avatar };
-          });
+      const transformed = await transformAndEnrichPosts(items);
+      setPosts(transformed);
 
-          // Calculate Top Users
-          const userCounts: Record<number, number> = {};
-          items.forEach(p => {
-            if (p.userId) userCounts[p.userId] = (userCounts[p.userId] || 0) + 1;
-          });
-          const top = Object.entries(userCounts)
-            .map(([uid, count]) => {
-               const id = Number(uid);
-               const prof = profileMap.get(id);
-               return { 
-                 userId: id, 
-                 count, 
-                 name: prof?.fullName || `User #${id}`,
-                 avatar: prof?.avatarUrl || defaultAvatar
-               };
-            })
-            .sort((a, b) => b.count - a.count)
-            .slice(0, 5);
-          setTopUsers(top);
-        } catch { console.debug('resolve profile failed'); }
-      }
+      const totalCount = typeof total === 'number' ? total : transformed.length;
+      setHasMore(transformed.length >= PAGE_SIZE && transformed.length < totalCount);
 
-      setPosts(transformedPosts);
-
-      const updatedChannels = channels.map((channel) => {
-        if (channel.id === 'all') {
-          return { ...channel, count: transformedPosts.length };
-        } else {
-          return {
-            ...channel,
-            count: transformedPosts.filter((p) => p.category === channel.id).length,
-          };
-        }
-      });
-      setChannels(updatedChannels);
-
-      try {
-        const stats = await communityService.getStats();
-        setCommunityStats([
-          { label: 'Thành viên', value: Number(stats.totalUsers) || 0 },
-          { label: 'Bài viết', value: Number(stats.totalPosts) || transformedPosts.length },
-          { label: 'Tương tác', value: Number(stats.signal) || 0 },
-        ]);
-      } catch { console.debug('stats failed'); }
-
-      try {
-        const res = await communityService.getTrends();
-        const top = res.trends.slice(0, 5).map(t => ({ name: String(t.topic), posts: Number(t.count) || 0, trend: 'up' as const }));
-        setTrendingTopics(top);
-      } catch { console.debug('trends failed'); }
-    } catch (error) {
-      console.error('Lỗi tải bài viết:', error);
+      void loadSidebarTelemetry(totalCount);
+    } catch (err) {
+      console.error('Lỗi tải bài viết:', err);
       setError('Không thể tải bài viết. Mất kết nối.');
     } finally {
       setLoading(false);
+      isFetchingRef.current = false;
     }
-  };
+  }, [transformAndEnrichPosts, loadSidebarTelemetry]);
 
-  const handleChannelChange = (channelId: string) => {
-    setActiveChannel(channelId);
-    setCurrentPage(1);
-  };
+  const fetchNextPage = useCallback(async () => {
+    if (isFetchingRef.current || !hasMore) return;
+    isFetchingRef.current = true;
+    setLoadingMore(true);
+    setWaitingCooldown(false);
 
-  const filteredPosts =
-    activeChannel === 'all'
-      ? posts
-      : posts.filter((post) => post.category === activeChannel);
+    try {
+      const nextPage = currentPageRef.current + 1;
+      const { items, total } = await communityService.listPosts({
+        page: nextPage,
+        size: PAGE_SIZE,
+        status: 'PUBLISHED',
+      });
 
-  const startIndex = (currentPage - 1) * postsPerPage;
-  const currentPosts = filteredPosts.slice(startIndex, startIndex + postsPerPage);
+      if (items.length === 0) {
+        setHasMore(false);
+        return;
+      }
+
+      const transformed = await transformAndEnrichPosts(items);
+      currentPageRef.current = nextPage;
+
+      setPosts((prev) => {
+        const seen = new Set(prev.map((p) => p.id));
+        const uniqueNew = transformed.filter((p) => !seen.has(p.id));
+        const merged = [...prev, ...uniqueNew];
+        const totalCount = typeof total === 'number' ? total : merged.length;
+        setHasMore(
+          uniqueNew.length > 0 &&
+            items.length >= PAGE_SIZE &&
+            merged.length < totalCount,
+        );
+        return merged;
+      });
+    } catch (err) {
+      console.debug('load more posts failed', err);
+    } finally {
+      setLoadingMore(false);
+      isFetchingRef.current = false;
+    }
+  }, [hasMore, transformAndEnrichPosts]);
+
+  useEffect(() => {
+    if (authLoading) return;
+    void fetchInitialPosts();
+  }, [authLoading, isAuthenticated, fetchInitialPosts]);
+
+  // Throttled / debounced infinite scroll sentinel:
+  // If user scrolls quickly to the bottom, waits SCROLL_LOAD_DELAY_MS before loading
+  // the next batch so the page never stretches uncontrollably.
+  useEffect(() => {
+    const sentinel = sentinelRef.current;
+    if (!sentinel || loading || !hasMore) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+
+        if (entry.isIntersecting) {
+          if (isFetchingRef.current || cooldownTimerRef.current !== null) return;
+          setWaitingCooldown(true);
+          cooldownTimerRef.current = window.setTimeout(() => {
+            cooldownTimerRef.current = null;
+            void fetchNextPage();
+          }, SCROLL_LOAD_DELAY_MS);
+        } else if (cooldownTimerRef.current !== null) {
+          window.clearTimeout(cooldownTimerRef.current);
+          cooldownTimerRef.current = null;
+          setWaitingCooldown(false);
+        }
+      },
+      { rootMargin: '180px 0px' },
+    );
+
+    observer.observe(sentinel);
+    return () => {
+      observer.disconnect();
+      if (cooldownTimerRef.current !== null) {
+        window.clearTimeout(cooldownTimerRef.current);
+        cooldownTimerRef.current = null;
+      }
+    };
+  }, [loading, hasMore, fetchNextPage, posts.length]);
 
   return (
     <div className="transmission-layout">
-      <div className="transmission-container">
-        {/* Header */}
+      <div className="transmission-container community-fb-container">
+        {/* Keep Kênh Cộng Đồng Name Tag Header */}
         <CommsHeader />
 
-        {/* Frequency Tuner (Filter) */}
-        <FrequencyTuner
-          channels={channels}
-          activeChannel={activeChannel}
-          onChannelChange={handleChannelChange}
-        />
-
-        {/* Main Grid */}
-        <div className="transmission-grid">
-          {/* Left: Feed */}
-          <div>
+        {/* Main 2-column Facebook-style Feed + Sticky Telemetry Sidebar */}
+        <div className="transmission-grid community-fb-grid">
+          <main className="fb-feed-column">
             {loading ? (
               <div className="transmission-loading">
                 <MeowlKuruLoader size="medium" text="" />
@@ -230,79 +333,94 @@ const CommunityHUD: React.FC = () => {
                 <Radio className="transmission-error-icon" size={48} />
                 <h3 className="transmission-error-title">Mất kết nối</h3>
                 <p className="transmission-error-text">{error}</p>
-                <button className="retry-button" onClick={fetchPosts}>
+                <button className="retry-button" onClick={fetchInitialPosts}>
                   Kết nối lại
                 </button>
               </div>
-            ) : currentPosts.length === 0 ? (
+            ) : posts.length === 0 ? (
               <div className="transmission-empty">
                 <Radio className="transmission-empty-icon" size={48} />
                 <h3 className="transmission-empty-title">Chưa có bài viết</h3>
                 <p className="transmission-empty-text">
-                  Tần số này đang im ắng. Hãy thử chuyên mục khác.
+                  Hãy là người đầu tiên chia sẻ kiến thức với cộng đồng!
                 </p>
               </div>
             ) : (
               <>
-                <div className="transmission-feed">
-                  {currentPosts.map((post, index) => (
-                    <div key={post.id} onClick={() => navigate(`/community/${post.id}`)}>
+                <div className="fb-feed-list">
+                  {posts.map((post, index) => (
+                    <VirtualizedFeedItem key={post.id} estimatedHeight={480}>
                       <TransmissionCard post={post} index={index} />
-                    </div>
+                    </VirtualizedFeedItem>
                   ))}
                 </div>
 
-                {/* Pagination */}
-                {filteredPosts.length > postsPerPage && (
-                  <div style={{ marginTop: '2rem' }}>
-                    <Pagination
-                      totalItems={filteredPosts.length}
-                      itemsPerPage={postsPerPage}
-                      currentPage={currentPage}
-                      onPageChange={setCurrentPage}
-                    />
-                  </div>
-                )}
+                {/* Infinite Scroll Sentinel with Cooldown Indicator */}
+                <div ref={sentinelRef} className="fb-feed-sentinel">
+                  {loadingMore || waitingCooldown ? (
+                    <div className="fb-feed-loading-more">
+                      <Loader2 size={18} className="spin" />
+                      <span>Đang tải thêm bài viết...</span>
+                    </div>
+                  ) : !hasMore ? (
+                    <div className="fb-feed-end">
+                      <CheckCircle2 size={16} />
+                      <span>Bạn đã xem hết tất cả bài viết</span>
+                    </div>
+                  ) : null}
+                </div>
               </>
             )}
-          </div>
+          </main>
 
-          {/* Right: Telemetry Sidebar */}
-          <div className="telemetry-sidebar">
+          {/* Right: Sticky Telemetry Sidebar */}
+          <aside className="telemetry-sidebar community-fb-sidebar">
             <TelemetryWidget
               title="Xu hướng"
               icon={TrendingUp}
               type="trending"
               data={trendingTopics}
             />
-            
-            {/* Top Users Widget */}
+
             <div className="telemetry-widget">
               <div className="telemetry-widget-header">
                 <Users className="telemetry-icon" size={18} />
                 <h3 className="telemetry-widget-title">Người dùng nổi bật</h3>
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div className="fb-top-users-list">
                 {topUsers.length === 0 ? (
-                  <div style={{ fontSize: 13, opacity: 0.7, fontStyle: 'italic', textAlign: 'center', padding: '1rem' }}>
-                    Chưa có dữ liệu
-                  </div>
+                  <div className="fb-sidebar-empty">Chưa có dữ liệu</div>
                 ) : (
                   topUsers.map((u, idx) => (
-                    <div key={u.userId} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.5rem', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                        <div style={{ 
-                          width: 24, height: 24, borderRadius: '50%', 
-                          background: idx < 3 ? 'rgba(245, 158, 11, 0.2)' : 'rgba(255,255,255,0.1)', 
-                          color: idx < 3 ? '#f59e0b' : 'var(--text-secondary)',
-                          display: 'flex', alignItems: 'center', justifyContent: 'center',
-                          fontSize: 11, fontWeight: 700, overflow: 'hidden'
-                        }}>
-                          {u.avatar ? <img src={u.avatar} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : (idx + 1)}
+                    <div key={u.userId} className="fb-top-user-row">
+                      <div className="fb-top-user-left">
+                        <span
+                          className={`fb-rank-badge ${idx < 3 ? 'fb-rank-badge--top' : ''}`}
+                        >
+                          {idx + 1}
+                        </span>
+                        <div className="fb-avatar-wrap fb-avatar-wrap--xs">
+                          {u.avatar && !topUserAvatarErrors[u.userId] ? (
+                            <img
+                              src={u.avatar}
+                              alt={u.name || `User #${u.userId}`}
+                              className="fb-avatar-img"
+                              onError={() =>
+                                setTopUserAvatarErrors((prev) => ({
+                                  ...prev,
+                                  [u.userId]: true,
+                                }))
+                              }
+                            />
+                          ) : (
+                            <div className="fb-avatar-fallback">
+                              {getInitials(u.name)}
+                            </div>
+                          )}
                         </div>
-                        <div style={{ fontSize: '0.9rem', fontWeight: 500 }}>{u.name}</div>
+                        <span className="fb-top-user-name">{u.name}</span>
                       </div>
-                      <div style={{ fontSize: 12, color: 'var(--signal-cyan)' }}>{u.count} bài</div>
+                      <span className="fb-top-user-count">{u.count} bài</span>
                     </div>
                   ))
                 )}
@@ -315,11 +433,10 @@ const CommunityHUD: React.FC = () => {
               type="stats"
               data={communityStats}
             />
-          </div>
+          </aside>
         </div>
       </div>
 
-      {/* Meowl Guide */}
       <MeowlGuide currentPage="home" />
     </div>
   );

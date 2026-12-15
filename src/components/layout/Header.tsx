@@ -470,8 +470,8 @@ const Header: React.FC = () => {
     setTimeout(() => setIsMobileMenuToggleLocked(false), 250);
   };
 
-  // Root roles take priority over sub-admin roles (*_ADMIN)
-  // Priority: ADMIN > RECRUITER > MENTOR > *_ADMIN > USER
+  // Sub-admin roles (*_ADMIN) are helper roles and must NOT strip primary USER features.
+  const normalizedPrimaryRole = user?.primaryRole?.toUpperCase();
   const isRootAdminRole = !!user && user.roles.includes("ADMIN");
   const isSubAdminRole =
     !!user &&
@@ -482,13 +482,15 @@ const Header: React.FC = () => {
   const hasLearnerRole =
     !!user && (user.roles.includes("USER") || user.roles.includes("LEARNER"));
   const canManageBookings = isMentorRole || hasLearnerRole;
+  const isPrimaryLearner =
+    normalizedPrimaryRole === "USER" || normalizedPrimaryRole === "LEARNER";
   const isStudentRole =
     !!user &&
-    user.roles.includes("USER") &&
-    !isMentorRole &&
-    !isRecruiterRole &&
-    !isRootAdminRole &&
-    !isSubAdminRole;
+    (isPrimaryLearner ||
+      (hasLearnerRole &&
+        !isMentorRole &&
+        !isRecruiterRole &&
+        !isRootAdminRole));
   const shouldShowManagementNav =
     isAuthenticated &&
     !!user &&
@@ -720,29 +722,28 @@ const Header: React.FC = () => {
                     const userPrimaryItems = [
                       {
                         name: "Bảng Điều Khiển",
-                        description: "Theo dõi tiến độ học tập và thành tích",
+                        description: "Tiến độ học tập & thành tích",
                         path: "/dashboard",
                         icon: BarChart3,
                         requireAuth: true,
                       },
                       {
                         name: "Lộ Trình Học Tập",
-                        description: "Lộ trình học tập và phát triển kỹ năng",
+                        description: "Định hướng & phát triển kỹ năng",
                         path: "/journey",
                         icon: Map,
                         requireAuth: true,
                       },
                       {
                         name: "Trợ Lý AI",
-                        description: "Nhận hỗ trợ từ trợ lý AI thông minh",
+                        description: "Hỗ trợ học tập cùng AI",
                         path: "/chatbot",
                         icon: Bot,
                         requireAuth: true,
                       },
                       {
                         name: "Kế Hoạch AI",
-                        description:
-                          "Quản lý kế hoạch học tập cá nhân",
+                        description: "Lịch học & quản lý task",
                         path: "/study-planner",
                         icon: Calendar,
                         requireAuth: true,
@@ -978,19 +979,19 @@ const Header: React.FC = () => {
                         {[
                           {
                             name: "Khóa Học",
-                            description: "Khám phá các khóa học chất lượng cao",
+                            description: "Khóa học thực chiến chất lượng",
                             path: "/courses",
                             icon: GraduationCap,
                           },
                           {
                             name: "Cố Vấn",
-                            description: "Kết nối với chuyên gia trong ngành",
+                            description: "Học 1:1 cùng chuyên gia",
                             path: "/mentorship",
                             icon: Users,
                           },
                           {
                             name: "Cộng Đồng",
-                            description: "Tham gia cộng đồng học tập sôi động",
+                            description: "Chia sẻ & thảo luận học tập",
                             path: "/community",
                             icon: MessageSquare,
                           },
@@ -998,41 +999,24 @@ const Header: React.FC = () => {
                             ? [
                               {
                                 name: "Trò Chơi & Nhiệm Vụ",
-                                description:
-                                  "Nhiệm vụ tăng cấp, bảng xếp hạng & mini-games",
+                                description: "Nhiệm vụ, xếp hạng & mini-game",
                                 path: "/gamification",
                                 icon: Trophy,
-                              },
-                              {
-                                name: "Meowl Shop",
-                                description:
-                                  "Cửa hàng Skin Neon Tech độc quyền",
-                                path: "/meowl-shop",
-                                icon: ShoppingBag,
-                                className: "sv-mega-link--shop-highlight",
                               },
                             ]
                             : [
                               {
                                 name: "Trò Chơi",
-                                description:
-                                  "Bảng xếp hạng, huy hiệu và mini-games",
+                                description: "Xếp hạng, huy hiệu & mini-game",
                                 path: "/gamification",
                                 icon: Trophy,
-                              },
-                              {
-                                name: "Việc Làm",
-                                description:
-                                  "Tìm kiếm cơ hội việc làm phù hợp",
-                                path: "/jobs",
-                                icon: Briefcase,
                               },
                             ]),
                         ].map((item) => (
                           <Link
                             key={item.path}
                             to={item.path}
-                            className={`sv-mega-link ${item.className ?? ""}`.trim()}
+                            className="sv-mega-link"
                             onClick={(e) =>
                               handleQuickNavLinkClick(e, item.name, item.path)
                             }
@@ -1052,40 +1036,45 @@ const Header: React.FC = () => {
                     </div>
                   )}
 
-                  {/* Group 3: Learner career actions — show for anyone with USER/LEARNER role */}
+                  {/* Group 3: Learner career & shop actions — 4 balanced items */}
                   {hasLearnerRole && !isMentorRole && !isRecruiterRole && (
                     <div className="sv-mega-section">
                       <p className="sv-mega-section-title">
                         <Briefcase size={14} className="sv-section-icon" />
-                        <span>Công việc</span>
+                        <span>Công việc & Cửa hàng</span>
                       </p>
                       <div className="sv-mega-grid sv-mega-grid--tertiary">
                         {[
                           {
                             name: "Portfolio",
-                            description:
-                              "Quản lý và chia sẻ thành tích của bạn",
+                            description: "Hồ sơ năng lực & thành tích",
                             path: "/portfolio",
                             icon: User,
                           },
                           {
-                            name: "Trung tâm công việc",
-                            description:
-                              "Quản lý toàn bộ đơn ứng tuyển của bạn",
+                            name: "Trung Tâm Công Việc",
+                            description: "Theo dõi đơn ứng tuyển",
                             path: "/my-applications",
                             icon: FileText,
                           },
                           {
                             name: "Việc Làm",
-                            description: "Tìm kiếm cơ hội việc làm phù hợp",
+                            description: "Tìm kiếm cơ hội nghề nghiệp",
                             path: "/jobs",
                             icon: Briefcase,
+                          },
+                          {
+                            name: "Meowl Shop",
+                            description: "Cửa hàng Skin Neon Tech",
+                            path: "/meowl-shop",
+                            icon: ShoppingBag,
+                            className: "sv-mega-link--shop-highlight",
                           },
                         ].map((item) => (
                           <Link
                             key={item.path}
                             to={item.path}
-                            className="sv-mega-link"
+                            className={`sv-mega-link ${item.className ?? ""}`.trim()}
                             onClick={(e) =>
                               handleQuickNavLinkClick(e, item.name, item.path)
                             }
@@ -1164,14 +1153,19 @@ const Header: React.FC = () => {
                         style={{
                           position: "relative",
                           overflow: getHeaderAvatarFrame() ? "visible" : "hidden",
+                          background: getHeaderAvatarFrame()
+                            ? "transparent"
+                            : undefined,
                           border: getHeaderAvatarFrame()
                             ? "none"
                             : getPremiumColor()
                               ? `3px solid ${getPremiumColor()}`
                               : "2px solid rgba(255,255,255,0.2)",
-                          boxShadow: getPremiumColor()
-                            ? `0 0 15px ${getPremiumColor()}`
-                            : undefined,
+                          boxShadow: getHeaderAvatarFrame()
+                            ? "none"
+                            : getPremiumColor()
+                              ? `0 0 15px ${getPremiumColor()}`
+                              : undefined,
                         }}
                       >
                         {resolvedHeaderAvatar ? (
@@ -1193,10 +1187,12 @@ const Header: React.FC = () => {
                             alt="Khung thành viên"
                             style={{
                               position: "absolute",
-                              top: "50%",
+                              top: "45%",
                               left: "50%",
                               width: "148%",
                               height: "148%",
+                              maxWidth: "none",
+                              maxHeight: "none",
                               transform: "translate(-50%, -50%)",
                               objectFit: "contain",
                               pointerEvents: "none",

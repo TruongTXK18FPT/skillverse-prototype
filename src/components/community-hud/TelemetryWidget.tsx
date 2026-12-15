@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { TrendingUp, Users, FileText, Zap, LucideIcon } from 'lucide-react';
+import { LucideIcon } from 'lucide-react';
 
 interface TrendingTopic {
   name: string;
@@ -59,7 +59,14 @@ const TelemetryWidget: React.FC<TelemetryWidgetProps> = ({ title, icon: Icon, ty
 
   const renderTrendingTopics = () => {
     const topics = data as TrendingTopic[];
-    const maxPosts = Math.max(...topics.map((t) => t.posts));
+    if (topics.length === 0) {
+      return (
+        <div className="fb-sidebar-empty">
+          Chưa có chủ đề xu hướng
+        </div>
+      );
+    }
+    const maxPosts = Math.max(1, ...topics.map((t) => t.posts));
 
     return (
       <div className="spectrum-analyzer">

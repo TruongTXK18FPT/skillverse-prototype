@@ -26,9 +26,13 @@ const ProfileRouter = () => {
       return;
     }
 
-    // Route based on user role
-    if (user.roles && user.roles.length > 0) {
-      const primaryRole = user.roles[0]; // Use first role as primary
+    // Route based on primaryRole first (sub-admin roles are helper roles)
+    if (user.primaryRole || (user.roles && user.roles.length > 0)) {
+      const primaryRole = (
+        user.primaryRole ||
+        user.roles?.[0] ||
+        'USER'
+      ).toUpperCase();
 
       switch (primaryRole) {
         case 'MENTOR':

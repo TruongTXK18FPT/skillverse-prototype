@@ -656,7 +656,7 @@
 .sv-q-drawer-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 1280;
+  z-index: 100100;
   background: rgba(4, 8, 18, 0.72);
   backdrop-filter: blur(4px);
   display: flex;
@@ -721,7 +721,17 @@
 .sv-q-drawer__body {
   flex: 1;
   overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
   padding: 16px 18px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.sv-q-drawer__body::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 .sv-q-drawer__footer {
@@ -758,7 +768,7 @@
 .sv-lvl-modal-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 1400;
+  z-index: 100200;
   background: rgba(3, 7, 16, 0.8);
   backdrop-filter: blur(5px);
   display: flex;
@@ -833,15 +843,15 @@
    6. HEADER DROPDOWN COMPACT WIDGET
    =========================== */
 .sv-dd-quest-card {
-  padding: 10px 11px;
-  margin-bottom: 6px;
+  padding: 8px 10px;
+  margin-bottom: 5px;
   background: linear-gradient(135deg, #0f192d 0%, #0a1120 100%);
   border: 1px solid #253a5a;
   border-left: 3px solid #22d3ee;
-  border-radius: 3px;
+  border-radius: 8px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 5px;
 }
 
 .sv-dd-quest-card__top {
@@ -873,13 +883,13 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 7px 10px;
+  padding: 5.5px 9px;
   background: rgba(34, 211, 238, 0.1);
   border: 1px solid rgba(34, 211, 238, 0.35);
-  border-radius: 2px;
+  border-radius: 6px;
   color: #e2e8f0;
   font-family: var(--sv-q-mono);
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.16s ease;
