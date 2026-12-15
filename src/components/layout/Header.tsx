@@ -470,8 +470,8 @@ const Header: React.FC = () => {
     setTimeout(() => setIsMobileMenuToggleLocked(false), 250);
   };
 
-  // Root roles take priority over sub-admin roles (*_ADMIN)
-  // Priority: ADMIN > RECRUITER > MENTOR > *_ADMIN > USER
+  // Sub-admin roles (*_ADMIN) are helper roles and must NOT strip primary USER features.
+  const normalizedPrimaryRole = user?.primaryRole?.toUpperCase();
   const isRootAdminRole = !!user && user.roles.includes("ADMIN");
   const isSubAdminRole =
     !!user &&
@@ -482,13 +482,15 @@ const Header: React.FC = () => {
   const hasLearnerRole =
     !!user && (user.roles.includes("USER") || user.roles.includes("LEARNER"));
   const canManageBookings = isMentorRole || hasLearnerRole;
+  const isPrimaryLearner =
+    normalizedPrimaryRole === "USER" || normalizedPrimaryRole === "LEARNER";
   const isStudentRole =
     !!user &&
-    user.roles.includes("USER") &&
-    !isMentorRole &&
-    !isRecruiterRole &&
-    !isRootAdminRole &&
-    !isSubAdminRole;
+    (isPrimaryLearner ||
+      (hasLearnerRole &&
+        !isMentorRole &&
+        !isRecruiterRole &&
+        !isRootAdminRole));
   const shouldShowManagementNav =
     isAuthenticated &&
     !!user &&

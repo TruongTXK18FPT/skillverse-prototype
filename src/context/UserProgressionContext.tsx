@@ -100,14 +100,29 @@ export const UserProgressionProvider: React.FC<{ children: React.ReactNode }> = 
 
   const isEligibleLearner = useMemo(() => {
     if (!isAuthenticated || !user) return false;
-    const roles = user.roles || [];
+    const primaryRole = user.primaryRole?.toUpperCase();
+    const roles = (user.roles || []).map((r) => r.toUpperCase());
+
+    // Primary role takes precedence: sub-admin roles (*_ADMIN or secondary ADMIN)
+    // are helper roles and must NOT strip learner/user features (level, frames, missions).
+    if (primaryRole === "USER" || primaryRole === "LEARNER") {
+      return true;
+    }
+    if (
+      primaryRole === "MENTOR" ||
+      primaryRole === "RECRUITER" ||
+      primaryRole === "ADMIN"
+    ) {
+      return false;
+    }
+
+    // Fallback when primaryRole is absent on stored user payload
     const hasLearner = roles.includes("USER") || roles.includes("LEARNER");
-    const isNonLearnerStaff =
+    const isNonLearnerPrimary =
       roles.includes("MENTOR") ||
       roles.includes("RECRUITER") ||
-      roles.includes("ADMIN") ||
-      roles.some((r) => r.endsWith("_ADMIN"));
-    return hasLearner && !isNonLearnerStaff;
+      (roles.includes("ADMIN") && !hasLearner);
+    return hasLearner && !isNonLearnerPrimary;
   }, [isAuthenticated, user]);
 
   const applyProgressionUpdate = useCallback((nextProg: UserProgression) => {
