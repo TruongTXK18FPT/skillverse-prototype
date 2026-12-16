@@ -6,19 +6,14 @@ import {
   Crown,
   Gem,
   Wallet,
-  Rocket,
   Star,
   Sparkles,
-  Info,
+  CheckCircle2,
 } from "lucide-react";
 import { PremiumPlan, UserSubscriptionResponse } from "../../data/premiumDTOs";
 import { UserProfileResponse } from "../../data/userDTOs";
 import { WalletResponse } from "../../data/walletDTOs";
 import "./rank-styles.css";
-
-// Import avatar frames directly here or pass them as props.
-// Since we want to encapsulate, let's accept them as props or import if they are static assets.
-// Assuming they are passed as props for flexibility.
 
 interface RankCardProps {
   plan: PremiumPlan;
@@ -33,10 +28,6 @@ interface RankCardProps {
   userProfile: UserProfileResponse | null;
   frameImage: string | null;
   fallbackAvatarUrl?: string;
-  onViewInvoice?: () => void;
-  onEnableAutoRenew?: () => void;
-  onCancelAutoRenew?: () => void;
-  onCancelSubscription?: () => void;
   showStudentVerifyCta?: boolean;
   onStudentVerify?: () => void;
   targetLabel?: string;
@@ -61,10 +52,6 @@ const RankCard: React.FC<RankCardProps> = ({
   userProfile,
   frameImage,
   fallbackAvatarUrl,
-  onViewInvoice,
-  onEnableAutoRenew,
-  onCancelAutoRenew,
-  onCancelSubscription,
   showStudentVerifyCta,
   onStudentVerify,
   targetLabel,
@@ -85,6 +72,22 @@ const RankCard: React.FC<RankCardProps> = ({
       default:
         return 0;
     }
+  };
+
+  const getRecruiterTierClass = (name: string) => {
+    if (name.includes("enterprise")) return "hall-rank-recruiter-enterprise";
+    return "hall-rank-recruiter-business";
+  };
+
+  const getRecruiterTierIcon = (name: string) => {
+    if (name.includes("enterprise")) return Crown;
+    return Star;
+  };
+
+  const getRecruiterBadge = (name: string) => {
+    if (name.includes("enterprise")) return "Doanh nghiệp";
+    if (name.includes("plus")) return "Nâng cao";
+    return "Nhà tuyển dụng";
   };
 
   const getTierClass = (planType: string) => {
@@ -124,17 +127,17 @@ const RankCard: React.FC<RankCardProps> = ({
   const getTierBadge = (planType: string) => {
     switch (planType) {
       case "FREE_TIER":
-        return "MIỄN PHÍ";
+        return "Tiêu chuẩn";
       case "STUDENT_PACK":
-        return "SINH VIÊN";
+        return "Sinh viên";
       case "PREMIUM_BASIC":
-        return "CƠ BẢN";
+        return "Nâng cao";
       case "PREMIUM_PLUS":
-        return "CHUYÊN GIA";
+        return "Chuyên gia";
       case "RECRUITER_PRO":
         return getRecruiterBadge(plan.name);
       default:
-        return plan.displayName?.toUpperCase() || "KHÔNG XÁC ĐỊNH";
+        return plan.displayName || "Gói dịch vụ";
     }
   };
 
@@ -160,17 +163,6 @@ const RankCard: React.FC<RankCardProps> = ({
     return num.toLocaleString("vi-VN");
   };
 
-  const formatCountdown = (remainingMs: number) => {
-    const totalSeconds = Math.max(0, Math.floor(remainingMs / 1000));
-    const hours = Math.floor(totalSeconds / 3600);
-    const minutes = Math.floor((totalSeconds % 3600) / 60);
-    const seconds = totalSeconds % 60;
-
-    return [hours, minutes, seconds]
-      .map((value) => String(value).padStart(2, "0"))
-      .join(":");
-  };
-
   const parseFeatures = (featuresString: string): string[] => {
     try {
       return JSON.parse(featuresString);
@@ -179,31 +171,14 @@ const RankCard: React.FC<RankCardProps> = ({
     }
   };
 
-  // Helper functions for recruiter plan differentiation
-  const getRecruiterTierClass = (name: string) => {
-    if (name.includes("enterprise")) return "hall-rank-recruiter-enterprise";
-    return "hall-rank-recruiter-business";
-  };
-
-  const getRecruiterTierIcon = (name: string) => {
-    if (name.includes("enterprise")) return Crown;
-    return Star;
-  };
-
-  const getRecruiterBadge = (name: string) => {
-    if (name.includes("enterprise")) return "DOANH NGHIỆP";
-    if (name.includes("plus")) return "NÂNG CAO";
-    return "NHÀ TUYỂN DỤNG";
-  };
-
   const IconComponent = getTierIcon(plan.planType);
   const tierClass = getTierClass(plan.planType);
   const features = parseFeatures(plan.features);
   const isFreeTier = plan.planType === "FREE_TIER";
+  const numericPrice = parseFloat(plan.price);
   const currentPlanPrice = parseFloat(
     graceWindowInfo?.currentPlan.price ?? "0",
   );
-  const targetPlanPrice = parseFloat(plan.price);
   const currentPlanOrder = getPlanUpgradeOrder(
     graceWindowInfo?.currentPlan.planType ?? "FREE_TIER",
   );
@@ -214,38 +189,13 @@ const RankCard: React.FC<RankCardProps> = ({
     !isFreeTier &&
     (targetPlanOrder > currentPlanOrder ||
       (targetPlanOrder === currentPlanOrder &&
-        targetPlanPrice > currentPlanPrice)),
-  );
-  const countdownLabel = graceWindowInfo?.isActive
-    ? formatCountdown(graceWindowInfo.remainingMs)
-    : null;
-  const hasGraceWindowExpired = Boolean(
-    isCurrentPlan && graceWindowInfo && !graceWindowInfo.isActive,
-  );
-  const graceHelpText = "72h được tính từ lúc mua gói hiện tại.";
-  const scheduledChangePlan = isCurrentPlan
-    ? currentSub?.scheduledChangePlan
-    : null;
-  const scheduledChangeEffectiveDate = isCurrentPlan
-    ? currentSub?.scheduledChangeEffectiveDate
-    : null;
-  const scheduledChangeDateLabel = scheduledChangeEffectiveDate
-    ? new Date(scheduledChangeEffectiveDate).toLocaleDateString("vi-VN")
-    : null;
-  const scheduledChangeAutoRenew = Boolean(
-    isCurrentPlan && currentSub?.scheduledChangeAutoRenew,
+        numericPrice > currentPlanPrice)),
   );
   const isScheduledTarget = Boolean(
     !isCurrentPlan &&
     currentSub?.scheduledChangePlan?.id &&
     currentSub.scheduledChangePlan.id === plan.id,
   );
-  const autoRenewManagedAfterSwitch = Boolean(
-    isCurrentPlan && scheduledChangePlan,
-  );
-  const effectiveAutoRenew = autoRenewManagedAfterSwitch
-    ? scheduledChangeAutoRenew
-    : Boolean(currentSub?.autoRenew);
 
   const handleWalletAction = () => {
     if (!isAuthenticated) {
@@ -258,296 +208,166 @@ const RankCard: React.FC<RankCardProps> = ({
     onWalletPayment(plan.name);
   };
 
+  const avatarSrc = userProfile?.avatarMediaUrl || fallbackAvatarUrl;
+
   return (
-    <div
+    <article
       className={`hall-rank-card ${tierClass} ${isCurrentPlan ? "active" : ""}`}
     >
-      {plan.planType === "STUDENT_PACK" && (
-        <div className="hall-tag hall-tag-student">SINH VIÊN</div>
-      )}
-      {plan.planType === "PREMIUM_BASIC" && (
-        <div className="hall-tag hall-tag-popular">PHỔ BIẾN</div>
-      )}
-      {/* Light Beam Effect */}
-      <div className="hall-light-beam"></div>
+      {/* Top-right single corner pill */}
+      {isCurrentPlan ? (
+        <div className="hall-tag hall-tag-current">Đang sử dụng</div>
+      ) : plan.planType === "PREMIUM_BASIC" ? (
+        <div className="hall-tag hall-tag-popular">Phổ biến</div>
+      ) : plan.planType === "STUDENT_PACK" ? (
+        <div className="hall-tag hall-tag-student">Ưu đãi SV</div>
+      ) : isEligibleUpgradeTarget ? (
+        <div className="hall-tag hall-tag-discount">
+          <Sparkles size={10} aria-hidden="true" />
+          <span>Giảm trừ 72h</span>
+        </div>
+      ) : null}
 
-      {/* Top: Floating Avatar Frame */}
-      <div className="hall-card-top">
-        <div className="hall-aura"></div>
-        <div className="hall-avatar-container">
-          {(() => {
-            const avatarSrc = userProfile?.avatarMediaUrl || fallbackAvatarUrl;
-            if (avatarSrc) {
-              return (
-                <img
-                  src={avatarSrc}
-                  alt="User Avatar"
-                  className="hall-avatar-img"
-                />
-              );
-            }
-            return (
-              <div
-                className="hall-avatar-img"
-                style={{
-                  background: "#334155",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <IconComponent size={40} color="#fff" />
-              </div>
-            );
-          })()}
-          {frameImage && (
-            <img src={frameImage} alt="Rank Frame" className="hall-frame-img" />
+      {/* Uniform Card Header */}
+      <div className="hall-card-header">
+        <div className="hall-avatar-mini">
+          <div className="hall-aura" aria-hidden="true" />
+          {avatarSrc ? (
+            <img
+              src={avatarSrc}
+              alt="Avatar khung gói"
+              className="hall-avatar-img"
+            />
+          ) : (
+            <div className="hall-avatar-fallback">
+              <IconComponent size={20} />
+            </div>
           )}
+          {frameImage && (
+            <img
+              src={frameImage}
+              alt=""
+              aria-hidden="true"
+              className="hall-frame-img"
+            />
+          )}
+        </div>
+
+        <div className="hall-card-title-group">
+          <span className="hall-rank-badge">{getTierBadge(plan.planType)}</span>
+          <h2 className="hall-rank-name-original">
+            {getOriginalName(plan.planType)}
+          </h2>
         </div>
       </div>
 
-      {/* Middle: Info */}
-      <div className="hall-card-body">
-        <div className="hall-rank-badge">{getTierBadge(plan.planType)}</div>
-        <div className="hall-rank-name-original">
-          {getOriginalName(plan.planType)}
-        </div>
+      {/* Uniform 2-Line Description */}
+      <p className="hall-description" title={plan.description}>
+        {plan.description}
+      </p>
 
-        <p className="hall-description">{plan.description}</p>
-
-        <div className="hall-price">
-          {parseFloat(plan.price) === 0 ? "Miễn phí" : formatPrice(plan.price)}
-          {parseFloat(plan.price) > 0 && (
-            <div className="hall-currency">VND</div>
-          )}
-        </div>
-        <div className="hall-period">
-          {parseFloat(plan.price) > 0 &&
-            (plan.durationMonths > 120
-              ? "Vĩnh viễn"
+      {/* Uniform Single-Row Price */}
+      <div className="hall-price-row">
+        <span className="hall-price-amount">
+          {numericPrice === 0 ? "Miễn phí" : formatPrice(plan.price)}
+        </span>
+        {numericPrice > 0 && (
+          <span className="hall-price-unit">
+            ₫
+            {plan.durationMonths > 120
+              ? " / vĩnh viễn"
               : plan.durationMonths === 1
-                ? "/ tháng"
-                : `/ ${plan.durationMonths} tháng`)}
-        </div>
-
-        {isScheduledTarget && scheduledChangeDateLabel && (
-          <div className="hall-plan-badge-inline hall-plan-badge-inline--scheduled">
-            <Wallet size={12} aria-hidden="true" />
-            <span>Đã lên lịch từ {scheduledChangeDateLabel}</span>
-          </div>
+                ? " / tháng"
+                : ` / ${plan.durationMonths} tháng`}
+          </span>
         )}
+      </div>
 
-        {isCurrentPlan && graceWindowInfo?.isActive && countdownLabel && (
-          <div className="hall-upgrade-window hall-upgrade-window--current">
-            <div className="hall-upgrade-window__badge">
-              <Sparkles size={12} aria-hidden="true" />
-              <span>Thời gian giữ ưu đãi</span>
-            </div>
-            <div className="hall-upgrade-window__header">
-              <Rocket size={14} aria-hidden="true" />
-              <span>Bạn còn {countdownLabel}</span>
-              <span
-                className="hall-upgrade-window__help"
-                title={graceHelpText}
-                aria-label={graceHelpText}
-              >
-                <Info size={13} aria-hidden="true" />
-              </span>
-            </div>
-            <p className="hall-upgrade-window__text">
-              Đây là thời gian còn lại để bạn nâng lên gói cao hơn và vẫn được
-              giảm trừ.
-            </p>
-          </div>
-        )}
-
-        {isEligibleUpgradeTarget && (
-          <div className="hall-upgrade-window hall-upgrade-window--target">
-            <div className="hall-upgrade-window__badge hall-upgrade-window__badge--target">
-              <Sparkles size={12} aria-hidden="true" />
-              <span>Giữ giảm trừ khi nâng cấp</span>
-            </div>
-            <p className="hall-upgrade-window__text">
-              Nâng cấp gói này để được giảm trừ từ gói hiện tại.
-            </p>
-          </div>
-        )}
-
-        {hasGraceWindowExpired && (
-          <div className="hall-upgrade-window hall-upgrade-window--expired">
-            <div className="hall-upgrade-window__header">
-              <Info size={14} aria-hidden="true" />
-              <span>Ưu đãi nâng cấp đã kết thúc</span>
-            </div>
-            <p className="hall-upgrade-window__text">
-              Nâng cấp sau thời điểm này sẽ tính theo chính sách hiện tại của
-              gói.
-            </p>
-          </div>
-        )}
-
-        {scheduledChangePlan && scheduledChangeDateLabel && (
-          <div className="hall-plan-status-line">
-            <Info size={13} aria-hidden="true" />
-            <span>
-              Sắp chuyển gói từ {scheduledChangeDateLabel}
-              {scheduledChangeAutoRenew ? " • Tự gia hạn bật" : ""}
+      {/* Divider + Features (flex: 1 keeps bottom CTAs perfectly aligned across all 4 cards) */}
+      <div className="hall-features-divider" />
+      <ul
+        className="hall-features"
+        aria-label={`Quyền lợi ${getOriginalName(plan.planType)}`}
+      >
+        {features.map((feature, idx) => (
+          <li key={idx} className="hall-feature-item">
+            <span className="hall-feature-icon-wrapper" aria-hidden="true">
+              <Check size={12} className="hall-feature-icon" />
             </span>
-          </div>
-        )}
+            <span>{feature}</span>
+          </li>
+        ))}
+      </ul>
 
-        {/* Features */}
-        <div className="hall-features">
-          {features.map((feature, idx) => (
-            <div key={idx} className="hall-feature-item">
-              <div className="hall-feature-icon-wrapper">
-                <Check size={10} className="hall-feature-icon" />
-              </div>
-              <span>{feature}</span>
-            </div>
-          ))}
-        </div>
-
-        {/* Action Button */}
-        {!isFreeTier &&
-          (isCurrentPlan ? (
-            <div
-              style={{
-                width: "100%",
-                display: "flex",
-                flexDirection: "column",
-                gap: "8px",
-              }}
+      {/* Uniform Bottom CTA Footer */}
+      <div className="hall-cta-footer">
+        {isFreeTier ? (
+          <button type="button" className="hall-btn hall-btn--muted" disabled>
+            {isCurrentPlan ? "Gói hiện tại" : "Mặc định miễn phí"}
+          </button>
+        ) : isCurrentPlan ? (
+          <button
+            type="button"
+            className="hall-btn hall-btn--active-state"
+            disabled
+          >
+            <CheckCircle2 size={15} aria-hidden="true" />
+            <span>Gói đang sử dụng</span>
+          </button>
+        ) : showStudentVerifyCta ? (
+          <div className="hall-student-cta-group">
+            <button
+              type="button"
+              className="hall-btn hall-btn-student-verify"
+              onClick={onStudentVerify}
+              disabled={!onStudentVerify}
             >
-              <button className="hall-btn" disabled>
-                CẤP ĐỘ HIỆN TẠI
-              </button>
-
-              <div className="hall-current-plan-actions">
-                {onViewInvoice && (
-                  <button
-                    onClick={onViewInvoice}
-                    className="hall-btn"
-                    style={{ fontSize: "0.8rem", padding: "8px", opacity: 0.9 }}
-                  >
-                    Xem Hóa Đơn
-                  </button>
-                )}
-
-                {effectiveAutoRenew && onCancelAutoRenew && (
-                  <button
-                    onClick={onCancelAutoRenew}
-                    className="hall-btn hall-btn-autorenew hall-btn-autorenew--enabled"
-                    style={{
-                      fontSize: "0.8rem",
-                      padding: "8px",
-                      opacity: 0.95,
-                    }}
-                  >
-                    {autoRenewManagedAfterSwitch
-                      ? "TỰ GIA HẠN SAU KHI CHUYỂN"
-                      : "ĐANG BẬT TỰ ĐỘNG GIA HẠN"}
-                  </button>
-                )}
-
-                {!effectiveAutoRenew && onEnableAutoRenew && (
-                  <button
-                    onClick={onEnableAutoRenew}
-                    className="hall-btn hall-btn-autorenew hall-btn-autorenew--disabled"
-                    style={{
-                      fontSize: "0.8rem",
-                      padding: "8px",
-                      opacity: 0.95,
-                    }}
-                  >
-                    {autoRenewManagedAfterSwitch
-                      ? "BẬT TỰ GIA HẠN SAU KHI CHUYỂN"
-                      : "BẬT TỰ ĐỘNG GIA HẠN"}
-                  </button>
-                )}
-
-                {onCancelSubscription && (
-                  <button
-                    onClick={onCancelSubscription}
-                    className="hall-btn"
-                    style={{
-                      fontSize: "0.8rem",
-                      padding: "8px",
-                      borderColor: "#ef4444",
-                      color: "#ef4444",
-                    }}
-                  >
-                    Hủy Đăng Ký
-                  </button>
-                )}
-              </div>
-            </div>
-          ) : (
-            <div className="hall-plan-action-stack">
-              {showStudentVerifyCta && (
-                <button
-                  type="button"
-                  className="hall-btn hall-btn-student-verify"
-                  onClick={onStudentVerify}
-                  disabled={!onStudentVerify}
-                >
-                  <GraduationCap
-                    size={16}
-                    style={{
-                      marginRight: "8px",
-                      verticalAlign: "text-bottom",
-                    }}
-                  />
-                  XÁC THỰC SINH VIÊN
-                </button>
-              )}
-
-              {isAuthenticated && walletData ? (
-                <button
-                  className="hall-btn"
-                  onClick={handleWalletAction}
-                  onMouseEnter={() => onPlanPreview?.(plan.name)}
-                  onFocus={() => onPlanPreview?.(plan.name)}
-                  disabled={processing || isScheduledTarget}
-                >
-                  <Wallet
-                    size={16}
-                    style={{
-                      marginRight: "8px",
-                      verticalAlign: "text-bottom",
-                    }}
-                  />
-                  {isScheduledTarget
-                    ? "ĐÃ LÊN LỊCH"
-                    : showStudentVerifyCta
-                      ? "THANH TOÁN (CẦN XÁC THỰC)"
-                      : targetLabel
-                        ? `${targetLabel} (VÍ)`
-                        : "THANH TOÁN VÍ"}
-                </button>
-              ) : (
-                <button
-                  className="hall-btn"
-                  onClick={handleWalletAction}
-                  disabled={processing || isScheduledTarget}
-                >
-                  {isScheduledTarget
-                    ? "ĐÃ LÊN LỊCH"
-                    : !isAuthenticated
-                      ? "ĐĂNG NHẬP ĐỂ TRUY CẬP"
-                      : targetLabel || "XÁC NHẬN NÂNG CẤP"}
-                </button>
-              )}
-            </div>
-          ))}
-
-        {isFreeTier && (
-          <button className="hall-btn" disabled style={{ opacity: 0.5 }}>
-            TIÊU CHUẨN
+              <GraduationCap size={15} aria-hidden="true" />
+              <span>Xác thực sinh viên</span>
+            </button>
+            <button
+              type="button"
+              className="hall-sub-link"
+              onClick={handleWalletAction}
+              disabled={processing || isScheduledTarget}
+            >
+              Hoặc tiếp tục thanh toán ví
+            </button>
+          </div>
+        ) : isAuthenticated && walletData ? (
+          <button
+            type="button"
+            className="hall-btn hall-btn--primary"
+            onClick={handleWalletAction}
+            onMouseEnter={() => onPlanPreview?.(plan.name)}
+            onFocus={() => onPlanPreview?.(plan.name)}
+            disabled={processing || isScheduledTarget}
+          >
+            <Wallet size={15} aria-hidden="true" />
+            <span>
+              {isScheduledTarget
+                ? "Đã lên lịch"
+                : targetLabel || "Thanh toán ví"}
+            </span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="hall-btn hall-btn--primary"
+            onClick={handleWalletAction}
+            disabled={processing || isScheduledTarget}
+          >
+            <span>
+              {isScheduledTarget
+                ? "Đã lên lịch"
+                : !isAuthenticated
+                  ? "Đăng nhập để nâng cấp"
+                  : targetLabel || "Nâng cấp ngay"}
+            </span>
           </button>
         )}
       </div>
-    </div>
+    </article>
   );
 };
 

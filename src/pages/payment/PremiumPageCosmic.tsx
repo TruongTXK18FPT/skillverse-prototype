@@ -418,7 +418,7 @@ const PremiumPageCosmic = () => {
           !studentVerificationApproved
         }
         onStudentVerify={handleOpenStudentVerification}
-        targetLabel={hasActive ? "NÂNG CẤP NGAY" : "Mở Khóa Ngay"}
+        targetLabel={hasActive ? "Nâng cấp ngay" : "Mở khóa ngay"}
       />
 
       {/* FAQ Section */}

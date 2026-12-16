@@ -198,82 +198,11 @@ const UplinkHeader: React.FC<UplinkHeaderProps> = ({
 
   return (
     <header className="ms-header-shell">
-      {/* Cinematic Constellation Hero Banner */}
+      {/* Clean Minimal Hero Banner */}
       <div className="ms-hero-banner">
-        {/* Multi-Tone Aurora + Neural Constellation SVG Backdrop */}
+        {/* Soft Aurora Ambient Backdrop (minimal, uncluttered) */}
         <div className="ms-hero-aurora" aria-hidden="true" />
-        <svg
-          className="ms-hero-constellation-svg"
-          viewBox="0 0 1200 320"
-          fill="none"
-          preserveAspectRatio="xMidYMid slice"
-          aria-hidden="true"
-        >
-          <defs>
-            <linearGradient id="msStreamA" x1="0%" y1="100%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#06b6d4" stopOpacity="0" />
-              <stop offset="35%" stopColor="#38bdf8" stopOpacity="0.6" />
-              <stop offset="70%" stopColor="#818cf8" stopOpacity="0.45" />
-              <stop offset="100%" stopColor="#a855f7" stopOpacity="0" />
-            </linearGradient>
-            <linearGradient id="msStreamB" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#22d3ee" stopOpacity="0" />
-              <stop offset="50%" stopColor="#38bdf8" stopOpacity="0.42" />
-              <stop offset="100%" stopColor="#c084fc" stopOpacity="0" />
-            </linearGradient>
-            <radialGradient id="msCoreGlow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.48" />
-              <stop offset="55%" stopColor="#6366f1" stopOpacity="0.16" />
-              <stop offset="100%" stopColor="#6366f1" stopOpacity="0" />
-            </radialGradient>
-          </defs>
-
-          {/* Luminous flowing light streams */}
-          <path
-            d="M280 280 C 440 210, 520 90, 680 140 C 810 180, 900 95, 1080 55"
-            stroke="url(#msStreamA)"
-            strokeWidth="1.6"
-          />
-          <path
-            d="M320 305 C 470 235, 560 155, 695 160 C 820 165, 920 130, 1060 95"
-            stroke="url(#msStreamB)"
-            strokeWidth="1.1"
-          />
-          <path
-            d="M360 70 C 495 110, 580 185, 725 145 C 835 115, 925 190, 1030 240"
-            stroke="url(#msStreamB)"
-            strokeWidth="1"
-            strokeDasharray="4 6"
-          />
-
-          {/* Constellation connection edges around hub */}
-          <g stroke="rgba(125, 211, 252, 0.22)" strokeWidth="0.9">
-            <line x1="470" y1="88" x2="615" y2="152" />
-            <line x1="760" y1="84" x2="615" y2="152" />
-            <line x1="655" y1="238" x2="615" y2="152" />
-            <line x1="470" y1="88" x2="535" y2="48" />
-            <line x1="760" y1="84" x2="860" y2="62" />
-            <line x1="760" y1="84" x2="845" y2="165" />
-            <line x1="655" y1="238" x2="770" y2="230" />
-            <line x1="470" y1="88" x2="415" y2="178" />
-          </g>
-
-          {/* Subtle glowing constellation stars */}
-          <g fill="#bae6fd">
-            <circle cx="415" cy="178" r="2.2" opacity="0.65" />
-            <circle cx="470" cy="88" r="3" opacity="0.85" />
-            <circle cx="535" cy="48" r="2" opacity="0.55" />
-            <circle cx="760" cy="84" r="3" opacity="0.85" />
-            <circle cx="860" cy="62" r="2.2" opacity="0.55" />
-            <circle cx="845" cy="165" r="2.4" opacity="0.5" />
-            <circle cx="770" cy="230" r="2" opacity="0.55" />
-            <circle cx="920" cy="112" r="1.8" opacity="0.45" />
-            <circle cx="385" cy="122" r="1.8" opacity="0.45" />
-          </g>
-
-          {/* Center ambient hub glow */}
-          <circle cx="620" cy="154" r="138" fill="url(#msCoreGlow)" />
-        </svg>
+        <div className="ms-hero-ambient-arc" aria-hidden="true" />
 
         {/* Full-Bleed Inner Grid Container */}
         <div className="ms-hero-inner">
@@ -304,10 +233,9 @@ const UplinkHeader: React.FC<UplinkHeaderProps> = ({
               aria-label="Mạng lưới Mentor nổi bật"
             >
               <div className="ms-orbit-core-wrap" aria-hidden="true">
-                <div className="ms-orbit-ring ms-orbit-ring--outer" />
                 <div className="ms-orbit-ring ms-orbit-ring--inner" />
                 <div className="ms-orbit-core">
-                  <Sparkles size={16} />
+                  <Sparkles size={15} />
                 </div>
               </div>
 

@@ -12,6 +12,7 @@ import PremiumVaultSection from "../../components/home/PremiumVaultSection";
 import TeamShowcaseSection from "../../components/home/TeamShowcaseSection";
 import PlatformReviewsSection from "../../components/home/PlatformReviewsSection";
 import ScrollRevealSection from "../../components/home/ScrollRevealSection";
+import ShootingStarsLayer from "../../components/home/ShootingStarsLayer";
 import { useSeoMeta } from "../../hooks/useSeoMeta";
 import "../../styles/HomePage.css";
 import "../../styles/HomeAwardV2.css";
@@ -220,6 +221,9 @@ const HomePage = () => {
 
   return (
     <div className="homepage-container">
+      {/* Subtle random shooting stars across the cosmic sky */}
+      <ShootingStarsLayer />
+
       {/* 1. Hero Slider Section */}
       <section
         className="slider-hero-section"

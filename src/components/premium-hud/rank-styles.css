@@ -1,976 +1,803 @@
-/* Hall of Ranks Styles */
+/* ============================================================================
+   SKILLVERSE PREMIUM PLANS — COMPACT, SCANNABLE COSMIC SAAS DESIGN
+   ============================================================================ */
 
 :root {
-  --rank-bronze: #cd7f32;
-  --rank-silver: #e2e8f0;
+  --rank-bronze: #94a3b8;
+  --rank-silver: #cbd5e1;
   --rank-gold: #fbbf24;
-  --rank-diamond: #22d3ee; /* Cyan for Diamond/Cosmic */
-  --rank-bg: #050b14;
-  --rank-card-bg: rgba(15, 23, 42, 0.6);
-  --rank-text: #e2e8f0;
+  --rank-diamond: #22d3ee;
+  --rank-bg: #050a14;
+  --rank-text: #f1f5f9;
   --rank-text-muted: #94a3b8;
-  --rank-border: rgba(255, 255, 255, 0.1);
+  --rank-border: rgba(148, 163, 184, 0.16);
 }
 
 .hall-container {
-  background-color: var(--rank-bg);
-  min-height: 100vh;
-  color: var(--rank-text);
-  font-family: "Inter", "Roboto", "Arial", sans-serif;
   position: relative;
-  overflow-x: hidden;
-  padding-bottom: 50px;
-
-  /* Floor Grid Background */
+  background-color: var(--rank-bg);
   background-image:
-    linear-gradient(rgba(6, 182, 212, 0.1) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(6, 182, 212, 0.1) 1px, transparent 1px);
-  background-size: 50px 50px;
-  background-position: center bottom;
-  perspective: 1000px;
-}
-
-.hall-container::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 300px;
-  background: linear-gradient(to top, var(--rank-bg), transparent);
-  pointer-events: none;
-}
-
-/* God Ray Effect */
-.hall-god-ray {
-  position: absolute;
-  top: -20%;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 60%;
-  height: 80vh;
-  background: radial-gradient(
-    ellipse at top,
-    rgba(255, 255, 255, 0.15) 0%,
-    transparent 70%
-  );
-  filter: blur(40px);
-  pointer-events: none;
-  z-index: 0;
-}
-
-/* Floating Particles */
-.hall-particles {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+    linear-gradient(
+      180deg,
+      rgba(5, 10, 20, 0.72) 0%,
+      rgba(5, 10, 20, 0.8) 58%,
+      #050a14 100%
+    ),
+    var(--premium-bg-image);
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+  color: var(--rank-text);
+  font-family: "Inter", "Roboto", -apple-system, BlinkMacSystemFont, sans-serif;
   overflow: hidden;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.hall-particle {
-  position: absolute;
-  width: 2px;
-  height: 2px;
-  background: rgba(255, 255, 255, 0.5);
-  border-radius: 50%;
-  animation: floatUp linear infinite;
-}
-
-@keyframes floatUp {
-  0% {
-    transform: translateY(100vh) scale(0);
-    opacity: 0;
-  }
-  50% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(-10vh) scale(1);
-    opacity: 0;
-  }
+  padding: 5.5rem 0 3.75rem;
 }
 
 .hall-content {
   position: relative;
   z-index: 1;
-  max-width: 1400px;
+  max-width: 1320px;
   margin: 0 auto;
-  padding: 20px;
+  padding: 0 1.5rem;
 }
 
-/* Header - Clearance Header (Updated to match Portfolio) */
-/* Header - Clearance Header (Revamped to Hall of Ascension Style) */
+/* ── Compact Page Header (Single-Line Title on Desktop) ──────────────────── */
 .clearance-header {
-  /* Xóa background gradient và border cũ đi để nó hòa vào nền vũ trụ */
-  background: transparent;
-  border: none;
-  clip-path: none;
-
-  padding: 2rem 0 2rem 0; /* Tăng padding top để tách biệt */
-  margin-bottom: 2rem;
-  position: relative;
-  text-align: center; /* Canh giữa toàn bộ */
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  text-align: center;
+  margin: 0 auto 2.1rem;
+  max-width: 100%;
 }
 
 .clearance-header-content {
   display: flex;
-  flex-direction: column; /* Xếp dọc */
+  flex-direction: column;
   align-items: center;
-  gap: 1rem;
-  z-index: 2;
+  gap: 0.65rem;
+}
+
+.clearance-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.32rem 0.85rem;
+  border-radius: 999px;
+  background: rgba(34, 211, 238, 0.12);
+  border: 1px solid rgba(34, 211, 238, 0.32);
+  color: #67e8f9;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .clearance-title {
-  font-family: "Inter", sans-serif;
-  font-size: 3.5rem; /* Tăng kích thước font */
-  /* Gradient kim loại bạc sang trắng */
-  background: linear-gradient(to bottom, #ffffff 0%, #94a3b8 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-
   margin: 0;
-  text-shadow: 0 0 30px rgba(34, 211, 238, 0.3); /* Glow nhẹ */
-  letter-spacing: 6px; /* Giãn chữ rộng ra cho sang */
-  text-transform: uppercase;
+  font-size: clamp(1.45rem, 2.35vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+  background: linear-gradient(180deg, #ffffff 0%, #dbeafe 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 .clearance-subtitle {
-  font-family: "Inter", sans-serif; /* Dùng font thường cho dễ đọc */
-  color: var(--rank-text-muted);
-  font-size: 1rem;
-  letter-spacing: 3px; /* Tracking rộng */
-  text-transform: uppercase;
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.55;
+  color: #cbd5e1;
+  max-width: 66ch;
+}
+
+/* ── Active Subscription Panel (Below Pricing Grid) ──────────────────────── */
+.hall-active-panel {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-
-  /* Thêm đường kẻ 2 bên cho subtitle */
-  position: relative;
-}
-
-.clearance-subtitle::before,
-.clearance-subtitle::after {
-  content: "";
-  width: 40px;
-  height: 5px;
-  background: var(--rank-text-muted);
-  opacity: 0.3;
-}
-
-/* Description in Card */
-.hall-description {
-  font-size: 0.9rem;
-  color: var(--rank-text-muted);
-  margin-bottom: 1rem;
-  line-height: 1.4;
-  min-height: 150px; /* Fixed height for alignment */
-  /* Ensure text alignment */
-  text-align: center;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-}
-
-/* Tags */
-.hall-tag {
-  position: absolute;
-  top: 0;
-  right: 0;
-  padding: 6px 12px;
-  font-size: 0.75rem;
-  font-weight: bold;
-  text-transform: uppercase;
-  z-index: 20;
-  letter-spacing: 1px;
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 10px 100%);
-}
-
-.hall-tag-student {
-  background: var(--rank-silver);
-  color: #000;
-}
-
-.hall-tag-popular {
-  background: var(--rank-gold);
-  color: #000;
-  box-shadow: 0 0 15px rgba(251, 191, 36, 0.4);
-}
-
-/* Grid Layout */
-.hall-rank-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 20px;
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 20px;
-  align-items: stretch;
-  perspective: 1000px; /* For 3D effect */
-}
-
-/* Rank Card (Holo-Pedestal) */
-.hall-rank-card {
-  background: rgba(15, 23, 42, 0.4); /* More transparent */
-  border: 1px solid var(--rank-border);
-  border-radius: 12px;
-  width: 100%;
-  position: relative;
-  backdrop-filter: blur(10px);
-  transition: all 0.4s ease;
-  display: flex;
-  flex-direction: column;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+  margin-top: 1.75rem;
+  padding: 1.15rem 1.4rem;
+  border-radius: 16px;
+  background: linear-gradient(
+    105deg,
+    rgba(11, 28, 52, 0.92) 0%,
+    rgba(12, 20, 38, 0.94) 55%,
+    rgba(15, 23, 42, 0.92) 100%
+  );
+  border: 1px solid rgba(34, 211, 238, 0.3);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 14px 32px rgba(2, 6, 23, 0.45);
   overflow: hidden;
 }
 
-/* Light Beam Effect */
-.hall-light-beam {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 100%;
-  background: linear-gradient(
-    to top,
-    var(--beam-color, rgba(255, 255, 255, 0.05)),
-    transparent 80%
-  );
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0.32;
-  transition: opacity 0.3s;
-}
-
-.hall-rank-card:hover .hall-light-beam {
-  opacity: 0.5;
-}
-
-.hall-rank-card:hover {
-  transform: translateY(-8px);
-  z-index: 10;
-}
-
-/* Tier Specific Styles - Updated for Glow */
-.hall-rank-bronze {
-  --beam-color: rgba(205, 127, 50, 0.15);
-  border-color: rgba(205, 127, 50, 0.3);
-  box-shadow: 0 0 20px rgba(205, 127, 50, 0.1);
-}
-.hall-rank-bronze:hover {
-  box-shadow: 0 0 30px rgba(205, 127, 50, 0.3);
-  border-color: var(--rank-bronze);
-}
-
-.hall-rank-silver {
-  --beam-color: rgba(226, 232, 240, 0.15);
-  border-color: rgba(226, 232, 240, 0.5);
-  box-shadow: 0 0 20px rgba(226, 232, 240, 0.2);
-}
-.hall-rank-silver:hover {
-  box-shadow: 0 0 40px rgba(226, 232, 240, 0.4);
-  border-color: var(--rank-silver);
-}
-
-.hall-rank-gold {
-  --beam-color: rgba(251, 191, 36, 0.15);
-  border-color: rgba(251, 191, 36, 0.5);
-  box-shadow: 0 0 30px rgba(251, 191, 36, 0.3);
-}
-.hall-rank-gold:hover {
-  box-shadow: 0 0 50px rgba(251, 191, 36, 0.5);
-  border-color: var(--rank-gold);
-}
-
-.hall-rank-diamond {
-  --beam-color: rgba(34, 211, 238, 0.15);
-  border-color: rgba(34, 211, 238, 0.5);
-  box-shadow: 0 0 40px rgba(34, 211, 238, 0.4);
-}
-.hall-rank-diamond:hover {
-  box-shadow: 0 0 60px rgba(34, 211, 238, 0.6);
-  border-color: var(--rank-diamond);
-}
-
-/* Recruiter Tier Styles */
-.hall-rank-recruiter-starter {
-  --beam-color: rgba(16, 185, 129, 0.15);
-  border-color: rgba(16, 185, 129, 0.4);
-  box-shadow: 0 0 20px rgba(16, 185, 129, 0.15);
-}
-.hall-rank-recruiter-starter:hover {
-  box-shadow: 0 0 35px rgba(16, 185, 129, 0.4);
-  border-color: #10b981;
-}
-.hall-rank-recruiter-starter .hall-aura {
-  background: #10b981;
-}
-.hall-rank-recruiter-starter .hall-btn {
-  border-color: #10b981;
-  color: #10b981;
-}
-.hall-rank-recruiter-starter .hall-btn:hover:not(:disabled) {
-  background: #10b981;
-  color: #fff;
-}
-
-.hall-rank-recruiter-business {
-  --beam-color: rgba(99, 102, 241, 0.15);
-  border-color: rgba(99, 102, 241, 0.5);
-  box-shadow: 0 0 30px rgba(99, 102, 241, 0.25);
-}
-.hall-rank-recruiter-business:hover {
-  box-shadow: 0 0 50px rgba(99, 102, 241, 0.5);
-  border-color: #6366f1;
-}
-.hall-rank-recruiter-business .hall-aura {
-  background: #6366f1;
-}
-.hall-rank-recruiter-business .hall-btn {
-  border-color: #6366f1;
-  color: #6366f1;
-}
-.hall-rank-recruiter-business .hall-btn:hover:not(:disabled) {
-  background: #6366f1;
-  color: #fff;
-}
-
-.hall-rank-recruiter-enterprise {
-  --beam-color: rgba(168, 85, 247, 0.2);
-  border-color: rgba(168, 85, 247, 0.5);
-  box-shadow:
-    0 0 40px rgba(168, 85, 247, 0.3),
-    inset 0 0 30px rgba(168, 85, 247, 0.05);
-}
-.hall-rank-recruiter-enterprise:hover {
-  box-shadow:
-    0 0 60px rgba(168, 85, 247, 0.6),
-    inset 0 0 40px rgba(168, 85, 247, 0.08);
-  border-color: #a855f7;
-}
-.hall-rank-recruiter-enterprise .hall-aura {
-  background: #a855f7;
-}
-.hall-rank-recruiter-enterprise .hall-btn {
-  border-color: #a855f7;
-  color: #a855f7;
-}
-.hall-rank-recruiter-enterprise .hall-btn:hover:not(:disabled) {
-  background: #a855f7;
-  color: #fff;
-}
-
-/* Card Content */
-.hall-card-top {
-  height: 140px;
-  position: relative;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin-top: 20px;
-  z-index: 1;
-}
-
-.hall-avatar-container {
-  position: relative;
-  width: 120px;
-  height: 120px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.hall-avatar-img {
-  width: 70px;
-  height: 70px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid rgba(255, 255, 255, 0.1);
-  z-index: 1;
-}
-
-.hall-frame-img {
-  width: 100%;
-  height: 100%;
+.hall-active-panel::before {
+  content: "";
   position: absolute;
   top: 0;
   left: 0;
-  pointer-events: none;
-  z-index: 2;
-  object-fit: contain;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #22d3ee 0%, #34d399 50%, #818cf8 100%);
+  opacity: 0.9;
+}
+
+.hall-active-panel__left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.hall-active-panel__icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(34, 211, 238, 0.14);
+  border: 1px solid rgba(34, 211, 238, 0.35);
+  color: #67e8f9;
+}
+
+.hall-active-panel__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+  min-width: 0;
+}
+
+.hall-active-panel__heading-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.hall-active-panel__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(52, 211, 153, 0.38);
+  color: #6ee7b7;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.hall-active-panel__name {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.01em;
+}
+
+.hall-active-panel__chips {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.hall-active-bar__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.hall-active-bar__chip--grace {
+  background: rgba(251, 191, 36, 0.12);
+  border: 1px solid rgba(251, 191, 36, 0.34);
+  color: #fde68a;
+}
+
+.hall-active-bar__chip--scheduled {
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(52, 211, 153, 0.34);
+  color: #86efac;
+}
+
+.hall-active-bar__chip--muted {
+  background: rgba(148, 163, 184, 0.1);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  color: #94a3b8;
+}
+
+.hall-active-panel__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* ── Pricing Grid (Uniform Equal-Height Cards) ───────────────────────────── */
+.hall-rank-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.15rem;
+  align-items: stretch;
+}
+
+.hall-rank-grid--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 1020px;
+  margin: 0 auto;
+}
+
+.hall-rank-grid--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+/* ── Compact Pricing Card ────────────────────────────────────────────────── */
+.hall-rank-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 1.35rem 1.25rem 1.4rem;
+  border-radius: 16px;
+  background: linear-gradient(
+    180deg,
+    rgba(15, 23, 42, 0.88) 0%,
+    rgba(9, 15, 29, 0.94) 100%
+  );
+  border: 1px solid var(--rank-border);
+  box-shadow: 0 12px 30px rgba(2, 6, 23, 0.45);
+  transition:
+    transform 0.22s ease,
+    border-color 0.22s ease,
+    box-shadow 0.22s ease;
+  overflow: hidden;
+}
+
+.hall-rank-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--tier-accent, rgba(148, 163, 184, 0.4));
+  opacity: 0.85;
+}
+
+.hall-rank-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--tier-border-hover, rgba(148, 163, 184, 0.45));
+  box-shadow: 0 18px 38px rgba(2, 6, 23, 0.62);
+}
+
+.hall-rank-card.active {
+  border-color: var(--tier-accent, #22d3ee);
+  box-shadow:
+    0 0 0 1px var(--tier-ring, rgba(34, 211, 238, 0.25)),
+    0 18px 40px rgba(2, 6, 23, 0.6);
+}
+
+/* Tier Color Tokens */
+.hall-rank-bronze {
+  --tier-accent: #94a3b8;
+  --tier-border-hover: rgba(148, 163, 184, 0.45);
+  --tier-ring: rgba(148, 163, 184, 0.22);
+  --tier-badge-bg: rgba(148, 163, 184, 0.14);
+  --tier-badge-fg: #cbd5e1;
+}
+
+.hall-rank-silver {
+  --tier-accent: #38bdf8;
+  --tier-border-hover: rgba(56, 189, 248, 0.52);
+  --tier-ring: rgba(56, 189, 248, 0.25);
+  --tier-badge-bg: rgba(56, 189, 248, 0.14);
+  --tier-badge-fg: #7dd3fc;
+}
+
+.hall-rank-gold {
+  --tier-accent: #fbbf24;
+  --tier-border-hover: rgba(251, 191, 36, 0.6);
+  --tier-ring: rgba(251, 191, 36, 0.26);
+  --tier-badge-bg: rgba(251, 191, 36, 0.14);
+  --tier-badge-fg: #fde68a;
+  background: linear-gradient(
+    180deg,
+    rgba(30, 27, 18, 0.85) 0%,
+    rgba(10, 15, 29, 0.96) 55%
+  );
+}
+
+.hall-rank-diamond {
+  --tier-accent: #22d3ee;
+  --tier-border-hover: rgba(34, 211, 238, 0.62);
+  --tier-ring: rgba(34, 211, 238, 0.28);
+  --tier-badge-bg: rgba(34, 211, 238, 0.14);
+  --tier-badge-fg: #67e8f9;
+  background: linear-gradient(
+    180deg,
+    rgba(12, 30, 48, 0.88) 0%,
+    rgba(9, 15, 29, 0.96) 55%
+  );
+}
+
+.hall-rank-recruiter-business {
+  --tier-accent: #818cf8;
+  --tier-border-hover: rgba(129, 140, 248, 0.58);
+  --tier-ring: rgba(129, 140, 248, 0.28);
+  --tier-badge-bg: rgba(129, 140, 248, 0.15);
+  --tier-badge-fg: #c7d2fe;
+}
+
+.hall-rank-recruiter-enterprise {
+  --tier-accent: #c084fc;
+  --tier-border-hover: rgba(192, 132, 252, 0.6);
+  --tier-ring: rgba(192, 132, 252, 0.28);
+  --tier-badge-bg: rgba(192, 132, 252, 0.15);
+  --tier-badge-fg: #e9d5ff;
+}
+
+/* Corner Ribbon Pill */
+.hall-tag {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  z-index: 3;
+}
+
+.hall-tag-student {
+  background: rgba(56, 189, 248, 0.18);
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  color: #bae6fd;
+}
+
+.hall-tag-popular {
+  background: rgba(251, 191, 36, 0.2);
+  border: 1px solid rgba(251, 191, 36, 0.5);
+  color: #fde68a;
+}
+
+.hall-tag-current {
+  background: rgba(16, 185, 129, 0.18);
+  border: 1px solid rgba(52, 211, 153, 0.48);
+  color: #6ee7b7;
+}
+
+.hall-tag-discount {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  background: rgba(34, 211, 238, 0.16);
+  border: 1px solid rgba(34, 211, 238, 0.45);
+  color: #a5f3fc;
+}
+
+/* ── Compact Card Header (Avatar Frame + Name) ───────────────────────────── */
+.hall-card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-bottom: 0.75rem;
+  padding-right: 4.5rem;
+}
+
+.hall-avatar-mini {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .hall-aura {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 100px;
-  height: 100px;
+  inset: 0;
   border-radius: 50%;
-  filter: blur(20px);
-  opacity: 0.6;
+  background: radial-gradient(
+    circle,
+    var(--tier-ring, rgba(56, 189, 248, 0.28)) 0%,
+    transparent 70%
+  );
   z-index: 0;
 }
-.hall-rank-gold .hall-aura {
-  background: var(--rank-gold);
-}
-.hall-rank-silver .hall-aura {
-  background: var(--rank-silver);
-}
-.hall-rank-diamond .hall-aura {
-  background: var(--rank-diamond);
-}
-.hall-rank-bronze .hall-aura {
-  background: var(--rank-bronze);
+
+.hall-avatar-img,
+.hall-avatar-fallback {
+  position: relative;
+  z-index: 1;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.14);
 }
 
-.hall-card-body {
-  padding: 20px;
-  text-align: center;
-  flex: 1;
+.hall-avatar-fallback {
+  background: rgba(30, 41, 59, 0.9);
+  color: var(--tier-badge-fg, #e2e8f0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hall-frame-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.hall-card-title-group {
   display: flex;
   flex-direction: column;
-  z-index: 1;
+  align-items: flex-start;
+  gap: 0.2rem;
+  min-width: 0;
 }
 
 .hall-rank-badge {
   display: inline-block;
-  padding: 5px 15px;
-  border: 1px solid;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  font-size: 0.9rem;
-  margin-bottom: 5px;
-  background: rgba(0, 0, 0, 0.3);
-  clip-path: polygon(
-    10px 0,
-    100% 0,
-    100% calc(100% - 10px),
-    calc(100% - 10px) 100%,
-    0 100%,
-    0 10px
-  );
-}
-
-.hall-rank-name-original {
-  font-family: "Inter", "Roboto", "Arial", sans-serif;
-  font-size: 1.1rem;
-  color: var(--rank-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  margin-bottom: 15px;
-  font-weight: 600;
-}
-
-.hall-price {
-  font-family: "Inter", sans-serif;
-  font-size: 2.5rem; /* Huge */
-  margin-bottom: 5px;
-  color: #fff;
-  text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  line-height: 1;
-}
-
-.hall-currency {
-  font-size: 1rem;
-  margin-top: 5px;
-  opacity: 0.8;
-  font-family: "Inter", "Roboto", "Arial", sans-serif;
-  letter-spacing: 2px;
-}
-
-.hall-period {
-  font-size: 0.8rem;
-  color: var(--rank-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 1px;
-}
-
-.hall-upgrade-window {
-  margin-top: 14px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  text-align: left;
-  border: 1px solid rgba(34, 211, 238, 0.28);
-  background: linear-gradient(
-    135deg,
-    rgba(12, 74, 110, 0.35),
-    rgba(15, 23, 42, 0.82)
-  );
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
-}
-
-.hall-upgrade-window--current {
-  border-color: rgba(251, 191, 36, 0.62);
-  background: linear-gradient(
-    135deg,
-    rgba(120, 53, 15, 0.28),
-    rgba(15, 23, 42, 0.85)
-  );
-  box-shadow:
-    0 0 0 1px rgba(251, 191, 36, 0.12),
-    0 0 24px rgba(251, 191, 36, 0.16);
-}
-
-.hall-upgrade-window--target {
-  border-color: rgba(34, 211, 238, 0.48);
-  box-shadow:
-    0 0 0 1px rgba(34, 211, 238, 0.08),
-    0 0 24px rgba(34, 211, 238, 0.14);
-}
-
-.hall-upgrade-window--expired {
-  border-color: rgba(148, 163, 184, 0.32);
-  background: linear-gradient(
-    135deg,
-    rgba(51, 65, 85, 0.28),
-    rgba(15, 23, 42, 0.82)
-  );
-}
-
-.hall-upgrade-window--scheduled {
-  border-color: rgba(34, 197, 94, 0.38);
-  background: linear-gradient(
-    135deg,
-    rgba(6, 95, 70, 0.28),
-    rgba(15, 23, 42, 0.82)
-  );
-  box-shadow:
-    0 0 0 1px rgba(34, 197, 94, 0.08),
-    0 0 24px rgba(34, 197, 94, 0.12);
-}
-
-.hall-upgrade-window__badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 8px;
-  padding: 4px 8px;
-  border-radius: 999px;
-  background: rgba(251, 191, 36, 0.14);
-  border: 1px solid rgba(251, 191, 36, 0.28);
-  color: #fde68a;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.hall-upgrade-window__badge--target {
-  background: rgba(34, 211, 238, 0.12);
-  border-color: rgba(34, 211, 238, 0.24);
-  color: #a5f3fc;
-}
-
-.hall-upgrade-window__badge--scheduled {
-  background: rgba(34, 197, 94, 0.12);
-  border-color: rgba(34, 197, 94, 0.22);
-  color: #86efac;
-}
-
-.hall-upgrade-window__header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.78rem;
+  padding: 0.12rem 0.5rem;
+  border-radius: 6px;
+  background: var(--tier-badge-bg, rgba(148, 163, 184, 0.14));
+  color: var(--tier-badge-fg, #cbd5e1);
+  font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: #e2e8f0;
 }
 
-.hall-upgrade-window__help {
+.hall-rank-name-original {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.25;
+}
+
+/* ── Concise Description (2 lines max, no giant empty box) ───────────────── */
+.hall-description {
+  margin: 0 0 0.85rem;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: #94a3b8;
+  min-height: 2.35rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ── Inline Price Row ────────────────────────────────────────────────────── */
+.hall-price-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.9rem;
+}
+
+.hall-price-amount {
+  font-size: 1.85rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+  line-height: 1.1;
+}
+
+.hall-price-unit {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: #94a3b8;
+}
+
+/* ── Compact Contextual Status Chip ──────────────────────────────────────── */
+.hall-status-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.45rem 0.65rem;
+  margin-bottom: 0.85rem;
+  border-radius: 9px;
+  font-size: 0.74rem;
+  line-height: 1.35;
+  font-weight: 500;
+}
+
+.hall-status-chip svg {
+  flex-shrink: 0;
+}
+
+.hall-status-chip--grace {
+  background: rgba(251, 191, 36, 0.12);
+  border: 1px solid rgba(251, 191, 36, 0.32);
+  color: #fde68a;
+}
+
+.hall-status-chip--target {
+  background: rgba(34, 211, 238, 0.1);
+  border: 1px solid rgba(34, 211, 238, 0.3);
+  color: #a5f3fc;
+}
+
+.hall-status-chip--scheduled {
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.32);
+  color: #86efac;
+}
+
+.hall-status-chip--muted {
+  background: rgba(148, 163, 184, 0.08);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  color: #94a3b8;
+}
+
+.hall-status-chip__help {
   margin-left: auto;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 999px;
-  border: 1px solid rgba(148, 163, 184, 0.24);
-  color: #cbd5e1;
-  background: rgba(15, 23, 42, 0.55);
   cursor: help;
+  opacity: 0.8;
 }
 
-.hall-upgrade-window__text {
-  margin: 8px 0 0;
-  font-size: 0.8rem;
-  line-height: 1.5;
-  color: #cbd5e1;
+/* ── CTA Buttons ─────────────────────────────────────────────────────────── */
+.hall-cta-zone {
+  margin-bottom: 0.95rem;
 }
 
-.hall-plan-badge-inline {
-  margin-top: 12px;
+.hall-plan-action-stack,
+.hall-current-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.hall-btn {
+  width: 100%;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 10px;
-  border-radius: 999px;
-  border: 1px solid rgba(34, 197, 94, 0.22);
-  background: rgba(34, 197, 94, 0.12);
-  color: #86efac;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-}
-
-.hall-plan-status-line {
-  margin-top: 12px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: #86efac;
-  font-size: 0.78rem;
-  font-weight: 600;
-}
-
-.hall-features {
-  margin-top: 20px;
-  background: rgba(0, 0, 0, 0.2);
-  padding: 15px;
-  border-radius: 8px;
-  text-align: left;
-  flex: 1;
-  border: 1px solid rgba(255, 255, 255, 0.05);
-}
-
-.hall-renewal-panel {
-  margin-top: 16px;
-  padding: 14px;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.66rem 0.9rem;
   border-radius: 10px;
-  background: rgba(8, 15, 28, 0.72);
-  border: 1px solid rgba(148, 163, 184, 0.18);
-  text-align: left;
-}
-
-.hall-renewal-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-
-.hall-renewal-title {
-  font-size: 0.8rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: #e2e8f0;
+  font-family: inherit;
+  font-size: 0.84rem;
   font-weight: 700;
-}
-
-.hall-renewal-kpi-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 8px;
-}
-
-.hall-renewal-kpi-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 8px 10px;
-  border-radius: 8px;
-  border: 1px solid rgba(148, 163, 184, 0.2);
-  background: rgba(15, 23, 42, 0.45);
-  color: #cbd5e1;
-}
-
-.hall-renewal-kpi-item strong {
-  display: block;
-  margin-top: 2px;
-  color: #f8fafc;
-  font-size: 0.86rem;
-}
-
-.hall-renewal-kpi-label {
-  display: block;
-  color: #94a3b8;
-  font-size: 0.74rem;
-}
-
-.hall-renewal-hint {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  margin-top: 10px;
-  padding: 8px 10px;
-  border-radius: 8px;
-  font-size: 0.78rem;
-  line-height: 1.4;
+  cursor: pointer;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.15s ease;
   border: 1px solid transparent;
 }
 
-.hall-renewal-hint--ok {
-  color: #6ee7b7;
-  background: rgba(16, 185, 129, 0.12);
-  border-color: rgba(16, 185, 129, 0.28);
+.hall-btn--primary {
+  background: var(--tier-accent, #22d3ee);
+  color: #04101f;
+  border-color: transparent;
 }
 
-.hall-renewal-hint--warn {
-  color: #fca5a5;
-  background: rgba(239, 68, 68, 0.12);
-  border-color: rgba(239, 68, 68, 0.28);
+.hall-btn--primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+  box-shadow: 0 6px 20px rgba(34, 211, 238, 0.26);
+  transform: translateY(-1px);
 }
 
-.hall-renewal-hint--idle {
-  color: #cbd5e1;
-  background: rgba(71, 85, 105, 0.18);
-  border-color: rgba(148, 163, 184, 0.25);
-}
-
-.hall-renewal-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  align-items: center;
-  font-size: 0.82rem;
-  color: var(--rank-text-muted);
-  margin-bottom: 8px;
-}
-
-.hall-renewal-row:last-of-type {
-  margin-bottom: 0;
-}
-
-.hall-renewal-label {
-  color: var(--rank-text-muted);
-}
-
-.hall-renewal-pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 4px 8px;
-  border-radius: 999px;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-}
-
-.hall-renewal-pill--enabled {
-  background: rgba(16, 185, 129, 0.14);
-  color: #34d399;
-  border: 1px solid rgba(52, 211, 153, 0.28);
-}
-
-.hall-renewal-pill--disabled {
-  background: rgba(148, 163, 184, 0.12);
-  color: #cbd5e1;
-  border: 1px solid rgba(148, 163, 184, 0.2);
-}
-
-.hall-renewal-balance--ok {
-  color: #34d399;
-}
-
-.hall-renewal-balance--low {
-  color: #f87171;
-}
-
-.hall-renewal-note {
-  margin: 10px 0 0;
-  font-size: 0.78rem;
-  line-height: 1.45;
-  color: #cbd5e1;
-}
-
-.hall-current-plan-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-top: 8px;
-}
-
-.hall-plan-action-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  width: 100%;
-}
-
-.hall-plan-action-stack .hall-btn {
-  margin-top: 0;
+.hall-rank-gold .hall-btn--primary:hover:not(:disabled) {
+  box-shadow: 0 6px 20px rgba(251, 191, 36, 0.3);
 }
 
 .hall-btn-student-verify {
-  border-color: rgba(34, 211, 238, 0.82) !important;
-  color: #67e8f9 !important;
-  background: rgba(12, 74, 110, 0.24) !important;
+  background: rgba(34, 211, 238, 0.12);
+  border-color: rgba(34, 211, 238, 0.45);
+  color: #67e8f9;
 }
 
 .hall-btn-student-verify:hover:not(:disabled) {
-  background: rgba(6, 182, 212, 0.34) !important;
-  color: #ecfeff !important;
+  background: rgba(34, 211, 238, 0.22);
+  color: #ecfeff;
 }
 
-.hall-btn-autorenew {
-  letter-spacing: 0.5px;
+.hall-btn--muted {
+  background: rgba(148, 163, 184, 0.08);
+  border-color: rgba(148, 163, 184, 0.2);
+  color: #94a3b8;
+  cursor: default;
 }
 
-.hall-btn-autorenew--enabled {
-  border-color: rgba(52, 211, 153, 0.7) !important;
-  color: #6ee7b7 !important;
-  background: rgba(16, 185, 129, 0.12) !important;
+.hall-btn--active-state {
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(52, 211, 153, 0.35);
+  color: #6ee7b7;
+  cursor: default;
 }
 
-.hall-btn-autorenew--disabled {
-  border-color: rgba(148, 163, 184, 0.5) !important;
-  color: #cbd5e1 !important;
-  background: rgba(71, 85, 105, 0.15) !important;
+.hall-btn:disabled {
+  opacity: 0.72;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Compact Utility Action Row for Active Plan */
+.hall-utility-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.hall-util-btn {
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.32rem;
+  padding: 0.42rem 0.55rem;
+  border-radius: 8px;
+  background: rgba(148, 163, 184, 0.08);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  color: #cbd5e1;
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.hall-util-btn:hover {
+  background: rgba(148, 163, 184, 0.16);
+  color: #ffffff;
+}
+
+.hall-util-btn--ok {
+  background: rgba(16, 185, 129, 0.1);
+  border-color: rgba(52, 211, 153, 0.35);
+  color: #6ee7b7;
+}
+
+.hall-util-btn--ok:hover {
+  background: rgba(16, 185, 129, 0.2);
+}
+
+.hall-util-btn--danger {
+  background: rgba(239, 68, 68, 0.08);
+  border-color: rgba(239, 68, 68, 0.32);
+  color: #fca5a5;
+}
+
+.hall-util-btn--danger:hover {
+  background: rgba(239, 68, 68, 0.18);
+  color: #fecaca;
+}
+
+/* ── Compact Feature Checklist (flex: 1 aligns bottom CTA across all cards) ─ */
+.hall-features-divider {
+  height: 1px;
+  background: rgba(148, 163, 184, 0.14);
+  margin-bottom: 0.9rem;
+}
+
+.hall-features {
+  list-style: none;
+  margin: 0 0 1.15rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.56rem;
+  text-align: left;
+  flex: 1;
+}
+
+.hall-cta-footer {
+  margin-top: auto;
+  padding-top: 0.25rem;
+}
+
+.hall-student-cta-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.hall-sub-link {
+  background: transparent;
+  border: none;
+  padding: 0.1rem 0.25rem;
+  font-family: inherit;
+  font-size: 0.73rem;
+  font-weight: 500;
+  color: #94a3b8;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color 0.15s ease;
+}
+
+.hall-sub-link:hover:not(:disabled) {
+  color: #7dd3fc;
+}
+
+.hall-sub-link:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .hall-feature-item {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
-  margin-bottom: 12px;
-  font-size: 0.9rem;
-  color: var(--rank-text);
-  line-height: 1.4;
+  gap: 0.55rem;
+  font-size: 0.83rem;
+  line-height: 1.42;
+  color: #cbd5e1;
 }
 
 .hall-feature-icon-wrapper {
-  min-width: 20px;
-  height: 20px;
-  display: flex;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 1px;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 255, 255, 0.1);
-  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  background: rgba(16, 185, 129, 0.14);
+  color: #34d399;
 }
 
-.hall-feature-icon {
-  color: var(--success-green, #10b981);
-  width: 12px;
-  height: 12px;
-}
-
-.hall-btn {
-  margin-top: 20px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid;
-  padding: 12px;
-  width: 100%;
-  font-family: "Inter", "Roboto", "Arial", sans-serif;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  cursor: pointer;
-  transition: all 0.3s;
-  clip-path: polygon(
-    10px 0,
-    100% 0,
-    100% calc(100% - 10px),
-    calc(100% - 10px) 100%,
-    0 100%,
-    0 10px
-  );
-  position: relative;
-  overflow: hidden;
-  color: #fff; /* Default text color */
-}
-
-/* Specific Button Colors per Tier */
-.hall-rank-bronze .hall-btn {
-  border-color: var(--rank-bronze);
-  color: var(--rank-bronze);
-}
-.hall-rank-bronze .hall-btn:hover:not(:disabled) {
-  background: var(--rank-bronze);
-  color: #fff;
-}
-
-.hall-rank-silver .hall-btn {
-  border-color: var(--rank-silver);
-  color: var(--rank-silver);
-}
-.hall-rank-silver .hall-btn:hover:not(:disabled) {
-  background: var(--rank-silver);
-  color: #000;
-}
-
-.hall-rank-gold .hall-btn {
-  border-color: var(--rank-gold);
-  color: var(--rank-gold);
-}
-.hall-rank-gold .hall-btn:hover:not(:disabled) {
-  background: var(--rank-gold);
-  color: #000;
-}
-
-.hall-rank-diamond .hall-btn {
-  border-color: var(--rank-diamond);
-  color: var(--rank-diamond);
-}
-.hall-rank-diamond .hall-btn:hover:not(:disabled) {
-  background: var(--rank-diamond);
-  color: #000;
-}
-
-.hall-btn::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255, 255, 255, 0.2),
-    transparent
-  );
-  transition: left 0.5s;
-}
-
-.hall-btn:hover::before {
-  left: 100%;
-}
-
-.hall-btn:hover:not(:disabled) {
-  box-shadow: 0 0 15px currentColor;
-  text-shadow: 0 0 5px currentColor;
-}
-
-.hall-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-  border-color: var(--rank-text-muted) !important;
-  color: var(--rank-text-muted) !important;
-  background: transparent !important;
-}
-
-/* Responsive */
-@media (max-width: 1200px) {
+/* ── Responsive ──────────────────────────────────────────────────────────── */
+@media (max-width: 1180px) {
   .hall-rank-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 768px) {
-  .hall-rank-grid {
+@media (max-width: 680px) {
+  .hall-container {
+    padding: 4.75rem 0 2.75rem;
+  }
+
+  .hall-rank-grid,
+  .hall-rank-grid--3,
+  .hall-rank-grid--2 {
     grid-template-columns: 1fr;
   }
 
-  .hall-rank-silver,
-  .hall-rank-gold,
-  .hall-rank-diamond {
-    transform: none !important;
+  .clearance-title {
+    font-size: 1.5rem;
+    white-space: normal;
   }
 
-  .clearance-title {
-    font-size: 2rem;
+  .hall-active-panel {
+    padding: 1rem;
+  }
+
+  .hall-active-panel__actions {
+    width: 100%;
   }
 }
