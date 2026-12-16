@@ -1,5 +1,5 @@
 # Multi-stage build for React frontend
-FROM node:20-alpine AS build
+FROM node:20-slim AS build
 
 # Set working directory
 WORKDIR /app
@@ -8,7 +8,7 @@ WORKDIR /app
 COPY package*.json ./
 
 # Install dependencies (including dev dependencies for build)
-RUN npm ci --silent
+RUN npm ci --no-audit --no-fund
 
 # Copy source code (.env is excluded via .dockerignore)
 COPY . .
